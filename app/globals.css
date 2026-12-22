@@ -7,7 +7,7 @@
 
 .coupon-preview{display:grid;gap:6px;color:var(--muted);font-size:13px}.coupon-preview input:disabled{opacity:.65}
 
-/* Phase 02: same graphite tokens, compact commerce controls */
+/* Phase 02: same graphite tokens, compact commerce control */
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .form-divider{padding-top:15px;border-top:1px solid var(--line)}
 .rich-editor-field{display:grid;gap:6px}.field-label{font-size:13px;font-weight:550}
