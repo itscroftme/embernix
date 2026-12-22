@@ -1,1 +1,1 @@
-export default function Loading(){return <div className="loading-layout" role="status" aria-label="Loading products"><div className="skeleton skeleton-banner"/><div className="product-grid">{Array.from({length:4},(_,i)=><div className="panel skeleton-product" key={i}><div className="skeleton skeleton-cover"/><div className="skeleton skeleton-line"/><div className="skeleton skeleton-line short"/></div>)}</div></div>}
+export default function Loading(){return null;}

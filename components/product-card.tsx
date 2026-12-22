@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {Star, ImageIcon} from 'lucide-react';
 import {money, productHref, type Product} from '@/lib/types';
 
@@ -9,17 +8,17 @@ export function ProductCard({product: p}: {
 
   return (
     <article className="product-card">
-      <Link className="cover" href={href} aria-label={p.title}>
+      <a className="cover" href={href} aria-label={p.title}>
         {p.cover_url
           ? <img src={p.cover_url} alt={p.title}/>
           : <ImageIcon size={40}/>}
-      </Link>
+      </a>
 
       <div className="product-card-content">
         <div className="product-card-heading">
-          <Link className="product-title" href={href}>
+          <a className="product-title" href={href}>
             {p.title}
-          </Link>
+          </a>
           <strong>{money(p.price_cents)}</strong>
         </div>
 

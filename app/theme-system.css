@@ -1,0 +1,291 @@
+/* Light-first semantic palette. Dark islands are explicitly scoped. */
+:root,.store-shell,.auth-shell{color-scheme:light;--bg:#f1f1f3;--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6;--text:#202024;--muted:#62626b;--blue:#a78bfa;--accent-ink:#252035;--accent-hover:#9675eb;--accent-link:#6947b0;--danger:#b52e40;color:var(--text);background:var(--bg)}
+.admin-shell,.site-footer,.home-page .home-features{color-scheme:dark;--bg:#232326;--panel:#2c2c31;--raised:#38383f;--line:#414147;--text:#f2f1f5;--muted:#bdbdc5;--accent-link:#c4b5fd;--danger:#d94e55;background:var(--bg);color:var(--text)}
+.store-shell .site-header,.store-shell .home-page,.store-shell .home-products,.store-shell .main-content:has(> .category-banner){color-scheme:light;--bg:#f1f1f3;--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6;--text:#202024;--muted:#62626b;--accent-link:#6947b0;background:var(--bg);color:var(--text)}
+.store-shell .site-header>.container,.store-shell .site-header .mega-menu,.store-shell .site-header .account-dropdown,.store-shell .site-header .notification-dropdown{background:var(--panel);border-color:var(--line)}
+.store-shell .home-page .hero,.store-shell .home-category,.store-shell .main-content:has(> .category-banner) .category-banner{background:var(--raised);border-color:var(--line)}
+.store-shell .home-page .search,.store-shell .main-content:has(> .category-banner) .catalog-toolbar .search,.store-shell .main-content:has(> .category-banner) .catalog-grid .product-card,.store-shell .main-content:has(> .category-banner) .category-tabs a:not(.active),.store-shell .main-content:has(> .category-banner) .empty{background:var(--panel);border-color:var(--line)}
+.store-shell .main-content:has(> .category-banner) .price-fields input,.store-shell .main-content:has(> .category-banner) .catalog-toolbar select{background:var(--raised);border-color:var(--line)}
+.store-shell .home-products{padding:8px 0 20px}.store-shell .home-products .home-section:first-child{margin-top:0}
+.store-shell .home-page .home-features{padding:28px;margin-top:24px;margin-bottom:36px;border-radius:10px}
+.store-shell .home-features .feature{background:transparent;border:0;box-shadow:none;padding:0;min-width:0}
+.store-shell .home-features .feature-icon{background:transparent;color:#c4b5fd;padding:0;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;justify-content:flex-start}
+.store-shell .dropdown-profile,.store-shell .profile-card{background:#eee8fc;color:#202024}
+.store-shell .dropdown-profile strong,.store-shell .profile-name a,.store-shell .profile-card strong{color:#202024}
+.store-shell .dropdown-profile small,.store-shell .profile-card small{color:#62626b}
+.store-shell .profile-card .avatar,.store-shell .dropdown-profile .header-avatar{background:#ded2fa;color:#6947b0}
+.store-shell .account-welcome{background:#eee8fc;color:#202024;border:1px solid #ded2fa}
+.store-shell .account-welcome .muted{color:#62626b}.store-shell .account-welcome:after{background:#7653c5;opacity:.12}
+.store-shell .rating,.store-shell .text-link,.store-shell .rich-content a,.auth-shell .text-link,.auth-brand-copy h2 span{color:var(--accent-link)}
+.store-shell .site-footer .text-link{color:var(--accent-link)}
+.store-shell .product-card:hover{background:var(--panel);border-color:var(--line)}
+.store-shell .preview-note{background:var(--raised);color:var(--muted)}
+.store-shell .status-completed,.store-shell .status-paid,.store-shell .ticket-status-closed{color:#20754d}
+.store-shell .status-failed,.store-shell .status-canceled,.store-shell .status-cancelled{color:#a52d39}
+.store-shell .ticket-status-open{color:#8b561b}.store-shell .ticket-status-replied{color:#6947b0}
+.store-shell .form-message,.auth-shell .form-message{background:#e4f3e9;color:#246442}.store-shell .form-message.error,.auth-shell .form-message.error{background:#fbe8eb;color:#9e2938}
+.store-shell .notice-row.unread,.store-shell .notice-panel .notice-row:hover{background:var(--raised)}
+.store-shell .site-footer .footer-bottom{background:var(--bg)}
+@media(max-width:720px){.store-shell .home-page .home-features{padding:18px;margin-bottom:24px}}
+
+/* FT03: contained light footer, aligned with the header. */
+.store-shell .site-footer{color-scheme:light;--bg:#f1f1f3;--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6;--text:#202024;--muted:#62626b;--accent-link:#6947b0;background:var(--panel);color:var(--text);width:calc(100% - 24px);margin:0 auto 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.store-shell .site-footer>.container{width:100%;max-width:none;padding-inline:24px}
+.store-shell .footer-main{grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:32px;padding:30px 0 20px}
+.store-shell .footer-main h3{color:var(--text);font-weight:650}.store-shell .footer-main a:hover{color:var(--accent-link)}
+.store-shell .footer-main .footer-logo{display:flex;align-items:center;gap:10px;color:var(--text);font-size:18px}.footer-logo img{flex:none}.store-shell .footer-main .footer-discord{display:inline-flex;margin-top:8px;color:var(--text)}
+.store-shell .site-footer .footer-bottom{background:transparent;border-top:1px solid var(--line);padding:16px 0;color:var(--muted)}
+/* Product detail navigation and inline reviews. */
+.store-shell .detail-main>.detail-tabs{padding:0 12px;gap:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.store-shell .detail-main>.detail-tabs button{border-radius:0;background:transparent;color:var(--text);font-weight:600;font-size:14px;padding:14px 4px;border-bottom:2px solid transparent}
+.store-shell .detail-main>.detail-tabs button.active{background:transparent;color:var(--accent-link);border-bottom-color:var(--accent-link)}
+.store-shell .detail-main>.detail-tabs button:hover{background:transparent;color:var(--accent-link)}
+.store-shell .customer-review{background:var(--panel);border:1px solid var(--line);padding:16px;gap:10px}.review-author{display:flex;align-items:center;gap:10px}.review-avatar{position:relative;display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#eee8fc;color:#6947b0;font-weight:650}.review-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.review-edit{margin-left:auto;display:grid;place-items:center;padding:8px;border-radius:6px;color:var(--muted)}.review-edit:hover{background:var(--raised);color:var(--accent-link)}.review-stars{display:flex;gap:4px;color:var(--accent-link)}.review-stars button{padding:3px;display:grid;place-items:center;color:inherit}.inline-review-form{display:grid;gap:10px}.inline-review-form textarea{width:100%;min-height:82px;resize:vertical;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--text)}.review-actions{display:flex;justify-content:flex-end;gap:8px}.review-actions .button{width:auto}.write-review{margin:10px 0}.review-edit:focus-visible,.review-stars button:focus-visible{outline:2px solid var(--accent-link);outline-offset:2px}
+@media(max-width:720px){.store-shell .site-footer{width:calc(100% - 16px)}.store-shell .site-footer>.container{padding-inline:14px}.store-shell .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.store-shell .detail-main>.detail-tabs{gap:10px;padding-inline:8px}.store-shell .detail-main>.detail-tabs button{font-size:13px}}
+@media(max-width:420px){.store-shell .footer-main{grid-template-columns:1fr}}
+
+/* F02: flat dark feature strip and footer brand copy. */
+.store-shell .home-page .home-features{padding:24px 28px}
+.store-shell .home-features .features{gap:24px}
+.store-shell .home-features .feature h3{margin-top:10px}
+.store-shell .footer-brand .footer-slogan{max-width:300px;margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+@media(max-width:720px){.store-shell .home-page .home-features{padding:18px}.store-shell .home-features .features{gap:20px}}
+
+/* Approved account cards and header navigation. */
+.store-shell .account-sidebar .profile-card{background:#a78bfa;border:2px solid #9a7ceb;border-radius:10px;color:#211b30}
+.store-shell .account-sidebar .profile-card strong,.store-shell .account-sidebar .profile-name a{color:#211b30}
+.store-shell .account-sidebar .profile-card small{color:#423459}
+.store-shell .account-sidebar .profile-card .avatar{background:#8464d2;color:#fff}
+.store-shell .account-content .account-welcome{background:#f8f8fa;border:1px solid #e1e1e6;color:#222226}
+.store-shell .account-content .account-welcome .muted{color:#62626b}
+.store-shell .account-content .account-welcome:after{background:#a3a3aa;opacity:.22}
+.store-shell .site-header .top-links .header-support{background:transparent;padding:0;color:#202024;font-weight:500;border:0;border-radius:0}
+.store-shell .site-header .top-links .desktop-nav,.store-shell .site-header .top-links .nav-trigger{position:relative;font-size:15px;font-weight:500;color:#202024}
+.store-shell .site-header .top-links .desktop-nav:hover,.store-shell .site-header .top-links .nav-trigger:hover,.store-shell .site-header .top-links .nav-active{color:#6947b0;background:transparent}
+.store-shell .site-header .top-links .nav-active:after{content:'';position:absolute;left:0;right:0;bottom:-8px;height:2px;border-radius:2px;background:#9675eb}
+.store-shell .site-header .header-actions .icon-link{background:transparent;border-color:transparent;border-radius:6px}
+.store-shell .site-header .header-actions .icon-link:hover{background:#ededf0}
+
+/* Client dashboard: approved ST07 and SA02. Scoped to account pages. */
+.store-shell .account-layout{--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6}
+.store-shell .account-layout .account-content .panel,
+.store-shell .account-layout .account-sidebar .side-nav,
+.store-shell .account-layout .account-content .notice-row{background:#f8f8fa;border:1px solid #e1e1e6;border-radius:10px;box-shadow:none}
+.store-shell .account-layout .account-content .account-welcome{border-color:#e1e1e6;border-radius:10px}
+.store-shell .account-layout .account-sidebar .side-nav a,
+.store-shell .account-layout .account-sidebar .side-nav button{border:0;border-radius:8px;min-height:44px;font-weight:500;color:#48484f;transition:background-color 150ms,color 150ms}
+.store-shell .account-layout .account-sidebar .side-nav a svg,
+.store-shell .account-layout .account-sidebar .side-nav button svg{width:20px;height:20px;flex-shrink:0}
+.store-shell .account-layout .account-sidebar .side-nav a:hover,
+.store-shell .account-layout .account-sidebar .side-nav button:hover{background:#dfdfe3;color:#222226}
+.store-shell .account-layout .account-sidebar .side-nav a.active,
+.store-shell .account-layout .account-sidebar .side-nav a.active:hover{background:#dcdce1;color:#222226;font-weight:600}
+.store-shell .account-layout .account-content .stat .stat-icon,
+.store-shell .account-layout .account-content .notice-icon{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;width:24px;height:24px;color:#7653c5;flex-shrink:0}
+.store-shell .account-layout .account-content .stat .stat-icon svg,
+.store-shell .account-layout .account-content .notice-icon svg{width:24px;height:24px;color:#7653c5;stroke-width:2}
+.store-shell .account-layout .account-content a.panel:hover,
+.store-shell .account-layout .account-content .notice-panel .notice-row:hover{background:#ededf0;border-color:#e1e1e6}
+.store-shell .account-layout .account-content .notice-row.unread{background:#ededf0}
+@media(max-width:720px){.store-shell .account-layout .account-content .stat .stat-icon,.store-shell .account-layout .account-content .stat .stat-icon svg{width:20px;height:20px}.store-shell .account-layout .account-sidebar .side-nav a,.store-shell .account-layout .account-sidebar .side-nav button{min-height:40px}}
+
+/* Catalog and product detail: neutral surfaces, subtle borders. */
+.store-shell .main-content:has(> .category-banner),
+.store-shell .main-content:has(> .detail-layout){--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6}
+.store-shell .main-content:has(> .category-banner) .category-banner,
+.store-shell .catalog-layout .filters,
+.store-shell .catalog-layout .product-card,
+.store-shell .catalog-layout .empty,
+.store-shell .detail-layout .panel,
+.store-shell .detail-layout .product-card,
+.store-shell .detail-layout .detail-main>.detail-tabs{background:#f8f8fa;border:1px solid #e1e1e6;border-radius:10px;box-shadow:none}
+.store-shell .main-content:has(> .category-banner) .catalog-grid .product-card,
+.store-shell .main-content:has(> .category-banner) .catalog-grid .product-card:hover,
+.store-shell .detail-layout .product-card:hover{background:#f8f8fa;border-color:#e1e1e6;box-shadow:none;transform:none}
+.store-shell .main-content:has(> .category-banner) .category-tabs a:not(.active),
+.store-shell .main-content:has(> .category-banner) .catalog-toolbar .search,
+.store-shell .main-content:has(> .category-banner) .catalog-toolbar select,
+.store-shell .main-content:has(> .category-banner) .price-fields input{background:#f8f8fa;border:1px solid #e1e1e6}
+.store-shell .detail-layout .purchase-panel .button.secondary{background:#ededf0;border:1px solid #e1e1e6;color:#202024}
+.store-shell .detail-layout .purchase-panel .button.secondary:hover{background:#dcdce1}
+.store-shell .detail-layout .customer-review{background:#ededf0;border:1px solid #e1e1e6;box-shadow:none}
+
+/* Shared storefront surfaces: all public routes, not admin or dark feature strip. */
+.store-shell .site-header>.container,.store-shell .site-footer,
+.store-shell .panel,.store-shell .product-card,.store-shell .filters,
+.store-shell .side-nav,.store-shell .cart-empty,.store-shell .detail-tabs,
+.store-shell .home-page .hero,.store-shell .home-category,
+.store-shell .main-content:has(> .category-banner) .category-banner,
+.store-shell .notification-dropdown,.store-shell .account-dropdown,.store-shell .mega-menu,
+.store-shell .notice-row,.store-shell .confirm-dialog,
+.auth-shell .auth-brand-panel{background:var(--panel);border:1px solid var(--line)}
+.store-shell .notice-panel{background:transparent;border:0}
+.store-shell .product-card:hover{background:var(--panel);border-color:var(--line);transform:none;box-shadow:none}
+.store-shell .notification-dropdown .notice-row:hover{background:var(--raised)}
+.store-shell .detail-layout .customer-review{background:var(--panel)}
+.store-shell .account-layout .account-content a.panel:hover{background:var(--raised)}
+
+/* HR02 / PD03 / AV12: final storefront header and mascot. */
+.store-shell .site-header .header-actions{gap:18px}
+.store-shell .site-header .header-actions .icon-link,.store-shell .site-header .header-actions .icon-link:hover,.store-shell .site-header .header-actions .account-link,.store-shell .site-header .header-actions .account-link:hover{color:#252529;background:transparent;border-color:transparent;box-shadow:none;transform:none;transition:none;cursor:pointer}
+.store-shell .site-header .header-actions .icon-link>svg{width:22px;height:22px;stroke-width:1.8;transform:none;transition:none}
+.store-shell .site-header .header-actions .icon-link{min-width:28px;min-height:36px}
+.store-shell .site-header .header-actions .count{min-width:14px;height:14px;font-size:9px;top:0;right:-4px;color:#211b30}
+.store-shell .site-header .header-actions .account-link>svg:not(.embernix-avatar){width:13px;height:13px;transition:none}
+.store-shell .site-header .header-actions :is(.icon-link,.account-link):focus-visible{outline:2px solid #7653c5;outline-offset:3px}
+.store-shell .site-header .mega-menu{left:50%;right:auto;transform:translateX(-50%);width:min(840px,100%);min-height:0;padding:14px;gap:10px;justify-content:flex-start;box-shadow:0 8px 22px #25252912}
+.store-shell .site-header .mega-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.store-shell .site-header .mega-item{display:flex;flex-direction:column;gap:9px;background:var(--raised);padding:14px;border-radius:8px;min-width:0}
+.store-shell .site-header .mega-item:hover{background:#e4e4e9}
+.store-shell .site-header .mega-icon{display:block;background:transparent;color:#7653c5;width:24px;height:24px;border:0;border-radius:0}
+.store-shell .site-header .mega-item strong{font-size:14px;margin-bottom:4px}.store-shell .site-header .mega-item small{font-size:12px;line-height:1.45}
+.store-shell .embernix-avatar{display:block;flex:none;border-radius:50%;background:transparent!important;padding:0;object-fit:contain}
+.store-shell .site-header .header-avatar.embernix-avatar{width:36px;height:36px}
+.store-shell .profile-card .avatar.embernix-avatar{width:44px;height:44px}
+.store-shell .settings-profile .avatar.embernix-avatar{width:80px;height:80px}
+.store-shell .review-avatar,.store-shell .ticket-avatar:not(.team-avatar){background:transparent}
+@media(max-width:720px){.store-shell .site-header .header-actions{gap:8px}.store-shell .site-header .mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.store-shell .site-header .header-avatar.embernix-avatar{width:32px;height:32px}.store-shell .site-header .header-actions .icon-link>svg{width:20px;height:20px}}
+@media(max-width:420px){.store-shell .site-header .header-actions{gap:4px}.store-shell .site-header .mega-grid{grid-template-columns:1fr}}
+
+/* Compact account shortcuts and consistent neutral interaction states. */
+.store-shell .site-header .account-dropdown{width:280px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);gap:2px;box-sizing:border-box}
+.store-shell .site-header .account-dropdown .dropdown-profile{display:flex;align-items:center;gap:10px;padding:10px;background:#a78bfa;border:2px solid #9a7ceb;border-radius:8px;margin-bottom:4px;color:#211b30}
+.store-shell .site-header .account-dropdown .dropdown-profile>div{min-width:0}
+.store-shell .site-header .account-dropdown .dropdown-profile strong,.store-shell .site-header .account-dropdown .dropdown-profile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#211b30}
+.store-shell .site-header .account-dropdown .dropdown-profile small{color:#423459;font-size:12px}
+.store-shell .site-header .account-dropdown .dropdown-profile .header-avatar{background:transparent;flex-shrink:0}
+.store-shell .site-header .account-dropdown a,.store-shell .site-header .account-dropdown .logout-link{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:#29282e;font-size:14px;font-weight:500;text-align:left;box-shadow:none;transform:none;transition:background-color 150ms;box-sizing:border-box}
+.store-shell .site-header .account-dropdown :is(a,.logout-link) svg{width:19px;height:19px;flex-shrink:0;color:inherit}
+.store-shell .site-header .account-dropdown a:hover,.store-shell .site-header .account-dropdown .logout-link:hover{background:#ededf0;color:#29282e;transform:none;box-shadow:none}
+.store-shell .site-header .account-dropdown .account-menu-logout{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.store-shell .site-header .account-dropdown .logout-link,.store-shell .site-header .account-dropdown .logout-link:hover{color:#b54444}
+.store-shell .account-layout .account-sidebar .side-nav :is(a,button):hover{background:#ededf0;color:#222226;transform:none;box-shadow:none}
+.store-shell .account-layout .account-sidebar .side-nav a.active,.store-shell .account-layout .account-sidebar .side-nav a.active:hover{background:#dcdce1;color:#222226;font-weight:600}
+
+/* Single mascot hero card and static category navigation. */
+.store-shell .home-page .hero{background:var(--panel);background-image:none;overflow:visible}
+.store-shell .home-page .hero::before,.store-shell .home-page .hero::after,.store-shell .home-page .hero-inner::before,.store-shell .home-page .hero-inner::after{content:none;display:none}
+.store-shell .home-page .hero-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);align-items:stretch;gap:32px;background-image:none;overflow:visible}
+.store-shell .home-page .hero-copy{width:100%;max-width:none;min-width:0;align-self:center;position:relative;z-index:2}
+.store-shell .home-page .hero-custom-card{position:relative;isolation:isolate;min-height:280px;overflow:hidden;display:flex;flex-direction:column;background:#a78bfa;border:2px solid #9a7ceb;border-radius:12px;color:#211b30}
+.store-shell .home-page .hero-custom-copy{position:relative;z-index:1;padding:20px 20px 0}
+.store-shell .home-page .hero-custom-copy h2{font-size:clamp(20px,1.7vw,27px);font-weight:700;line-height:1.2;letter-spacing:-.025em;margin:0 0 10px;color:#211b30}
+.store-shell .home-page .hero-custom-copy p{font-size:14px;line-height:1.5;margin:0 0 14px;color:#423459}
+.store-shell .home-page .hero-custom-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:0 14px;border:1px solid #29282e;border-radius:8px;background:#29282e;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background-color 150ms;box-shadow:none;transform:none}
+.store-shell .home-page .hero-custom-cta:hover{background:#3b3942;color:#fff;transform:none;box-shadow:none}
+.store-shell .home-page .hero-custom-cta:focus-visible{outline:2px solid #211b30;outline-offset:3px}
+.store-shell .home-page .hero-custom-mascot{display:block;width:100%;height:auto;max-height:180px;margin-top:auto;pointer-events:none;flex-shrink:0}
+.store-shell .home-page .home-category,.store-shell .home-page .home-category:hover{background:var(--panel);border-color:var(--line);color:var(--text);transition:none;transform:none;box-shadow:none;cursor:pointer}
+.store-shell .home-page .home-category svg,.store-shell .home-page .home-category:hover svg{color:#7653c5;transition:none;transform:none}
+.store-shell .home-page .home-category span,.store-shell .home-page .home-category:hover span{color:inherit;transition:none;transform:none}
+.store-shell .home-page .home-category:focus-visible{outline:2px solid #7653c5;outline-offset:2px}
+@media(max-width:760px){.store-shell .home-page .hero-inner{grid-template-columns:minmax(0,1fr);gap:20px}.store-shell .home-page .hero-custom-card{min-height:260px}.store-shell .home-page .hero-custom-mascot{max-height:160px}}
+
+/* Final hero: compact vertical rhythm and primary shopping action. */
+.store-shell .home-page .hero-inner{min-height:0;height:auto;padding-block:clamp(24px,2.6vw,36px);gap:28px}
+.store-shell .home-page .hero-copy h1{margin:0 0 12px;line-height:1.12}
+.store-shell .home-page .hero-copy h1 .hero-title-accent{color:#8060cb}
+.store-shell .home-page .hero-copy>p{margin:0 0 18px;line-height:1.55}
+.store-shell .home-page .hero-browse-cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:fit-content;min-height:40px;margin-top:14px;padding:0 15px;border:1px solid #9a7ceb;border-radius:8px;background:#a78bfa;color:#211b30;font-size:14px;font-weight:600;text-decoration:none;transition:background-color 150ms;box-shadow:none;transform:none}
+.store-shell .home-page .hero-browse-cta:hover{background:#9a7ceb;color:#211b30;box-shadow:none;transform:none}
+.store-shell .home-page .hero-browse-cta:focus-visible{outline:2px solid #7653c5;outline-offset:3px}
+.store-shell .home-page .hero-custom-card{min-height:280px}
+@media(max-width:760px){.store-shell .home-page .hero-inner{padding-block:22px;gap:20px}.store-shell .home-page .hero-custom-card{min-height:260px}.store-shell .home-page .hero-copy>p{margin-bottom:14px}}
+
+/* Client dashboard: unified tables, notification list and bordered controls. */
+.store-shell .account-layout .account-content{--account-input:#efeff2;--account-input-line:#d4d4da;--account-divider:#e4e4e8;--account-table-head:#ebebee}
+.store-shell .account-layout .account-content .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.store-shell .account-layout .account-content .table-wrap{padding:0;overflow:auto}
+.store-shell .account-layout .account-content .table-wrap table{border-collapse:collapse;border-spacing:0;min-width:420px}
+.store-shell .account-layout .account-content .table-wrap th{background:var(--account-table-head);font-weight:600;color:#62626b}
+.store-shell .account-layout .account-content .table-wrap :is(th,td){padding:12px 16px;height:48px;border:0;border-bottom:1px solid var(--account-divider);border-radius:0;font-size:14px;vertical-align:middle}
+.store-shell .account-layout .account-content .table-wrap tbody tr,.store-shell .account-layout .account-content .table-wrap tbody tr:hover{background:transparent;box-shadow:none}
+.store-shell .account-layout .account-content .table-wrap tbody tr:last-child td{border-bottom:0}
+.store-shell .account-layout .account-content :is(.order-status,.ticket-status){display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:#e7e7eb;color:#50505a;font-size:12px;font-weight:600;white-space:nowrap}
+.store-shell .account-layout .account-content :is(.status-paid,.status-completed,.ticket-status-closed){background:#e0efe5;color:#28734b}
+.store-shell .account-layout .account-content :is(.status-failed,.status-canceled,.status-cancelled){background:#f5e3e5;color:#a13c48}
+.store-shell .account-layout .account-content :is(.status-pending,.ticket-status-open){background:#f4ead8;color:#80571d}
+.store-shell .account-layout .account-content .ticket-status-replied{background:#e2e9f7;color:#365b99}
+.store-shell .account-layout .account-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.search){background:var(--account-input);border:1px solid var(--account-input-line);border-radius:8px;box-shadow:none;color:var(--text)}
+.store-shell .account-layout .account-content :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,.search){min-height:42px}
+.store-shell .account-layout .account-content .search{padding:0 12px}
+.store-shell .account-layout .account-content .search input{background:transparent;border:0;min-height:0;padding:0;outline:none!important;box-shadow:none}
+.store-shell .account-layout .account-content :is(input,select,textarea):focus,.store-shell .account-layout .account-content .search:focus-within{border-color:#a78bfa;outline:2px solid #a78bfa;outline-offset:1px}
+.store-shell .account-layout .account-content .search input:focus{border:0;outline:none!important}
+.store-shell .account-layout .account-content .button{min-height:42px;border-radius:8px;box-shadow:none;transform:none}
+.store-shell .account-layout .account-content .ticket-filters :is(.search,select){background:var(--panel)}
+.store-shell .account-layout .account-content .notice-panel{display:grid;gap:14px;background:transparent;border:0;padding:0}
+.store-shell .account-layout .account-content .notice-panel .catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0;background:transparent;border:0}
+.store-shell .account-layout .account-content .notice-panel .detail-tabs.simple{display:flex;gap:3px;padding:3px;margin:0;background:#e3e3e8;border:0;border-radius:8px}
+.store-shell .account-layout .account-content .notice-panel .detail-tabs button{min-height:36px;border:0;border-radius:6px;padding:7px 12px;color:#50505a;background:transparent;white-space:nowrap;box-shadow:none}
+.store-shell .account-layout .account-content .notice-panel .detail-tabs button.active{background:#a78bfa;color:#211b30;font-weight:600}
+.store-shell .account-layout .account-content .notice-panel select{background:var(--panel);min-width:135px}
+.store-shell .account-layout .account-content .notice-list-surface{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.store-shell .account-layout .account-content .notice-panel .notice-row,.store-shell .account-layout .account-content .notice-panel .notice-row:hover{background:transparent;border:0;border-radius:0;padding:14px 16px;gap:12px;box-shadow:none;align-items:center}
+.store-shell .account-layout .account-content .notice-panel .notice-row+.notice-row{border-top:1px solid var(--account-divider)}
+.store-shell .account-layout .account-content .notice-panel .notice-row.unread{background:#f0ecfa}
+.store-shell .account-layout .account-content .notice-panel .notice-row:first-child{border-radius:11px 11px 0 0}
+.store-shell .account-layout .account-content .notice-panel .notice-row:last-child{border-radius:0 0 11px 11px}
+.store-shell .account-layout .account-content .notice-panel .notice-row:only-child{border-radius:11px}
+.store-shell .account-layout .account-content .notice-panel .notice-row>.notice-icon{flex:0 0 24px;width:24px;height:24px}
+.store-shell .account-layout .account-content .notice-panel .notice-text{flex:1;min-width:0}
+.store-shell .account-layout .account-content .notice-panel .notice-row .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#9272df}
+.store-shell .account-layout .account-content .notice-panel .notice-menu .icon-link{background:transparent;border:0;box-shadow:none;transform:none;color:#62626b}
+.store-shell .account-layout .account-content .notice-panel .menu-pop{background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.store-shell .account-layout .account-content .notice-mark-all{background:#e3e3e8;color:#29282e;border:1px solid var(--line)}
+.store-shell .account-layout .account-content .settings-password-field{position:relative;display:block;min-width:0}
+.store-shell .account-layout .account-content .settings-password-field input{padding-right:44px}
+.store-shell .account-layout .account-content .settings-password-field button{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;background:transparent;border:0;color:#62626b;border-radius:6px}
+@media(max-width:720px){.store-shell .account-layout .account-content .table-wrap :is(th,td){padding:10px 12px;font-size:13px}.store-shell .account-layout .account-content .notice-panel .notice-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px 10px;padding:12px}.store-shell .account-layout .account-content .notice-panel .notice-text{grid-column:2;grid-row:1}.store-shell .account-layout .account-content .notice-panel .notice-menu{grid-column:3;grid-row:1}.store-shell .account-layout .account-content .notice-panel .notice-row small{grid-column:2;grid-row:2}.store-shell .account-layout .account-content .notice-panel .notice-row .dot{grid-column:3;grid-row:2;justify-self:center}}
+
+/* Administration: scoped light theme, shared across every admin route. */
+.admin-shell{color-scheme:light;--bg:#efeff1;--panel:#f7f7f9;--raised:#eaeaec;--line:#dedee2;--text:#202024;--muted:#62626b;--blue:#a78bfa;--accent-link:#6947b0;--accent-ink:#211b30;--danger:#b52e40;--radius:12px;--admin-input:#efeff2;--admin-input-line:#d4d4da;background:var(--bg);color:var(--text)}
+.admin-shell .admin-sidebar{background:var(--panel);border-right:1px solid var(--line)}
+.admin-shell .admin-sidebar .side-nav a{color:var(--muted);border-radius:8px;box-shadow:none;transform:none}
+.admin-shell .admin-sidebar .side-nav a:hover{background:var(--raised);color:var(--text)}
+.admin-shell .admin-sidebar .side-nav a.active,.admin-shell .admin-sidebar .side-nav a.active:hover{background:#dddde2;color:var(--text);font-weight:600}
+.admin-shell .admin-sidebar-bottom :is(a,button){color:var(--muted)}
+.admin-shell .admin-top{border-bottom:1px solid var(--line);padding-bottom:12px}
+.admin-shell .admin-content{min-width:0}
+.admin-shell :is(.panel,.empty,.confirm-dialog,.menu-pop){background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.admin-shell .stat .stat-icon{background:transparent;color:var(--accent-link);width:26px;height:26px;border:0}
+.admin-shell .stat-icon svg{color:var(--accent-link);width:24px;height:24px}
+.admin-shell .stat-top{gap:12px}
+.admin-shell :is(.text-link,.rich-content a,.ticket-team-label){color:var(--accent-link)}
+.admin-shell .button{min-height:42px;border-radius:8px;box-shadow:none;transform:none}
+.admin-shell .button.primary,.admin-shell .button.primary:hover{background:var(--blue);color:var(--accent-ink);border:1px solid transparent}
+.admin-shell .button.secondary,.admin-shell .button.secondary:hover{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+.admin-shell .button.danger{background:var(--danger);color:#fff}
+.admin-shell .table-wrap{padding:0;overflow:auto}
+.admin-shell .table-wrap table{width:100%;border-collapse:collapse;border-spacing:0;min-width:420px}
+.admin-shell .table-wrap :is(th,td){padding:12px 16px;min-height:48px;border:0;border-bottom:1px solid #e4e4e8;border-radius:0;font-size:14px;vertical-align:middle}
+.admin-shell .table-wrap th{background:#ebebee;color:var(--muted);font-weight:600;text-align:left}
+.admin-shell .table-wrap tbody tr,.admin-shell .table-wrap tbody tr:hover{background:transparent;box-shadow:none}
+.admin-shell .table-wrap tbody tr:last-child td{border-bottom:0}
+.admin-shell :is(.order-status,.ticket-status){display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:#e7e7eb;color:#50505a;font-size:12px;font-weight:600;white-space:nowrap}
+.admin-shell :is(.status-paid,.status-completed,.ticket-status-closed){background:#e0efe5;color:#28734b}
+.admin-shell :is(.status-failed,.status-canceled,.status-cancelled){background:#f5e3e5;color:#a13c48}
+.admin-shell :is(.status-pending,.ticket-status-open){background:#f4ead8;color:#80571d}
+.admin-shell .ticket-status-replied{background:#e2e9f7;color:#365b99}
+.admin-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.search){background:var(--admin-input);border:1px solid var(--admin-input-line);border-radius:8px;box-shadow:none;color:var(--text)}
+.admin-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,.search){min-height:42px}
+.admin-shell :is(input,textarea)::placeholder{color:#777780}
+.admin-shell :is(input,select,textarea):focus-visible,.admin-shell .search:focus-within{border-color:#9272df;outline:2px solid #a78bfa;outline-offset:1px}
+.admin-shell .search{padding:0 12px}
+.admin-shell .search input{background:transparent;border:0;min-height:0;padding:0;outline:none!important;box-shadow:none}
+.admin-shell .ticket-filters :is(.search,select),.admin-shell .admin-table-tools input{background:var(--panel)}
+.admin-shell .editor-tabs{background:var(--raised);border:1px solid var(--line);border-radius:8px}
+.admin-shell .editor-tabs button.active{background:var(--blue);color:var(--accent-ink)}
+.admin-shell .editor-side{background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.admin-shell .rich-editor{background:var(--panel);border:1px solid var(--admin-input-line);border-radius:8px}
+.admin-shell .editor-toolbar{background:var(--raised);border-bottom:1px solid var(--line)}
+.admin-shell .editor-toolbar button.active,.admin-shell .editor-toolbar button.active:hover{background:var(--blue);color:var(--accent-ink)}
+.admin-shell .editor-insert{border-bottom:1px solid var(--line)}
+.admin-shell .rich-editor:focus-within{border-color:#9272df}
+.admin-shell .form-divider{border-top:1px solid var(--line)}
+.admin-shell .notice-icon{background:transparent;color:var(--accent-link);width:26px;height:26px}
+.admin-shell .notice-row,.admin-shell .notice-row:hover{background:var(--panel);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.admin-shell .notice-row.unread{background:#f0ecfa}
+.admin-shell .notice-panel{background:transparent;border:0;padding:0}
+.admin-shell .notice-panel .detail-tabs button.active{background:var(--blue);color:var(--accent-ink)}
+@media(max-width:720px){.admin-shell .admin-content{padding:18px 12px}.admin-shell .table-wrap :is(th,td){padding:10px 12px;font-size:13px}.admin-shell .product-editor-grid{grid-template-columns:minmax(0,1fr)}.admin-shell .stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}.admin-shell .admin-overview-links .button{white-space:normal}.admin-shell .admin-table-tools input{max-width:100%}}

@@ -3,11 +3,14 @@
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {Trash2,ShoppingCart,ArrowRight,ImageIcon} from 'lucide-react';
+import {Trash2,ShoppingCart,ImageIcon,Minus,Plus,TicketPercent,Check} from 'lucide-react';
 import {useCart} from './cart-context';
 import {money,productHref,type Product} from '@/lib/types';
 import {claimFreeProducts,quoteCart} from '@/lib/actions';
 import {toast} from 'sonner';
+import './cart-redesign.css';
+
+function ForwardIcon(){return <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2L23 10L14 18V13C8 13 4 16 1 21C1 11 5 7 14 7Z"/></svg>}
 
 type Quote={subtotal_cents:number;discount_cents:number;total_cents:number;percent_off:number;code:string|null};
 
@@ -15,6 +18,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
 
  const {ids,ready,remove,removeMany}=useCart();
  const router=useRouter();
+ const [agreed,setAgreed]=useState(false);
  const [code,setCode]=useState(''),[quoted,setQuoted]=useState<{key:string;value:Quote}|null>(null),[busy,setBusy]=useState(false);
 
  const selected=products.filter(p=>ids.includes(p.id)&&!ownedIds.includes(p.id)),
@@ -60,6 +64,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  limited=singleCheckout&&selected.length>1;
 
  const checkout=async()=>{
+   if(!agreed)return;
    setBusy(true);
    try{
      const res=await fetch('/api/checkout',{
@@ -67,7 +72,8 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
        headers:{'Content-Type':'application/json'},
        body:JSON.stringify({
          productIds:selected.map(p=>p.id),
-         couponCode:quote?.code??null
+         couponCode:quote?.code??null,
+         acceptedTerms:agreed
        })
      });
      const data=await res.json();
@@ -84,6 +90,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  };
 
  const claim=async()=>{
+   if(!agreed)return;
    setBusy(true);
    try{
      const r=await claimFreeProducts(selected.map(p=>p.id));
@@ -100,8 +107,8 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
    }
  };
 
- return <>
-   <h1>Shopping cart</h1>
+ return <div className="ember-cart">
+   <header className="cart-heading"><h1>Shopping cart</h1><p>Review your selected products and complete your order.</p></header>
 
    {unavailable.length>0&&
      <div className="panel cart-notice">
@@ -115,7 +122,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
      </div>
    }
 
-   {!selected.length?
+   {!ready?<div className="cart-pending" role="status">Loading cart…</div>:!selected.length?
      <div className="empty cart-empty">
        <ShoppingCart size={36}/>
        <h2>Your cart is empty</h2>
@@ -126,34 +133,47 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
      :
      <div className="cart-layout">
        <section className="cart-items">
-         {selected.map(p=>
-           <article className="panel cart-item" key={p.id}>
-             <Link href={productHref(p)} className="cart-cover">
-               {p.cover_url?
-                 <img src={p.cover_url} alt=""/>
-                 :
-                 <ImageIcon/>
-               }
-             </Link>
-             <div>
-               <Link className="product-title" href={productHref(p)}>
-                 {p.title}
-               </Link>
-               <p className="muted">{p.category?.name}</p>
-             </div>
-             <strong>{money(p.price_cents)}</strong>
+         <div className="panel cart-table-wrap">
+           <table className="cart-table">
+             <thead><tr><th scope="col">Product</th><th scope="col">Quantity</th><th scope="col">Price</th><th scope="col"><span className="cart-sr">Remove</span></th></tr></thead>
+             <tbody>{selected.map(p=><tr key={p.id}>
+               <td><div className="cart-product"><Link href={productHref(p)} className="cart-cover">{p.cover_url?<img src={p.cover_url} alt=""/>:<ImageIcon/>}</Link><div><Link className="product-title" href={productHref(p)}>{p.title}</Link><p className="muted">{p.category?.name}</p></div></div></td>
+               <td><div className="cart-quantity" title="One license per product"><button type="button" disabled aria-label="Decrease quantity"><Minus size={16}/></button><span>1</span><button type="button" disabled aria-label="Increase quantity (one license per product)"><Plus size={16}/></button></div></td>
+               <td className="cart-price">{money(p.price_cents)}</td>
+               <td><button type="button" className="cart-delete" disabled={busy} aria-label={'Remove '+p.title} onClick={()=>remove(p.id)}><Trash2 size={19}/></button></td>
+             </tr>)}</tbody>
+           </table>
+         </div>
+         {!allFree&&
+           <form
+             className="panel cart-coupon"
+             onSubmit={e=>{
+               e.preventDefault();
+               void apply()
+             }}
+           >
+             <label>
+               Coupon code
+               <span className="cart-coupon-field"><TicketPercent size={18}/><input
+                 placeholder="Enter code"
+                 value={code}
+                 onChange={e=>{
+                   setCode(e.target.value);
+                   setQuoted(null)
+                 }}
+                 maxLength={40}
+               /></span>
+             </label>
              <button
-               className="icon-link"
-               aria-label={'Remove '+p.title}
-               onClick={()=>remove(p.id)}
+               type="submit"
+               className="button primary"
+               disabled={busy||!code.trim()}
              >
-               <Trash2 size={19}/>
+               <Check size={18}/> Apply
              </button>
-           </article>
-         )}
-         <Link className="text-link" href="/products">
-           Continue shopping
-         </Link>
+           </form>
+         }
+
        </section>
 
        <section className="panel summary">
@@ -164,41 +184,8 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
            <strong>{money(quote?.subtotal_cents??total)}</strong>
          </div>
 
-         {!allFree&&
-           <form
-             className="coupon-entry"
-             onSubmit={e=>{
-               e.preventDefault();
-               void apply()
-             }}
-           >
-             <label>
-               Coupon code
-               <input
-                 placeholder="Enter code"
-                 value={code}
-                 onChange={e=>{
-                   setCode(e.target.value);
-                   setQuoted(null)
-                 }}
-                 maxLength={40}
-               />
-             </label>
-             <button
-               type="submit"
-               className="button secondary"
-               disabled={busy||!code.trim()}
-             >
-               Apply
-             </button>
-           </form>
-         }
-
+         {!allFree&&<div><span>Discount{quote?` (${quote.percent_off}%)`:''}</span><strong>{(quote?.discount_cents??0)>0?`-${money(quote!.discount_cents)}`:'$0.00'}</strong></div>}
          {quote&&<>
-           <div>
-             <span>Discount ({quote.percent_off}%)</span>
-             <strong>-{money(quote.discount_cents)}</strong>
-           </div>
            <button
              className="text-link"
              onClick={()=>{
@@ -211,7 +198,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
          </>}
 
          <div className="total">
-           <span>{quote?'Estimated total':'Total'}</span>
+           <span>{quote?'Estimated total':'Total due today'}</span>
            <strong>{money(quote?.total_cents??total)}</strong>
          </div>
 
@@ -232,7 +219,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
            allFree?
              <button
                className="button primary full"
-               disabled={busy}
+               disabled={busy||!agreed}
                onClick={claim}
              >
                {busy?'Claiming…':'Claim free products'}
@@ -240,22 +227,25 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
              :
              <button
                className="button primary full"
-               disabled={!paymentReady||busy||mixed||limited||(quote?.total_cents===0)}
+               disabled={!agreed||!paymentReady||busy||mixed||limited||(quote?.total_cents===0)}
                onClick={checkout}
              >
-               {busy?'Opening checkout…':'Proceed to checkout'}
+               <ForwardIcon/> {busy?'Opening checkout…':'Proceed to checkout'}
              </button>
            :
            <Link
              href="/sign-in?next=/cart"
              className="button primary full"
            >
-             {allFree?'Sign in to claim':'Sign in to checkout'}
-             <ArrowRight size={18}/>
+             <ForwardIcon/> {allFree?'Sign in to claim':'Sign in to checkout'}
            </Link>
          }
+         <label className="cart-terms">
+           <input type="checkbox" checked={agreed} onChange={e=>setAgreed(e.target.checked)} disabled={busy}/>
+           <span>I agree to the <Link href="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link> and <Link href="/refunds" target="_blank" rel="noopener noreferrer">Refund Policy</Link>.</span>
+         </label>
        </section>
      </div>
    }
- </>
+ </div>
 }

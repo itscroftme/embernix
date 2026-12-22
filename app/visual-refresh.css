@@ -1,0 +1,38 @@
+/* Embernix visual refresh. Existing component geometry and business logic stay intact. */
+:root{--bg:#202024;--panel:#29292f;--raised:#36363d;--line:#414149;--blue:#a78bfa;--text:#f2f1f5;--muted:#b7b5c0;--accent-ink:#252035;--accent-hover:#9675eb;--accent-link:#c4b5fd}
+.button{min-height:40px;padding:9px 16px;border-radius:6px;font-size:14px;font-weight:500;box-shadow:none;transform:none;transition:background-color .15s}
+.button.primary,.search button,.category-tabs .active,.side-nav .active,.side-nav .active:hover,.editor-tabs .active,.mega-icon,.header-avatar,.count,.notice-icon,.stat-icon{background:var(--blue);color:var(--accent-ink)}
+.button.primary:hover:not(:disabled),.search button:hover:not(:disabled){background:var(--accent-hover);color:var(--accent-ink)}
+.button.secondary{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+.button.secondary:hover:not(:disabled){background:var(--line)}
+.text-link,.rich-content a{color:var(--accent-link)}
+.dropdown-profile,.profile-card{background:#7660aa;color:#fff}
+.dropdown-profile .header-avatar,.profile-card .avatar{background:#58447f;color:#fff}
+.auth-art-shapes i{background:#a78bfa}.auth-art-shapes i:nth-child(2){background:#9675eb}.auth-art-shapes i:nth-child(3){background:#7653c5}
+.notice-row.unread{background:var(--raised)}
+.notification-dropdown .notice-row:hover,.notice-panel .notice-row:hover{background:var(--raised)}
+/* Soft light theme only where approved: header, home and catalog. */
+.site-header,.home-page,.main-content:has(> .category-banner){color-scheme:light;--bg:#f4f3f6;--panel:#f8f7f9;--raised:#ecebf0;--line:#dddce3;--text:#25242b;--muted:#65636d;--accent-link:#6947b0;color:var(--text);background:var(--bg)}
+.site-header{border-bottom:1px solid var(--line)}
+.site-header .account-dropdown form>.logout-link{color:#a52d39}
+.site-header .notification-dropdown .notice-row:hover{background:var(--raised)}
+.store-shell:has(> .main-content > .category-banner){background:#f4f3f6}
+.store-shell .main-content:has(> .home-page){width:100%;padding:0}
+.home-page .hero{border-radius:0;background:#ecebf0;padding:38px 0;min-height:270px}
+.home-page .hero-inner{position:relative;z-index:1}
+.home-page .hero:after{mask-image:none;opacity:.35;background-position:right center}
+.home-page .search{background:#f8f7f9;border:1px solid var(--line)}
+.home-page .home-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding-block:24px}
+.home-category{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:20px;background:#ecebf0;border:1px solid var(--line);border-radius:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.home-category svg{color:#7653c5}.home-category:hover{background:#e5dff0}
+.home-products{color-scheme:dark;--bg:#202024;--panel:#29292f;--raised:#36363d;--line:#414149;--text:#f2f1f5;--muted:#b7b5c0;--accent-link:#c4b5fd;background:var(--bg);color:var(--text);padding:32px 0 36px}
+.home-products:empty{display:none}.home-products .home-section:first-child{margin-top:0}
+.home-features{padding-bottom:48px;margin-top:32px}
+.home-features .feature{background:#ecebf0;border:1px solid var(--line)}
+.home-features .feature-icon{background:#e5ddf8;color:#6947b0}
+.home-page .product-card,.home-page .product-card:hover,.catalog-grid .product-card,.catalog-grid .product-card:hover{background:var(--panel);border:1px solid var(--line);box-shadow:none;transform:none;transition:none}
+.main-content:has(> .category-banner) .category-banner{background:#ecebf0}
+.main-content:has(> .category-banner) .filters,.main-content:has(> .category-banner) .search{border:1px solid var(--line)}
+.main-content:has(> .category-banner) .rating{color:#7653c5}
+.site-footer{background:#19191d;color:#f2f1f5}
+@media(max-width:720px){.home-page .hero{padding:26px 0;min-height:225px}.home-page .hero:after{opacity:.2}.home-page .home-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:18px}.home-category{padding:15px}.home-products{padding:24px 0}.home-features{padding-bottom:36px}}
