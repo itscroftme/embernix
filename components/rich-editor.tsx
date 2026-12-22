@@ -22,23 +22,22 @@ export function RichEditor({
   legacy
 }:{
   initial?:unknown;
-  legacy:string
+  legacy:string;
 }){
 
   const [initialDoc]=useState(()=>{
     try{
       return initial
         ?normalizeRichContent(initial)
-        :legacyToRich(legacy)
+        :legacyToRich(legacy);
     }catch{
-      return legacyToRich(legacy)
+      return legacyToRich(legacy);
     }
   });
 
   const [json,setJson]=useState(JSON.stringify(initialDoc));
   const [mode,setMode]=useState<'link'|'image'|null>(null);
   const [url,setUrl]=useState('');
-  const [alt,setAlt]=useState('');
   const [busy,setBusy]=useState(false);
 
   const fileInput=useRef<HTMLInputElement>(null);
@@ -59,11 +58,11 @@ export function RichEditor({
     immediatelyRender:false,
     shouldRerenderOnTransaction:true,
     onUpdate:({editor})=>{
-      setJson(JSON.stringify(editor.getJSON()))
+      setJson(JSON.stringify(editor.getJSON()));
     }
   });
 
-  const insertImage=(src:string,description:string)=>{
+  const insertImage=(src:string,description:string='')=>{
     if(!editor||editor.isDestroyed){
       throw new Error('Editor is not ready.');
     }
@@ -97,9 +96,7 @@ export function RichEditor({
       const timer=window.setTimeout(()=>{
         image.onload=null;
         image.onerror=null;
-        reject(new Error(
-          'Image did not load. Check the URL.'
-        ));
+        reject(new Error('Image did not load. Check the URL.'));
       },10000);
 
       image.onload=()=>{
@@ -109,9 +106,7 @@ export function RichEditor({
 
       image.onerror=()=>{
         clearTimeout(timer);
-        reject(new Error(
-          'Use a direct, accessible image URL.'
-        ));
+        reject(new Error('Use a direct, accessible image URL.'));
       };
 
       image.src=src;
@@ -121,7 +116,8 @@ export function RichEditor({
     if(!editor||!mode||busy)return;
 
     const target=safeContentUrl(
-      url.trim(),mode==='image'
+      url.trim(),
+      mode==='image'
     );
 
     if(!target){
@@ -134,7 +130,7 @@ export function RichEditor({
 
       try{
         await verifyImage(target);
-        insertImage(target,alt.trim());
+        insertImage(target);
         toast.success('Image inserted');
       }catch(e){
         toast.error(
@@ -149,12 +145,12 @@ export function RichEditor({
     }else{
       editor.chain().focus()
         .extendMarkRange('link')
-        .setLink({href:target}).run();
+        .setLink({href:target})
+        .run();
     }
 
     setMode(null);
     setUrl('');
-    setAlt('');
   };
 
   const upload=async(file:File)=>{
@@ -165,9 +161,7 @@ export function RichEditor({
         .includes(file.type)||
       file.size>10*1024*1024
     ){
-      toast.error(
-        'Choose a supported image under 10 MB.'
-      );
+      toast.error('Choose a supported image under 10 MB.');
       return;
     }
 
@@ -189,16 +183,21 @@ export function RichEditor({
           upsert:false
         });
 
-      if(error)throw new Error(error.message);
+      if(error){
+        throw new Error(error.message);
+      }
 
       const src=s.storage
         .from('product-images')
         .getPublicUrl(path).data.publicUrl;
 
       await verifyImage(src);
+
       insertImage(src,file.name);
 
       setMode(null);
+      setUrl('');
+
       toast.success('Image inserted. Save the product.');
 
     }catch(e){
@@ -270,19 +269,31 @@ export function RichEditor({
     {
       Icon:LinkIcon,
       title:'Insert link',
-      active:editor.isActive('link'),
+      active:mode==='link'||editor.isActive('link'),
       run:()=>{
+        if(mode==='link'){
+          setMode(null);
+          setUrl('');
+          return;
+        }
+
         setMode('link');
-        setUrl(editor.getAttributes('link').href||'')
+        setUrl(editor.getAttributes('link').href||'');
       }
     },
     {
       Icon:ImageIcon,
-      title:'Insert image URL',
-      active:false,
+      title:'Insert image',
+      active:mode==='image',
       run:()=>{
+        if(mode==='image'){
+          setMode(null);
+          setUrl('');
+          return;
+        }
+
         setMode('image');
-        setUrl('')
+        setUrl('');
       }
     },
     {
@@ -304,6 +315,7 @@ export function RichEditor({
       className="rich-editor-field"
       data-overview-uploading={busy}
     >
+
       <span className="field-label">
         Product overview
       </span>
@@ -317,14 +329,26 @@ export function RichEditor({
       <input
         type="hidden"
         name="description"
-        value={editor?.getText()||legacy}
+        value={editor?editor.getText():legacy}
+      />
+
+      <input
+        ref={fileInput}
+        type="file"
+        hidden
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={e=>{
+          const file=e.target.files?.[0];
+          e.target.value='';
+          if(file)void upload(file);
+        }}
       />
 
       <div className="rich-editor">
 
         <div className="editor-toolbar">
 
-          {tools.map(({Icon,title,active,run})=>
+          {tools.map(({Icon,title,active,run})=>(
             <button
               type="button"
               aria-label={title}
@@ -332,41 +356,72 @@ export function RichEditor({
               aria-pressed={active}
               key={title}
               className={active?'active':''}
+              disabled={busy}
               onMouseDown={e=>e.preventDefault()}
               onClick={run}
             >
               <Icon size={18}/>
             </button>
-          )}
-
-          <button
-            type="button"
-            title="Upload image"
-            aria-label="Upload image"
-            disabled={busy||!editor}
-            onMouseDown={e=>e.preventDefault()}
-            onClick={()=>fileInput.current?.click()}
-          >
-            <Upload size={18}/>
-          </button>
-
-          <input
-            ref={fileInput}
-            type="file"
-            hidden
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            onChange={e=>{
-              const file=e.target.files?.[0];
-              e.target.value='';
-              if(file)void upload(file);
-            }}
-          />
-
-          {busy&&<small>Uploading…</small>}
+          ))}
 
         </div>
 
-        {mode&&
+        {mode==='image'&&(
+          <div
+            className="editor-insert"
+            style={{
+              display:'flex',
+              alignItems:'center',
+              gap:8,
+              flexWrap:'wrap'
+            }}
+          >
+
+            <input
+              value={url}
+              onChange={e=>setUrl(e.target.value)}
+              placeholder="Enter image URL"
+              aria-label="Image URL"
+              disabled={busy}
+              style={{
+                flex:'1 1 180px',
+                minWidth:0
+              }}
+              onKeyDown={e=>{
+                if(e.key==='Enter'){
+                  e.preventDefault();
+                  void apply();
+                }
+              }}
+            />
+
+            <button
+              type="button"
+              className="button primary"
+              disabled={busy||!url.trim()}
+              onMouseDown={e=>e.preventDefault()}
+              onClick={()=>void apply()}
+            >
+              Insert
+            </button>
+
+            <span className="muted">or</span>
+
+            <button
+              type="button"
+              className="button secondary"
+              disabled={busy||!editor}
+              onMouseDown={e=>e.preventDefault()}
+              onClick={()=>fileInput.current?.click()}
+            >
+              <Upload size={16}/>
+              {busy?'Loading…':'Upload'}
+            </button>
+
+          </div>
+        )}
+
+        {mode==='link'&&(
           <div
             className="editor-insert"
             onKeyDown={e=>{
@@ -379,26 +434,18 @@ export function RichEditor({
               }
             }}
           >
+
             <input
               value={url}
               onChange={e=>setUrl(e.target.value)}
-              placeholder={mode==='image'?'Image URL':'Link URL'}
-              aria-label="URL"
+              placeholder="Link URL"
+              aria-label="Link URL"
             />
-
-            {mode==='image'&&
-              <input
-                value={alt}
-                onChange={e=>setAlt(e.target.value)}
-                placeholder="Image description"
-                aria-label="Image description"
-              />
-            }
 
             <button
               type="button"
               className="button primary"
-              disabled={busy}
+              disabled={busy||!url.trim()}
               onClick={()=>void apply()}
             >
               Insert
@@ -407,26 +454,28 @@ export function RichEditor({
             <button
               type="button"
               className="button secondary"
-              onClick={()=>setMode(null)}
+              onClick={()=>{
+                setMode(null);
+                setUrl('');
+              }}
             >
               Cancel
             </button>
 
-            {mode==='link'&&
-              <button
-                type="button"
-                className="button secondary"
-                onClick={()=>{
-                  editor?.chain().focus().unsetLink().run();
-                  setMode(null)
-                }}
-              >
-                Remove link
-              </button>
-            }
+            <button
+              type="button"
+              className="button secondary"
+              onClick={()=>{
+                editor?.chain().focus().unsetLink().run();
+                setMode(null);
+                setUrl('');
+              }}
+            >
+              Remove link
+            </button>
 
           </div>
-        }
+        )}
 
         <EditorContent
           editor={editor}
@@ -435,5 +484,5 @@ export function RichEditor({
 
       </div>
     </div>
-  )
+  );
 }
