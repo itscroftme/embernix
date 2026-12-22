@@ -1,0 +1,40 @@
+import 'server-only';
+import {createClient} from '@supabase/supabase-js';
+import {configured} from '@/lib/supabase';
+export type Provider='paddle'|'whop';
+export type Mode='sandbox'|'live';
+export type Snapshot={id:string;items:{product_id:string;title:string;price_cents:number;provider_price_id:string}[];subtotal_cents:number;discount_cents:number;percent_off:number;coupon_code:string|null};
+export const chosenProvider=():Provider|null=>process.env.PAYMENT_PROVIDER==='paddle'||process.env.PAYMENT_PROVIDER==='whop'?process.env.PAYMENT_PROVIDER:null;
+export const mode=():Mode|null=>process.env.PAYMENT_MODE==='sandbox'||process.env.PAYMENT_MODE==='live'?process.env.PAYMENT_MODE:null;
+export function siteUrl(){const value=new URL(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000');if(value.protocol!=='https:'&&!(value.protocol==='http:'&&['localhost','127.0.0.1'].includes(value.hostname)))throw Error('Invalid site URL');if(mode()==='live'&&value.protocol!=='https:')throw Error('Live payments require HTTPS');return value.origin}
+export function service(){if(!configured()||!process.env.SUPABASE_SERVICE_ROLE_KEY)throw Error('Payment database unavailable');return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}
+export function envFor(provider:Provider,environment:Mode,key:string){return process.env[provider.toUpperCase()+'_'+environment.toUpperCase()+'_'+key]||''}
+export function available(){const p=chosenProvider(),m=mode();if(!p||!m||process.env.PAYMENT_ENABLED!=='true'||!configured()||!process.env.SUPABASE_SERVICE_ROLE_KEY)return false;try{siteUrl()}catch{return false}return Boolean(envFor(p,m,'API_KEY')&&envFor(p,m,'WEBHOOK_SECRET')&&(p==='paddle'?envFor(p,m,'CLIENT_TOKEN'):envFor(p,m,'ACCOUNT_ID')))}
+export async function providerRequest(p:Provider,m:Mode,path:string,body?:unknown,idem?:string){
+ const root=p==='paddle'?(m==='sandbox'?'https://sandbox-api.paddle.com':'https://api.paddle.com'):(m==='sandbox'?'https://sandbox-api.whop.com/api/v1':'https://api.whop.com/api/v1');
+ const key=envFor(p,m,'API_KEY');if(!key)throw Error('Provider API unavailable');
+ const res=await fetch(root+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',...(p==='whop'?{'Api-Version-Date':'2026-12-18',...(idem?{'Idempotency-Key':idem}:{})}:{'Paddle-Version':'1'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!res.ok){console.error('Payment API failure',p,path.split('/')[1],res.status);throw Error('Payment provider request failed')}
+ const result=await res.json();return p==='paddle'?result.data:result;
+}
+export function cents(value:unknown){if(typeof value!=='string'&&typeof value!=='number')throw Error('Invalid monetary amount');if(!/^\d+$/.test(String(value)))throw Error('Invalid monetary amount');const n=Number(value);if(!Number.isSafeInteger(n)||n<0||n>2147483647)throw Error('Invalid monetary amount');return n}
+export function dollars(value:unknown){if(typeof value!=='number'&&typeof value!=='string')throw Error('Invalid monetary amount');const s=String(value);if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error('Invalid monetary amount');const [whole,fraction='']=s.split('.');return cents(Number(whole)*100+Number(fraction.padEnd(2,'0')))}
+export function whopMoney(value:any,nullable=false){if(value==null&&nullable)return 0;if(value?.currency!=='usd')throw Error('Wrong payment currency');return dollars(value.amount)}
+export const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+export async function openCheckout(p:Provider,m:Mode,o:Snapshot){
+ const returnUrl=siteUrl()+'/checkout/result?order='+o.id;
+ if(p==='paddle'){
+  for(const i of o.items){if(!/^pri_[a-z0-9]+$/.test(i.provider_price_id))throw Error('Invalid price mapping');const price=await providerRequest(p,m,'/prices/'+i.provider_price_id);if(price.id!==i.provider_price_id||price.status!=='active'||price.billing_cycle!==null||price.tax_mode!=='external'||price.unit_price?.currency_code!=='USD'||cents(price.unit_price.amount)!==i.price_cents)throw Error('Product price mismatch')}
+  const t=await providerRequest(p,m,'/transactions',{items:o.items.map(i=>({price_id:i.provider_price_id,quantity:1})),currency_code:'USD',collection_mode:'automatic',custom_data:{embernix_order_id:o.id},...(o.discount_cents?{discount:{type:'flat',amount:String(o.discount_cents),currency_code:'USD',description:'Embernix coupon '+o.coupon_code,recur:false}}:{})});
+  if(!/^txn_[a-z0-9]+$/.test(t.id))throw Error('Unexpected checkout reference');
+  return {reference:t.id,url:siteUrl()+'/checkout/paddle?order='+o.id};
+ }
+ const i=o.items[0],account=envFor(p,m,'ACCOUNT_ID');if(!/^plan_[a-zA-Z0-9]+$/.test(i.provider_price_id))throw Error('Invalid price mapping');
+ const variant=await providerRequest(p,m,'/variants/'+i.provider_price_id);
+ if(variant.id!==i.provider_price_id||variant.billing_type!=='one_time'||variant.currency!=='usd'||dollars(variant.initial_price)!==i.price_cents||variant.tax_type==='inclusive')throw Error('Product price mismatch');
+ if(o.coupon_code){const {data,error}=await service().from('coupons').select('whop_promo_id').eq('code',o.coupon_code).single();if(error||!data?.whop_promo_id||!/^promo_[a-zA-Z0-9]+$/.test(data.whop_promo_id))throw Error('Coupon not configured for checkout');const promo=await providerRequest(p,m,'/promo_codes/'+data.whop_promo_id);if(promo.account?.id!==account||promo.product!=null||!promo.unlimited_stock||promo.one_per_customer||promo.new_users_only||promo.existing_memberships_only||promo.churned_users_only||promo.status!=='active'||promo.code?.toUpperCase()!==o.coupon_code||promo.promo_type!=='percentage'||Math.round(promo.amount_off*100)!==o.percent_off)throw Error('Coupon mapping mismatch')}
+ const c=await providerRequest(p,m,'/checkout_configurations',{account_id:account,variant_id:i.provider_price_id,metadata:{order_id:o.id},redirect_url:returnUrl},o.id);
+ const url=new URL(c.purchase_url);if(url.protocol!=='https:'||!(url.hostname==='whop.com'||url.hostname.endsWith('.whop.com'))||!/^ch_[a-zA-Z0-9]+$/.test(c.id))throw Error('Unexpected checkout link');
+ if(o.coupon_code)url.searchParams.set('promoCode',o.coupon_code);
+ return {reference:c.id,url:url.href};
+}

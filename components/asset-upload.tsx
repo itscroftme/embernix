@@ -1,0 +1,8 @@
+'use client';
+import {useState} from 'react';
+import {createBrowserClient} from '@supabase/ssr';
+import {toast} from 'sonner';
+export function AssetUpload({bucket,name,label,initial='',privateFile=false}:{bucket:string;name:string;label:string;initial?:string;privateFile?:boolean}){
+ const [value,setValue]=useState(initial),[busy,setBusy]=useState(false);
+ return <label>{label}<input name={name} value={value} onChange={e=>setValue(e.target.value)} required={privateFile} placeholder={privateFile?'Private storage file path':'https://...'}/><input type="file" aria-label={'Upload '+label} accept={privateFile?'.zip,application/zip':'image/png,image/jpeg,image/webp,image/gif'} disabled={busy} onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(privateFile?!file.name.toLowerCase().endsWith('.zip'):!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){toast.error('Unsupported file type.');return}setBusy(true);try{const s=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);const path=crypto.randomUUID()+'/'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error}=await s.storage.from(bucket).upload(path,file,{upsert:false});if(error)throw error;setValue(privateFile?path:s.storage.from(bucket).getPublicUrl(path).data.publicUrl);toast.success('File uploaded');}catch(err){toast.error(err instanceof Error?err.message:'Upload failed')}finally{setBusy(false)}}}/>{busy&&<small>Uploading…</small>}{!privateFile&&value&&/^https?:\/\//.test(value)&&<img className="asset-preview" src={value} alt={label}/>}</label>
+}

@@ -1,0 +1,3 @@
+import {currentUser,db} from '@/lib/supabase';
+import {NextResponse} from 'next/server';
+export async function GET(_req:Request,{params}:{params:Promise<{release:string}>}){const user=await currentUser();if(!user)return NextResponse.json({error:'Sign in required'},{status:401});const s=await db();const {release}=await params;const {data:path,error}=await s.rpc('download_path',{p_release:release});if(error||!path)return NextResponse.json({error:'Download not available'},{status:403});const {data,error:storageError}=await s.storage.from('product-downloads').createSignedUrl(path,60,{download:true});if(storageError||!data)return NextResponse.json({error:'File unavailable'},{status:404});return NextResponse.redirect(data.signedUrl)}

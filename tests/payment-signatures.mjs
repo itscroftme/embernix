@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {verifyPaddle} from '../lib/payments/signatures.ts';
+import {unwrapWebhook} from '@whop/sdk/helpers';
+const raw=JSON.stringify({type:'payment.succeeded',data:{id:'test'}}),ts=Math.floor(Date.now()/1000),pKey='test-paddle-key';
+const mac=createHmac('sha256',pKey).update(ts+':'+raw).digest('hex'),header='ts='+ts+';h1='+mac;
+assert(verifyPaddle(raw,header,pKey));
+assert(!verifyPaddle(raw+' ',header,pKey));
+assert(!verifyPaddle(raw,header,'bad'));
+assert(!verifyPaddle(raw,header,pKey,(ts+400)*1000));
+const key='ws_test-secret',id='msg_test',sig=createHmac('sha256',key).update(id+'.'+ts+'.'+raw).digest('base64');
+const headers={'webhook-id':id,'webhook-timestamp':String(ts),'webhook-signature':'v1,'+sig};
+assert.deepEqual(unwrapWebhook(raw,{headers,key}),JSON.parse(raw));
+assert.throws(()=>unwrapWebhook(raw+' ',{headers,key}));
+assert.throws(()=>unwrapWebhook(raw,{headers,key:'wrong'}));
+console.log('Paddle and Whop signature verification, altered body, wrong secret and stale timestamp verified');

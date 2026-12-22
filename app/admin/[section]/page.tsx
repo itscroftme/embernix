@@ -1,0 +1,5 @@
+import {requireAdmin} from '@/lib/actions';
+import {AdminEditor} from '@/components/admin-editor';
+import {notFound} from 'next/navigation';
+const tables:Record<string,string>={products:'products',categories:'categories',releases:'product_releases',addons:'product_addons',orders:'orders',customers:'profiles',reviews:'reviews',notifications:'notifications',pages:'pages',coupons:'coupons'};
+export default async function AdminSection({params}:{params:Promise<{section:string}>}){const {section}=await params;if(!tables[section])notFound();const a=await requireAdmin();if(!a)return null;const [rows,categories,products,customers]=await Promise.all([a.s.from(tables[section]).select('*').limit(500),a.s.from('categories').select('*'),a.s.from('products').select('id,title'),section==='notifications'?a.s.from('profiles').select('id,username').limit(500):Promise.resolve({data:[]})]);if(rows.error)throw new Error(rows.error.message);return <AdminEditor kind={section} rows={rows.data??[]} categories={categories.data??[]} products={products.data??[]} customers={customers.data??[]}/>}

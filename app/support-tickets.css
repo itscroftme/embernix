@@ -1,0 +1,64 @@
+/* Phase 05: WB02 and ST02. No changes to the Phase 04 base palette. */
+.account-welcome{position:relative;isolation:isolate;overflow:hidden;border-radius:8px;min-height:142px;padding:28px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(110deg,#2867d2,#438bf5);color:#fff}
+.account-welcome:after{content:"";position:absolute;z-index:-1;pointer-events:none;right:-28px;top:50%;width:250px;height:250px;transform:translateY(-50%) rotate(-12deg);background:#fff;mask:url('/mark.svg') center/contain no-repeat;opacity:.14}
+.account-welcome h1{font-size:28px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.account-welcome .muted{color:#e0ebff;font-size:15px;margin-top:6px}
+.ticket-page{display:grid;gap:16px;min-width:0}
+.ticket-page .page-heading-row{margin:0;min-width:0}
+.ticket-page h1{overflow-wrap:anywhere}
+.ticket-filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ticket-filters .search{max-width:340px;flex:1;min-width:160px}
+.ticket-filters select{min-height:40px}
+.ticket-filters .button{min-height:40px}
+.ticket-table{padding:10px 12px}
+.ticket-table table{border-spacing:0 6px}
+.ticket-table td,.ticket-table th{padding:13px 12px;vertical-align:middle}
+.ticket-table th:first-child{width:105px}
+.ticket-table th:last-child{width:122px}
+.ticket-table td:first-child{white-space:nowrap}
+.ticket-subject{display:block;font-weight:600;overflow-wrap:anywhere}
+.ticket-subject:hover,.ticket-number-link:hover{color:var(--blue)}
+.ticket-number-link{font-size:14px}
+.ticket-table td small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.ticket-date{font-size:13px!important;color:var(--muted);white-space:nowrap}
+.ticket-status{font-size:14px;white-space:nowrap;font-weight:500;text-transform:capitalize}
+.ticket-status-open{color:#efbd7c}
+.ticket-status-replied{color:#6da6fb}
+.ticket-status-closed{color:#65c49b}
+.ticket-back{justify-self:start}
+.ticket-thread-heading{align-items:flex-start}
+.ticket-thread-heading>div{min-width:0}
+.ticket-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:6px}
+.ticket-messages{display:grid;gap:12px;min-width:0}
+.ticket-message{padding:18px;display:grid;gap:14px}
+.ticket-message-heading{display:flex;gap:12px;align-items:center}
+.ticket-message-heading>div{min-width:0;display:grid;gap:2px}
+.ticket-message-heading strong{font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.ticket-message-heading small{font-size:12px;color:var(--muted)}
+.ticket-avatar{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:var(--raised);color:var(--text);font-size:16px;font-weight:600}
+.ticket-avatar.team-avatar{border-radius:7px;background:var(--raised)}
+.ticket-avatar img{width:26px;height:26px}
+.ticket-team-label{font-size:12px;color:var(--blue)}
+.ticket-message p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font-size:15px;line-height:1.65}
+.ticket-create,.ticket-reply{margin:0;gap:15px;max-width:100%}
+.ticket-create textarea,.ticket-reply textarea{resize:vertical;min-height:110px}
+.ticket-create small{color:var(--muted)}
+.ticket-closed{color:var(--muted);font-size:14px}
+.ticket-page .pagination{padding:6px 0}
+.support-landing{max-width:850px;margin-inline:auto}
+.support-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px}
+.support-entry p{margin-top:6px}
+.support-content{width:100%;max-width:none}
+@media(max-width:720px){
+ .account-welcome{min-height:126px;padding:20px}
+ .account-welcome:after{right:-60px;width:200px;height:200px;opacity:.1}
+ .account-welcome h1{font-size:24px}
+ .account-welcome .muted{font-size:14px}
+ .ticket-filters{gap:8px}
+ .ticket-filters .search{max-width:none;flex:1 1 100%}
+ .ticket-table{padding:8px}
+ .ticket-table td,.ticket-table th{padding:10px 8px;font-size:13px}
+ .ticket-thread-heading{gap:12px}
+ .ticket-thread-heading .button{white-space:normal}
+ .support-entry{align-items:flex-start;flex-direction:column;padding:18px}
+}

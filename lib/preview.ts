@@ -1,0 +1,9 @@
+import type {Category,Product} from './types';
+export const categories:Category[]=[
+{id:'1',slug:'pterodactyl',name:'Pterodactyl themes',description:'Customize your game server panel with polished themes.',position:1},
+{id:'2',slug:'paymenter',name:'Paymenter themes',description:'Give your hosting business a distinctive storefront.',position:2},
+{id:'3',slug:'tebex',name:'Tebex themes',description:'Custom storefront themes for your gaming community.',position:3},
+{id:'4',slug:'websites',name:'Standalone websites',description:'Complete website templates for businesses and communities.',position:4},
+{id:'5',slug:'addons',name:'Add-ons',description:'Extend your existing products with additional features.',position:5}];
+const items=[['ather','Ather | Minecraft Website & Store','A complete Minecraft website with an integrated Tebex store and CMS.','4',2499,true,'0.3.27'],['rino','Rino','A standalone website for hosting businesses.','4',2499,true,''],['frost','Frost Winter','A winter-themed Minecraft webstore with Tebex integration.','4',2499,true,''],['ather-blog','Ather | Blog Add-on','Publish server news, announcements and articles.','5',499,false,''],['ather-staff','Ather | Staff Add-on','Showcase the team behind your Minecraft community.','5',499,false,''],['ather-faq','Ather | FAQ Add-on','Help your players find answers with organized questions.','5',499,false,'']] as const;
+export const products:Product[]=items.map(([slug,title,summary,category_id,price_cents,featured,version],i)=>({id:'preview-'+slug,slug,title,summary,category_id,description:summary,cover_url:'/images/'+slug+'.svg',price_cents,featured,published:true,created_at:new Date(Date.UTC(2026,11,20-i)).toISOString(),updated_at:'2026-12-21T00:00:00Z',license:'Standard',demo_url:null,docs_url:null,requirements:'',rating:0,review_count:0,purchase_count:0,category:categories.find(c=>c.id===category_id),version}));

@@ -1,0 +1,1 @@
+export default function Loading(){return <div className="loading-layout" role="status" aria-label="Loading administration"><div className="skeleton skeleton-line short"/><div className="panel skeleton-product">{[1,2,3,4,5].map(i=><div className="skeleton skeleton-line" key={i}/>)}</div></div>}
