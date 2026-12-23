@@ -9,10 +9,10 @@
 .cover{width:88px;aspect-ratio:16/9;flex-shrink:0;background:#e9e9ed;border-radius:5px;overflow:hidden;display:grid;place-items:center;color:#62626b}
 .cover img{width:100%;height:100%;object-fit:cover}
 .copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
-.copy strong{font-size:14px;font-weight:600;line-height:1.3}
-.copy>span{font-size:12px;line-height:1.4;color:#62626b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.price{font-size:13px;white-space:nowrap;font-weight:600}
-.empty{padding:20px;text-align:center;font-size:13px;color:#62626b}
+.copy strong{font-size:15px;font-weight:500;line-height:1.3}
+.copy>span{font-size:13px;line-height:1.4;color:#62626b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{font-size:14px;white-space:nowrap;font-weight:600}
+.empty{padding:20px;text-align:center;font-size:14px;color:#62626b}
 :global(.home-page .hero):has(.root){overflow:visible;z-index:3}
 :global(.home-page .hero):has(.root)::after{border-radius:inherit}
 @media(max-width:480px){.cover{width:60px}.result{gap:8px;padding:10px}.copy strong{font-size:13px}.price{font-size:12px}}

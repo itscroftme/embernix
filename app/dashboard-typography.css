@@ -1,0 +1,52 @@
+/* GT02: dashboard typography only. No layout or content changes. */
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content){font-size:15px;font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) h1{font-size:32px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) h2{font-size:20px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) h3{font-size:16px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) h4{font-size:15px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.button,.text-link,.ar-btn,.af-tabs button,.ar-segments button,.sa-segments a,.sa-segments button){font-size:15px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea,.af-select button){font-size:15px;font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(label:not(.check-label),.field-label,legend){font-size:15px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) .check-label{font-size:14px;font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(th,td){font-size:14px}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) th{font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) td{font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(td .button,td .ar-btn,.overview-action,.ar-action){font-size:13px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.order-status,.ticket-status,.overview-status,.ar-status,.af-status,.cms-status){font-size:14px;font-weight:500}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.cms-slug,.table-description,.ar-note,.pagination){font-size:13px;font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.overview-stat-main strong,.commerce-stat strong,.stat strong){font-size:32px;font-weight:600}
+.admin-shell .admin-content .ar-stat strong{font-size:clamp(20px,2.5vw,32px);font-weight:600}
+.admin-shell .admin-content .ar-donut-total{font-size:18px;font-weight:600}
+.admin-shell .admin-content :is(.ar-legend,.ar-funnel-label,.ar-presets a,.ar-custom>button){font-size:13px;font-weight:500}
+.admin-shell .admin-content .ar-card h2{font-size:18px;font-weight:500}
+.admin-shell .admin-content .af-table-head{font-size:14px;font-weight:500}
+.admin-shell .admin-content .af-customer .commerce-line .button{font-size:13px;font-weight:500}
+.admin-shell .admin-content .af-bubble{font-size:15px;font-weight:400}
+.admin-shell .admin-content .af-message-main>strong{font-size:14px;font-weight:500}
+.admin-shell .admin-content .af-message-main>small{font-size:13px;font-weight:400}
+.admin-shell .admin-content :is(.content-admin-form,.admin-form) label:not(.check-label){font-size:15px;font-weight:500}
+.admin-shell .admin-content :is(.content-admin-form,.admin-form) label > :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){font-size:15px;font-weight:400}
+.admin-shell .admin-content .content-admin-form .button{font-size:15px;font-weight:500}
+.store-shell .account-layout .account-content .overview-table-card h2{font-size:18px;font-weight:500}
+.store-shell .account-layout .account-content .overview-action{font-size:13px;font-weight:500}
+.store-shell .account-layout .account-content :is(.ar-name,.ar-notice-text strong){font-weight:500}
+.store-shell .account-layout .account-content .ar-notice-text p{font-size:15px;font-weight:400}
+.store-shell .account-layout .account-content .ar-notice small{font-size:13px;font-weight:400}
+.store-shell .account-layout .account-sidebar .side-nav :is(a,button){font-size:14px;font-weight:500}
+.store-shell .account-layout .account-sidebar .side-nav a.active{font-weight:600}
+.store-shell .account-layout .account-sidebar .profile-name strong{font-size:16px;font-weight:500}
+.store-shell .account-layout .account-sidebar .profile-card small{font-size:13px;font-weight:400}
+.admin-shell .admin-sidebar .side-nav a{font-size:14px;font-weight:500}
+.admin-shell .admin-sidebar .side-nav a.active{font-weight:600}
+.admin-shell .admin-nav-group>small{font-size:12px;font-weight:600}
+/* Preserve editorial hierarchy and explicit emphasis in rich text. */
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.rich-content,.editor-content,.tiptap){font-size:15px;font-weight:400}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.rich-content,.editor-content,.tiptap) h1{font-size:28px;font-weight:600}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.rich-content,.editor-content,.tiptap) h2{font-size:24px;font-weight:600}
+:is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(.rich-content,.editor-content,.tiptap) h3{font-size:20px;font-weight:600}
+@media(max-width:720px){
+ :is(.admin-shell .admin-content,.store-shell .account-layout .account-content) h1{font-size:26px}
+ :is(.admin-shell .admin-content,.store-shell .account-layout .account-content) :is(th,td){font-size:13px}
+ .admin-shell .admin-sidebar .side-nav a{font-size:0}
+ .store-shell .account-layout .account-sidebar .side-nav :is(a,button){font-size:13px}
+}

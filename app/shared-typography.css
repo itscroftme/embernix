@@ -1,0 +1,32 @@
+/* GT02 shared UI: typography only; auth-specific notices remain untouched. */
+.site-header .account-dropdown :is(a,.logout-link){font-size:14px;font-weight:500}
+.site-header .account-dropdown .dropdown-profile strong{font-size:15px;font-weight:500}
+.site-header .account-dropdown .dropdown-profile small{font-size:13px;font-weight:400}
+.site-header .legal-nav-menu :is(a,button){font-size:14px;font-weight:400}
+.site-header .mega-menu .mega-item strong{font-size:15px;font-weight:500}
+.site-header .mega-menu .mega-item small{font-size:13px;font-weight:400}
+.site-header .nd04 .nd04-heading h3{font-size:16px;font-weight:500}
+.site-header .nd04 .nd04-read{font-size:12px;font-weight:500}
+.site-header .nd04 .nd04-copy strong{font-size:14px;font-weight:500}
+.site-header .nd04 .nd04-copy p{font-size:14px;font-weight:400}
+.site-header .nd04 .nd04-copy small{font-size:12px;font-weight:400}
+.site-header .nd04 .nd04-footer{font-size:14px;font-weight:500}
+.site-header .nd04 .nd04-empty{font-size:14px;font-weight:400}
+body .cookie-panel h2{font-size:16px;font-weight:500}
+body .cookie-panel p{font-size:14px;font-weight:400}
+body .cookie-panel :is(.cookie-confirm,.cookie-reject){font-size:14px;font-weight:500}
+body [data-sonner-toaster] [data-sonner-toast] [data-title]{font-size:15px;font-weight:500}
+body [data-sonner-toaster] [data-sonner-toast] [data-description]{font-size:14px;font-weight:400}
+body [data-sonner-toaster] [data-sonner-toast] :is([data-button],[data-cancel]){font-size:13px;font-weight:500}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog,.cover-studio){font-size:15px;font-weight:400}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog,.cover-studio) :is(h2,h3){font-size:20px;font-weight:500}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog,.cover-studio) :is(label,.field-label){font-size:15px;font-weight:500}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog,.cover-studio) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:15px;font-weight:400}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog,.cover-studio) .button{font-size:15px;font-weight:500}
+body :is(.confirm-dialog,.catalog-modal,.content-dialog,.lm-dialog,.sa-notice-dialog) p{font-size:15px;font-weight:400}
+body :is(.market-sort-menu,.ar-menu,.ar-notice-menu,.af-select) :is(button,a){font-size:14px;font-weight:500}
+body .ar-calendar-pop label{font-size:14px;font-weight:500}
+body .ar-calendar-pop input{font-size:14px;font-weight:400}
+body .rich-editor-field>.field-label{font-size:15px;font-weight:500}
+body .editor-insert input{font-size:14px;font-weight:400}
+@media(max-width:420px){.site-header .nd04 .nd04-heading h3{font-size:14px}.site-header .nd04 .nd04-read{font-size:11px}}

@@ -1,0 +1,78 @@
+/* GT02: public storefront typography only. Account content is excluded. */
+.store-shell .site-header .top-links .desktop-nav,
+.store-shell .site-header .top-links .nav-trigger,
+.store-shell .site-header .top-links .header-support {font-size:15px;font-weight:500}
+.store-shell .site-header .mega-item strong {font-size:15px;font-weight:500}
+.store-shell .site-header .mega-item small {font-size:13px;font-weight:400}
+.store-shell .footer-main h3 {font-size:16px;font-weight:500}
+.store-shell .footer-main a {font-size:14px;font-weight:400}
+.store-shell .footer-bottom {font-size:13px;font-weight:400}
+/* Scope all content rules to public routes, not the account dashboard. */
+.store-shell .main-content:not(:has(> .account-layout)) {font-size:15px;font-weight:400}
+.store-shell .main-content:not(:has(> .account-layout)) :is(h1) {font-size:32px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(h2) {font-size:24px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(h3) {font-size:20px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(h4) {font-size:16px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(.button,.text-link) {font-size:15px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(input:not([type=checkbox]):not([type=radio]),textarea,select) {font-size:15px;font-weight:400}
+.store-shell .main-content:not(:has(> .account-layout)) :is(.field-label,.form-stack label:not(.check-label)) {font-size:15px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) :is(th,td) {font-size:14px}
+.store-shell .main-content:not(:has(> .account-layout)) th {font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) td {font-weight:400}
+.store-shell .main-content .home-page .hero h1 {font-size:40px;font-weight:600}
+.store-shell .main-content .home-page .hero p {font-size:17px;font-weight:400}
+.store-shell .main-content .home-page .hero-custom-copy h2 {font-size:clamp(20px,1.7vw,27px);font-weight:500}
+.store-shell .main-content .home-page .hero-custom-copy p {font-size:14px;font-weight:400}
+.store-shell .main-content .home-page :is(.hero-custom-cta,.hero-browse-cta) {font-size:15px;font-weight:500}
+.store-shell .main-content .home-category {font-size:16px;font-weight:500}
+.store-shell .main-content .home-page .home-section h2 {font-size:26px;font-weight:500}
+.store-shell .main-content .product-card .product-title {font-size:16px;font-weight:500}
+.store-shell .main-content .product-card-heading > strong {font-size:18px;font-weight:600}
+.store-shell .main-content .product-card p {font-size:14px;font-weight:400}
+.store-shell .main-content .product-card .card-bottom {font-size:13px;font-weight:400}
+.store-shell .main-content .home-page .feature h3 {font-size:18px;font-weight:500}
+.store-shell .main-content .home-page .feature p {font-size:15px;font-weight:400}
+.store-shell .main-content .market-sidebar h2 {font-size:16px;font-weight:500}
+.store-shell .main-content .market-filter h3 {font-size:15px;font-weight:500}
+.store-shell .main-content .market-sidebar nav a {font-size:15px;font-weight:500}
+.store-shell .main-content .market-sidebar nav a[aria-current=page] {font-weight:600}
+.store-shell .main-content :is(.market-intro p,.product-heading p,.cart-heading p) {font-size:16px;font-weight:400}
+.store-shell .main-content .sidebar-pc09 .pc09-heading h3 {font-size:18px;font-weight:500}
+.store-shell .main-content .sidebar-pc09 .pc09-price .detail-price {font-size:32px;font-weight:600}
+.store-shell .main-content .sidebar-pc09 .product-info h3 {font-size:16px;font-weight:500}
+.store-shell .main-content .sidebar-pc09 .pi04-tile strong {font-size:15px;font-weight:500}
+.store-shell .main-content .sidebar-pc09 .pi04-tile span {font-size:13px;font-weight:400}
+.store-shell .main-content .ember-cart .cart-price {font-weight:600}
+.store-shell .main-content .ember-cart .cart-coupon label {font-size:15px;font-weight:500}
+.store-shell .main-content .ember-cart .summary .total strong {font-size:28px;font-weight:600}
+.store-shell .main-content :is(.blog-hero,.kb-hero) h1 {font-size:38px;font-weight:600}
+.store-shell .main-content :is(.blog-hero,.kb-hero) p {font-size:16px;font-weight:400}
+.store-shell .main-content .blog-card h2 {font-size:18px;font-weight:500}
+.store-shell .main-content .blog-card p {font-size:15px;font-weight:400}
+.store-shell .main-content .blog-side-card h2 {font-size:16px;font-weight:500}
+.store-shell .main-content .blog-related-row strong {font-size:14px;font-weight:500}
+.store-shell .main-content .kb-card h2 {font-size:20px;font-weight:500}
+.store-shell .main-content .kb-category-sidebar .kb-sidebar-title {font-size:16px;font-weight:500}
+.store-shell .main-content .kb-card-button {font-size:15px;font-weight:500}
+.store-shell .main-content .kb-list strong {font-size:15px;font-weight:500}
+.store-shell .main-content:not(:has(> .account-layout)) .rich-content {font-size:15px;font-weight:400}
+.store-shell .main-content:not(:has(> .account-layout)) .rich-content h1 {font-size:28px;font-weight:600}
+.store-shell .main-content:not(:has(> .account-layout)) .rich-content h2 {font-size:24px;font-weight:600}
+.store-shell .main-content:not(:has(> .account-layout)) .rich-content h3 {font-size:20px;font-weight:600}
+@media(max-width:800px){
+ .store-shell .main-content .home-page .hero h1 {font-size:34px}
+ .store-shell .main-content .home-page .hero p {font-size:15px}
+}
+@media(max-width:520px){
+ .store-shell .main-content:not(:has(> .account-layout)) h1 {font-size:28px}
+ .store-shell .main-content .home-page .hero h1 {font-size:30px}
+ .store-shell .main-content :is(.blog-hero,.kb-hero) h1 {font-size:28px}
+ .store-shell .main-content .home-page .home-section h2 {font-size:24px}
+ .store-shell .main-content .product-card .product-title {font-size:15px}
+ .store-shell .main-content .product-card-heading > strong {font-size:16px}
+}
+
+/* Compact homepage product section headings and supporting copy. */
+.store-shell .main-content .home-page .home-products .home-section h2 {font-size:24px;font-weight:500;margin-bottom:4px}
+.store-shell .main-content .home-page .home-products .home-section-description {font-size:15px;font-weight:400;color:var(--muted);margin:0 0 16px}
+@media(max-width:520px){.store-shell .main-content .home-page .home-products .home-section h2 {font-size:22px}}

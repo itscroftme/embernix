@@ -1,3 +1,4 @@
+import "./public-typography.css";
 import {StoreAnalytics} from '@/components/store-analytics';
 import {Header} from '@/components/header';
 import {Footer} from '@/components/footer';

@@ -7,9 +7,19 @@ import './support-tickets.css';
 import './visual-refresh.css';
 import './header-refresh.css';
 import './theme-system.css';
+import './dashboard-typography.css';
+import './shared-typography.css';
 const dmSans=DM_Sans({subsets:['latin'],variable:'--font-dm-sans',display:'swap'});
 import type {Metadata} from 'next';
 import {Toaster} from 'sonner';
 import {CartProvider} from '@/components/cart-context';
-export const metadata:Metadata={metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000'),title:{default:'Embernix | Digital products',template:'%s | Embernix'},description:'Digital products, themes and website templates by Embernix.',icons:{icon:'/mark.svg'}};
+const title='Embernix | Premium Website Templates & Themes';
+const description='Discover premium website templates, themes and digital add-ons for your next project.';
+export const metadata:Metadata={
+ metadataBase:new URL('https://www.embernix.org'),
+ title:{default:title,template:'%s | Embernix'},description,
+ icons:{icon:'/mark.svg'},
+ openGraph:{type:'website',siteName:'Embernix',title,description,images:[{url:'/og-image.png',width:1200,height:630,alt:'Embernix — Premium websites and themes. Crafted for creators and communities.'}]},
+ twitter:{card:'summary_large_image',title,description,images:['/og-image.png']}
+};
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body className={dmSans.variable}><CartProvider>{children}</CartProvider><CookieConsent/><Toaster theme="light" position="top-right" richColors/></body></html>}
