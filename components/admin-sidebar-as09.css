@@ -1,0 +1,17 @@
+/* AS09: sidebar-only refinement; preserve existing geometry. */
+.admin-shell .admin-sidebar .admin-nav-group > small {
+  font-size: 16px;
+  font-weight: 500;
+  color: #211B30;
+  background: #EBEBEE;
+}
+.admin-shell .admin-sidebar .side-nav a,
+.admin-shell .admin-sidebar .side-nav a:hover { font-size: 15px; font-weight: 500; }
+.admin-shell .admin-sidebar .side-nav a.active,
+.admin-shell .admin-sidebar .side-nav a.active:hover { font-weight: 600; }
+.admin-shell .admin-sidebar .side-nav a svg { width: 20px; height: 20px; }
+.admin-shell .admin-sidebar .side-nav { scrollbar-width: thin; scrollbar-color: #C5C3CC transparent; }
+.admin-shell .admin-sidebar .side-nav::-webkit-scrollbar { width: 4px; }
+.admin-shell .admin-sidebar .side-nav::-webkit-scrollbar-thumb { background: #C5C3CC; border-radius: 4px; }
+.admin-shell .admin-sidebar .side-nav::-webkit-scrollbar-track { background: transparent; }
+.admin-shell .admin-sidebar .side-nav::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
