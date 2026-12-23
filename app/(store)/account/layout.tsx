@@ -1,3 +1,4 @@
+import './remaining.css';
 import {currentUser,db,configured} from '@/lib/supabase';
 import {redirect} from 'next/navigation';
 import {AccountNav} from '@/components/account-nav';

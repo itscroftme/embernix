@@ -1,0 +1,67 @@
+/* AL01 / AS02 / AH03: scoped admin workspace */
+.admin-shell{--admin-brand:#A78BFA;--admin-ink:#211B30;--admin-purple:#6947B0;--admin-panel:#F7F7F9;--admin-inset:#EBEBEE;--admin-line:#DEDEE2;background:#EFEFF1;color:var(--admin-ink);padding:16px;gap:16px;min-height:100dvh;align-items:flex-start;font-family:var(--font-dm-sans),system-ui,sans-serif}
+.admin-shell .admin-sidebar{position:sticky;top:16px;height:calc(100dvh - 32px);width:248px;flex:none;background:var(--admin-panel);border:1px solid var(--admin-line);border-radius:12px;padding:12px;gap:12px;overflow:hidden}
+.admin-shell .admin-sidebar.collapsed{width:68px;padding:8px}
+.admin-shell .admin-brand{min-height:40px;padding:0 4px;flex:none}
+.admin-shell .admin-sidebar .side-nav{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0;flex:1;padding:0;scrollbar-width:thin;scrollbar-color:#C5C3CC transparent;background:transparent}
+.admin-shell .admin-nav-group{display:grid;gap:3px;padding:7px;background:var(--admin-inset);border-radius:9px;flex:none}
+.admin-shell .admin-nav-group>small{padding:4px 8px;font-size:12px;font-weight:600;color:#77747D}
+.admin-shell .admin-sidebar .side-nav a,.admin-shell .admin-sidebar .side-nav a:hover{display:flex;align-items:center;gap:10px;padding:9px 8px;min-height:38px;background:transparent;color:var(--admin-ink);border-radius:6px;font-size:14px;box-shadow:none;transform:none}
+.admin-shell .admin-sidebar .side-nav a svg{color:var(--admin-purple);flex:none}
+.admin-shell .admin-sidebar .side-nav a.active,.admin-shell .admin-sidebar .side-nav a.active:hover{background:var(--admin-brand);color:var(--admin-ink);font-weight:600}
+.admin-shell .admin-sidebar .side-nav a.active svg{color:var(--admin-ink)}
+.admin-shell .admin-sidebar-bottom{flex:none;display:grid;gap:6px;margin:0}
+.admin-shell .admin-sidebar-bottom>a{background:var(--admin-brand);color:var(--admin-ink);padding:10px;border-radius:7px;font-weight:600;justify-content:center}
+.admin-shell .admin-sidebar-bottom form button{width:100%;padding:9px;border:0;background:var(--admin-inset);border-radius:7px;justify-content:center;color:var(--admin-ink)}
+.admin-shell .admin-sidebar.collapsed .admin-nav-group{padding:4px}
+.admin-shell .admin-sidebar.collapsed .side-nav a{justify-content:center;padding:9px 0}
+.admin-shell .admin-content{padding:0;min-width:0;gap:18px;flex:1}
+.admin-shell .admin-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--admin-panel);border:1px solid var(--admin-line);border-radius:12px;padding:8px;color:var(--admin-ink);min-height:58px}
+.admin-shell .admin-top-label,.admin-shell .admin-top-actions a{display:flex;align-items:center;gap:8px;background:var(--admin-inset);border-radius:7px;padding:10px 12px;min-height:40px;font-weight:500;font-size:14px;white-space:nowrap}
+.admin-shell .admin-top svg{color:var(--admin-purple);flex:none}
+.admin-shell .admin-top-actions{display:flex;align-items:center;gap:6px}
+.admin-shell .admin-content>h1{font-size:28px;line-height:1.3;margin:0;font-weight:700}
+@media(max-width:720px){.admin-shell{padding:8px;gap:8px}.admin-shell .admin-sidebar,.admin-shell .admin-sidebar.collapsed{width:58px;top:8px;height:calc(100dvh - 16px);padding:5px}.admin-shell .admin-nav-group{padding:3px}.admin-shell .admin-sidebar .side-nav a{justify-content:center;padding:8px 0}.admin-shell .admin-top-actions a span{display:none}.admin-shell .admin-top-label,.admin-shell .admin-top-actions a{padding:8px}.admin-shell .admin-top{flex-wrap:wrap}.admin-shell .admin-content>h1{font-size:24px}}
+
+/* AS07 / AH04 */
+.admin-shell .admin-nav-group{background:transparent;padding:0;gap:3px}.admin-shell .admin-nav-group>small{background:#EBEBEE;border-radius:6px;padding:8px 10px;color:#625e6b}.admin-shell .admin-top{position:relative;z-index:30;padding:8px 16px}.admin-shell .admin-top-label{background:transparent;padding:8px 0}.admin-shell .admin-shared-header{padding:0;background:transparent;position:relative;flex:none;z-index:31}.admin-shell .admin-shared-header>.container{width:auto;max-width:none;padding:0;margin:0;border:0;background:transparent}.admin-shell .admin-shared-header .header-top{min-height:44px;justify-content:flex-end;gap:0}.admin-shell .admin-shared-header svg{color:inherit}.admin-shell .admin-sidebar .side-nav{scrollbar-gutter:stable}.admin-shell .admin-top-label svg{color:#6947B0}
+
+/* Keep shared storefront controls flush right, without storefront container sizing. */
+.admin-shell .admin-top>.admin-shared-header{margin-left:auto;width:max-content;max-width:100%;flex:0 1 auto;align-self:center;min-width:0}
+.admin-shell .admin-top>.admin-shared-header>.container{display:block;width:auto;max-width:none;margin:0;padding:0}
+.admin-shell .admin-shared-header .header-top{width:auto;min-height:44px;justify-content:flex-end}
+.admin-shell .admin-shared-header .header-actions{margin:0;gap:18px;justify-content:flex-end;width:max-content;max-width:100%}
+.admin-shell .admin-shared-header .header-actions :is(.icon-link,.account-link){color:#252529;background:transparent;border-color:transparent;box-shadow:none;transform:none;transition:none}
+.admin-shell .admin-shared-header .header-actions .icon-link{min-width:28px;min-height:36px}
+.admin-shell .admin-shared-header .header-actions .icon-link>svg{width:22px;height:22px;stroke-width:1.8}
+@media(max-width:720px){.admin-shell .admin-shared-header .header-actions{gap:6px}}
+
+/* Admin-only: storefront refinement.css uses a three-column grid.
+   Admin renders only the actions, so replace that grid entirely. */
+.admin-shell .admin-top > .admin-shared-header .header-top {
+  display: flex;
+  grid-template-columns: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  gap: 0;
+}
+.admin-shell .admin-top > .admin-shared-header {
+  flex: 0 1 auto;
+  width: auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+.admin-shell .admin-top > .admin-shared-header .header-actions {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+  justify-content: flex-end;
+}
+
+/* Match the storefront account profile card inside the admin shell. */
+.admin-shell .admin-shared-header .account-dropdown .dropdown-profile{display:flex;align-items:center;gap:10px;padding:10px;background:#A78BFA;border:2px solid #9A7CEB;border-radius:8px;margin-bottom:4px;color:#211B30}
+.admin-shell .admin-shared-header .account-dropdown .dropdown-profile>div{min-width:0}
+.admin-shell .admin-shared-header .account-dropdown .dropdown-profile strong,.admin-shell .admin-shared-header .account-dropdown .dropdown-profile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#211B30}
+.admin-shell .admin-shared-header .account-dropdown .dropdown-profile small{color:#423459;font-size:12px}
+.admin-shell .admin-shared-header .account-dropdown .dropdown-profile .header-avatar{background:transparent;flex-shrink:0}

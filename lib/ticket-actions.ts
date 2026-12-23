@@ -1,6 +1,7 @@
 'use server';
 import {configured,db,currentUser} from './supabase';
 import {revalidatePath} from 'next/cache';
+import {validTicketBody} from './ticket-rich';
 import {z} from 'zod';
 import {ticketCategories} from './tickets';
 type Result={error?:string;id?:string};
@@ -15,7 +16,7 @@ const errorMessages:Record<string,string>={
  'Reply limit reached':'Please wait a moment before sending another reply.'
 };
 const safeError=(message:string)=>errorMessages[message]??'Unable to complete the support request. Please try again.';
-const bodySchema=z.string().trim().min(1).max(5000);
+const bodySchema=z.string().trim().min(1).max(5000).refine(validTicketBody);
 const idSchema=z.uuid();
 function refreshTickets(id:string){revalidatePath('/account/tickets');revalidatePath('/account/tickets/'+id);revalidatePath('/admin/tickets');revalidatePath('/admin/tickets/'+id);revalidatePath('/','layout')}
 export async function createTicket(form:FormData):Promise<Result>{

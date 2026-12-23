@@ -25,16 +25,13 @@ export function ProductCard({product: p}: {
         <p>{p.summary}</p>
 
         <div className="card-bottom">
-          <div className="rating">
-            <Star
-              size={16}
-              fill={p.review_count ? 'currentColor' : 'none'}
-            />
-            <span>
-              {p.review_count
-                ? p.rating.toFixed(1) + ' (' + p.review_count + ')'
-                : 'No reviews'}
-            </span>
+          <div className="rating" role="img" aria-label={p.review_count ? `${p.rating.toFixed(1)} out of 5 stars` : 'No reviews'} title={p.review_count ? `${p.rating.toFixed(1)} out of 5 stars` : 'No reviews'} style={{display:'flex',alignItems:'center',gap:3}}>
+            {[1, 2, 3, 4, 5].map(star => (
+              <Star key={star} size={16} aria-hidden="true"
+                color={p.review_count && Math.round(p.rating) >= star ? 'currentColor' : '#B5B1BF'}
+                fill={p.review_count && Math.round(p.rating) >= star ? 'currentColor' : 'none'}
+              />
+            ))}
           </div>
 
           <span>

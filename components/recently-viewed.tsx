@@ -1,0 +1,7 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {readConsent,CONSENT_EVENT,CONSENT_KEY} from '@/lib/cookie-consent';
+import {ProductCard} from './product-card';
+import type {Product} from '@/lib/types';
+export function RememberProduct({id}:{id:string}){useEffect(()=>{const run=()=>{try{if(!readConsent()?.functional)return;const ids:string[]=JSON.parse(localStorage.getItem('embernix-recent')||'[]');localStorage.setItem('embernix-recent',JSON.stringify([id,...ids.filter(x=>x!==id)].slice(0,8)))}catch{}};run();window.addEventListener(CONSENT_EVENT,run);return()=>window.removeEventListener(CONSENT_EVENT,run)},[id]);return null}
+export function RecentlyViewed({products}:{products:Product[]}){const [ids,setIds]=useState<string[]>([]);useEffect(()=>{const run=()=>{try{setIds(readConsent()?.functional?JSON.parse(localStorage.getItem('embernix-recent')||'[]'):[])}catch{setIds([])}};run();window.addEventListener(CONSENT_EVENT,run);const sync=(e:StorageEvent)=>{if(e.key===CONSENT_KEY||e.key==='embernix-recent')run()};window.addEventListener('storage',sync);return()=>{window.removeEventListener(CONSENT_EVENT,run);window.removeEventListener('storage',sync)}},[]);const items=ids.map(id=>products.find(p=>p.id===id)).filter((p):p is Product=>!!p);return items.length?<section className="container home-section"><h2>Recently viewed</h2><div className="product-grid">{items.map(p=><ProductCard key={p.id} product={p}/>)}</div></section>:null}

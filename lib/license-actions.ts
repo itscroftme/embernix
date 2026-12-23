@@ -1,0 +1,5 @@
+'use server';
+import {requireAdmin} from './actions';
+import {revalidatePath} from 'next/cache';
+export async function licenseAction(f:FormData){const a=await requireAdmin();if(!a)return {error:'Administrator required'};const user=String(f.get('user')),product=String(f.get('product'));const {error}=await a.s.rpc('admin_license',{p_user:user,p_product:product,p_action:String(f.get('action')),p_notify:f.get('notify')==='on'});if(error)return {error:error.message};revalidatePath('/admin/licenses');revalidatePath('/admin/customers/'+user);revalidatePath('/account/purchases');return {message:'License updated'};}
+export async function moderateAction(f:FormData){const a=await requireAdmin();if(!a)return {error:'Administrator required'};const user=String(f.get('user'));const {error}=await a.s.rpc('admin_moderate',{p_user:user,p_status:String(f.get('status')),p_days:f.get('days')?Number(f.get('days')):null,p_reason:String(f.get('reason')||'')});if(error)return {error:error.message};revalidatePath('/admin/customers/'+user);return {message:'Account updated'};}

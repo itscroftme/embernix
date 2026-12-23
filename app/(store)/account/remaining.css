@@ -1,0 +1,55 @@
+/* Account content only. No shared storefront or sidebar changes. */
+.account-content{min-width:0}
+.account-content .ar-surface,.account-content .ar-notice{background:#f7f7f9;border:1px solid #dedee2;border-radius:10px;padding:16px;min-width:0;box-shadow:none;color:#211b30}
+.account-content .ar-surface{display:flex;flex-direction:column;gap:16px}
+.account-content .ar-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.account-content .ar-heading h1{margin:0}
+.account-content .ar-toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;min-width:0}
+.account-content .ar-search{display:flex;align-items:center;gap:10px;background:#efeff2;border:1px solid #d4d4da;border-radius:8px;padding:0 12px;min-height:44px;flex:1 1 180px;min-width:0;max-width:380px}
+.account-content .ar-search svg{flex-shrink:0}
+.account-content .ar-search input{background:transparent;border:0;box-shadow:none;outline:none;padding:0;width:100%;min-width:0;height:42px;color:#211b30}
+.account-content .ar-search:focus-within{outline:2px solid #a78bfa;outline-offset:1px}
+.account-content .ar-segments{display:flex;align-items:center;flex-wrap:wrap;gap:3px;padding:4px;background:#ebebee;border-radius:8px;min-width:0;width:fit-content;max-width:100%}
+.account-content .ar-segments button{border:0;background:transparent;color:#211b30;border-radius:6px;padding:8px 12px;min-height:36px;white-space:nowrap;box-shadow:none;transform:none;transition:none;font-weight:500;cursor:pointer}
+.account-content .ar-segments button[aria-pressed=true]{background:#a78bfa}
+.account-content .ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d4d4da;border-radius:8px;background:#ebebee;color:#211b30;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:none;transform:none;transition:none;text-decoration:none;cursor:pointer}
+.account-content .ar-btn:hover{background:#ebebee;color:#211b30;transform:none;box-shadow:none}
+.account-content .ar-primary,.account-content .ar-primary:hover{background:#a78bfa;border-color:#a78bfa;color:#211b30}
+.account-content .ar-mark,.account-content .ar-mark:hover{background:#f7f7f9;border:2px solid #d4d4da;min-height:44px}
+.account-content .ar-mark svg{color:#6947b0}
+.account-content .ar-btn:disabled{opacity:.55;cursor:default}
+.account-content .ar-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14px;background:transparent}
+.account-content .ar-table th,.account-content .ar-table td{padding:12px 10px;text-align:left;vertical-align:middle;overflow-wrap:anywhere;min-width:0;color:#211b30;border:0;background:transparent}
+.account-content .ar-table th{background:#ebebee;font-weight:600}
+.account-content .ar-table th:first-child{border-radius:8px 0 0 8px}.account-content .ar-table th:last-child{border-radius:0 8px 8px 0}
+.account-content .ar-table tbody tr,.account-content .ar-table tbody tr:hover{background:transparent;transition:none}
+.account-content .ar-table tbody tr:not(:last-child) td{border-bottom:1px solid #dedee2}
+.account-content .ar-purchases th:nth-child(1){width:34%}.account-content .ar-purchases th:nth-child(2){width:13%}.account-content .ar-purchases th:nth-child(3){width:20%}.account-content .ar-purchases th:nth-child(4){width:33%}
+.account-content .ar-orders th:nth-child(1){width:21%}.account-content .ar-orders th:nth-child(2){width:23%}.account-content .ar-orders th:nth-child(3){width:17%}.account-content .ar-orders th:nth-child(4){width:17%}.account-content .ar-orders th:nth-child(5){width:22%}
+.account-content .ar-tickets th:nth-child(1){width:15%}.account-content .ar-tickets th:nth-child(2){width:53%}.account-content .ar-tickets th:nth-child(3){width:17%}.account-content .ar-tickets th:nth-child(4){width:15%}
+.account-content .ar-name,.account-content .ar-name:hover{color:#211b30;font-weight:600;text-decoration:none}
+.account-content .ar-truncate{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.account-content .ar-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.account-content .ar-status{text-transform:capitalize;color:#62626b}.account-content .ar-status-paid,.account-content .ar-status-open{color:#27834e}.account-content .ar-status-pending,.account-content .ar-status-replied{color:#946c25}.account-content .ar-status-failed,.account-content .ar-status-refunded{color:#b54a50}
+.account-content .ar-empty{text-align:center!important;padding:24px!important;color:#62626b!important}
+.account-content .ar-pages{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.account-content .ar-notifications,.account-content .ar-notice-list{display:flex;flex-direction:column;gap:14px;min-width:0}
+.account-content .ar-notice{display:flex;align-items:center;gap:14px;padding:16px;position:relative}
+.account-content .ar-notice .notice-icon{flex:0 0 24px;background:transparent;color:#6947b0}
+.account-content .ar-notice-text{flex:1;min-width:0;color:#211b30;text-decoration:none;overflow-wrap:anywhere}
+.account-content .ar-notice-text strong{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.account-content .ar-notice-text p{margin:3px 0 0;color:#62626b;font-size:14px}
+.account-content .ar-notice small{color:#62626b;white-space:nowrap;font-size:12px}
+.account-content .ar-dot{width:7px;height:7px;background:#a78bfa;border-radius:50%;display:inline-block;flex-shrink:0}
+.account-content .ar-notice-menu{position:relative;flex-shrink:0}
+.account-content .ar-icon{border:0;background:transparent;color:#62626b;display:grid;place-items:center;width:32px;height:32px;cursor:pointer}
+.account-content .ar-menu{position:absolute;right:0;top:100%;z-index:20;background:#f7f7f9;border:1px solid #dedee2;border-radius:8px;padding:4px;min-width:145px}
+.account-content .ar-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px;color:#211b30;cursor:pointer}
+.store-shell .account-layout .account-content .ar-settings{padding:20px;gap:20px;background:#f7f7f9;border-color:#dedee2;box-shadow:none}
+.account-content .ar-settings h2{font-size:20px;margin:0}.account-content .ar-settings .settings-profile .avatar{width:64px;height:64px}.account-content .ar-settings .settings-profile p{margin:2px 0 0}
+.account-content .ar-settings .form-actions{border-top:1px solid #dedee2;padding-top:16px;margin:0}
+.account-content .ar-settings input{min-height:44px;background:#efeff2;border-color:#d4d4da}.account-content .ar-settings .button.primary:hover{background:#a78bfa;transform:none;box-shadow:none}
+@media(max-width:900px){.account-content .ar-table th,.account-content .ar-table td{padding:10px 6px}.account-content .ar-btn{white-space:normal}.account-content .ar-actions{gap:5px}}
+@media(max-width:720px){.account-content .ar-table,.account-content .ar-table tbody,.account-content .ar-table tr,.account-content .ar-table td{display:block;width:100%}.account-content .ar-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.account-content .ar-table tbody tr{padding:8px 0;border-bottom:1px solid #dedee2}.account-content .ar-table tbody tr:last-child{border:0}.account-content .ar-table tbody tr td{border:0!important;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}.account-content .ar-table td[data-label]:before{content:attr(data-label);font-weight:600;text-align:left;flex-shrink:0}.account-content .ar-table td .ar-truncate{min-width:0}.account-content .ar-notice{flex-wrap:wrap;gap:8px}.account-content .ar-notice-text{flex-basis:70%}.account-content .ar-notice small{margin-left:32px}.account-content .ar-notice-menu{margin-left:auto}.account-content .ar-search{max-width:none}.account-content .ar-segments button{padding:8px 10px}.account-content .ar-settings .form-grid{grid-template-columns:1fr}}
+
+.account-content .ar-search input,.account-content .ar-search input:focus{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:none!important;padding:0!important;min-height:0!important;}

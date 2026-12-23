@@ -1,0 +1,20 @@
+/* BP04-B: scoped article layout, independent of listing and hero styles. */
+.blog-article.blog-editorial{width:100%;max-width:none;margin:0;padding:0}
+.blog-editorial .blog-intro{margin:0 0 24px}
+.blog-editorial .blog-intro h1{margin:0 0 12px}
+.blog-editorial .blog-intro p{font-size:16px;line-height:1.6;margin:0 0 18px}
+.blog-editorial-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:32px;align-items:start}
+.blog-editorial-main,.blog-editorial-side{min-width:0}
+.blog-editorial .blog-cover{width:auto;max-width:100%;height:auto;max-height:360px;aspect-ratio:auto;object-fit:contain;display:block;margin:0 0 24px;border-radius:8px}
+.blog-editorial-side{display:flex;flex-direction:column;gap:16px}
+.blog-side-card{background:#f7f7f9;border:1px solid #dedee2;border-radius:10px;padding:18px;min-width:0}
+.blog-side-card h2{font-size:16px;font-weight:600;line-height:1.4;margin:0 0 14px}
+.blog-share-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.blog-share-buttons button{display:grid;place-items:center;width:38px;height:38px;border:1px solid #dedee2;border-radius:6px;background:#ebebee;color:#211b30;padding:0;cursor:pointer;box-shadow:none;transform:none}
+.blog-share-buttons button:focus-visible,.blog-related-row:focus-visible{outline:2px solid #6947b0;outline-offset:3px}
+.blog-share-status{display:block;font-size:13px;color:#66636d;line-height:1.4}.blog-share-status:empty{display:none}.blog-share-status:not(:empty){margin-top:10px}
+.blog-related-row,.blog-related-row:hover{display:flex;gap:12px;align-items:flex-start;color:inherit;text-decoration:none;padding:12px 0;transform:none;box-shadow:none}
+.blog-related-row:first-of-type{padding-top:0}.blog-related-row:last-child{padding-bottom:0}.blog-related-row+.blog-related-row{border-top:1px solid #dedee2}
+.blog-related-row img,.blog-related-placeholder{width:76px;aspect-ratio:16/9;object-fit:cover;border-radius:5px;flex:none}.blog-related-placeholder{display:grid;place-items:center;background:#e2d8fa;color:#6947b0}
+.blog-related-row>span:last-child{min-width:0;display:flex;flex-direction:column;gap:5px}.blog-related-row strong{font-size:14px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.blog-related-row small{font-size:13px;color:#66636d}
+@media(max-width:800px){.blog-editorial-grid{grid-template-columns:minmax(0,1fr);gap:24px}.blog-editorial .blog-intro{margin-bottom:20px}}

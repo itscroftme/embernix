@@ -1,0 +1,20 @@
+/* Admin-only form normalization. Keep storefront and editor internals untouched. */
+.admin-shell .content-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;padding:20px;margin:0 0 20px;align-items:start}
+.admin-shell .content-admin-form > :is(h2,.rich-editor-field,fieldset,details,.form-actions,.asset-upload){grid-column:1/-1;min-width:0}
+.admin-shell .content-admin-form > h2{margin:0;font-size:20px;line-height:1.35;font-weight:600}
+.admin-shell :is(.content-admin-form,.admin-form) label:not(.check-label){display:flex;flex-direction:column;align-items:stretch;gap:7px;font-size:14px;font-weight:500;min-width:0}
+.admin-shell :is(.content-admin-form,.admin-form) label > :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){width:100%;min-width:0;font-size:14px;min-height:42px}
+.admin-shell .content-admin-form textarea{min-height:100px;resize:vertical}
+.admin-shell .content-admin-form .check-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;margin:0;min-height:24px}
+.admin-shell .content-admin-form input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;accent-color:#A78BFA;flex:none}
+.admin-shell .content-admin-tags{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px 20px}
+.admin-shell .content-admin-tags legend{font-size:14px;font-weight:500;margin-bottom:8px;padding:0}
+.admin-shell .content-admin-form .cms-seo label{margin:0 0 14px}
+.admin-shell .content-admin-form .form-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0}
+.admin-shell .content-admin-form .rich-editor-field{width:100%}
+.admin-shell .asset-upload{display:grid;gap:8px;min-width:0}
+.admin-shell .asset-upload-controls{display:flex;align-items:center;gap:8px}
+.admin-shell .asset-upload input[hidden]{display:none!important}
+.admin-shell .asset-upload .asset-preview{max-width:100%;height:auto}
+.admin-shell .content-admin-form .button{min-height:42px;font-size:14px}
+@media(max-width:760px){.admin-shell .content-admin-form{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.admin-shell .content-admin-form .form-actions{flex-wrap:wrap}}

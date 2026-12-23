@@ -12,7 +12,7 @@ export async function authAction(mode:string,f:FormData):Promise<ActionResult>{
  if(!configured())return result('Supabase is not configured. Add your project credentials to .env.local.');
  const s=await db(),email=String(f.get('email')||'').trim(),password=String(f.get('password')||''),next=safeReturn(f.get('next'));
  if(mode==='sign-in'){
-  const {error}=await s.auth.signInWithPassword({email,password});if(error)return result(error.message);redirect(next);
+  const {error}=await s.auth.signInWithPassword({email,password});if(error)return result(error.message);if(!await currentUser()){await s.auth.signOut();return result('Account restricted. Contact support@embernix.org.');}redirect(next);
  }
  if(mode==='sign-up'){
   const username=String(f.get('username')||'').trim();if(!/^[a-zA-Z0-9_]{3,32}$/.test(username))return result('Use 3 to 32 letters, numbers or underscores.');
@@ -65,7 +65,16 @@ export async function adminSave(kind:string,f:FormData):Promise<ActionResult>{
   const title=String(f.get('title')||'').trim(),message=String(f.get('message')||'').trim(),link=String(f.get('link')||'').trim();if(!title||!message||title.length>150||message.length>2000||(link&&(!link.startsWith('/')||link.startsWith('//')||link.includes('\\'))))throw Error('Enter a valid title, message and internal path.');
   ({error}=await s.rpc('send_notification',{p_title:title,p_message:message,p_link:link||null,p_audience:String(f.get('audience')),p_target:String(f.get('target')||'')||null}));
  }else if(kind==='page'){
-  const slug=slugSchema.parse(String(f.get('slug')));({error}=await s.from('pages').upsert({slug,title:String(f.get('title')),body:String(f.get('body')),published:f.get('published')==='on'},{onConflict:'slug'}));
+  const slug=slugSchema.max(100).parse(String(f.get('slug'))),title=String(f.get('title')||'').trim();
+  if(!title||title.length>200)throw Error('Enter a page title under 201 characters.');
+  if(['blog','kb','admin','account','products','cart','checkout','api','auth','sign-in','sign-up','forgot-password','reset-password','verify-email','_next','favicon','robots','sitemap'].includes(slug))throw Error('This URL is reserved.');
+  if(id&&id!==slug)throw Error('Existing page URLs cannot be changed.');
+  const raw=String(f.get('body_json')||'');if(!raw||raw.length>500000)throw Error('Invalid or oversized page content.');
+  const body_json=normalizeRichContent(JSON.parse(raw));
+  const seo_title=String(f.get('seo_title')||'').trim(),seo_description=String(f.get('seo_description')||'').trim();
+  if(seo_title.length>200||seo_description.length>320)throw Error('SEO metadata is too long.');
+  const row={slug,title,body:String(f.get('body')||''),body_json,published:f.get('published')==='on',seo_title:seo_title||null,seo_description:seo_description||null,seo_index:f.get('seo_index')==='on'};
+  ({error}=id?await s.from('pages').update(row).eq('slug',id):await s.from('pages').insert(row));
  }else if(kind==='release'){
   if(id){({error}=await s.rpc('update_release_notes',{p_release:id,p_notes:String(f.get('notes')||'')}));}else{const product=String(f.get('product_id'));const version=String(f.get('version')||'').trim();const file=String(f.get('file_path')||'').trim();if(!version||!file)throw Error('Version and private storage file path are required.');({error}=await s.rpc('publish_release',{p_product:product,p_version:version,p_notes:String(f.get('notes')||''),p_file:file}));}
  }else if(kind==='addon'){
@@ -94,6 +103,10 @@ export async function quoteCart(ids:string[],code:string):Promise<ActionResult &
 }
 export async function adminRemove(kind:string,id:string,secondary?:string):Promise<ActionResult>{
  const a=await requireAdmin();if(!a)return result('Administrator access required.');
+ if(kind==='pages'){
+  if(!slugSchema.safeParse(id).success)return result('Invalid page slug.');
+  const {error}=await a.s.from('pages').delete().eq('slug',id);revalidatePath('/','layout');return error?result(error.message):{message:'Page deleted.'};
+ }
  if(!z.uuid().safeParse(id).success)return result('Invalid record.');
  let error;
  if(kind==='products')({error}=await a.s.from('products').update({published:false,featured:false}).eq('id',id));

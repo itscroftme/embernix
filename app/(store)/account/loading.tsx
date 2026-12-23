@@ -1,1 +1,6 @@
-export default function Loading(){return <div className="loading-layout" role="status" aria-label="Loading account"><div className="skeleton skeleton-line short"/><div className="stat-grid">{[1,2,3].map(i=><div className="panel skeleton-product" key={i}><div className="skeleton skeleton-line"/><div className="skeleton skeleton-line short"/></div>)}</div><div className="skeleton skeleton-banner"/></div>}
+import { Loader } from '@/components/loader';
+import '@/components/dashboard-loader.css';
+
+export default function Loading() {
+  return <div className="dashboard-route-loading"><Loader size="lg" label="Loading account" /></div>;
+}

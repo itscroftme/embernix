@@ -1,0 +1,39 @@
+.account-overview-v2{display:grid;gap:18px;min-width:0;color:#211b30}
+.account-overview-v2 .account-welcome::after{display:none!important;content:none!important}
+.account-overview-v2 .overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.account-overview-v2 .overview-stat{display:flex;flex-direction:column;overflow:hidden;min-width:0;background:#f7f7f9;border:1px solid #dedee2;border-radius:8px;color:#211b30;text-decoration:none;transition:none;box-shadow:none;transform:none}
+.account-overview-v2 .overview-stat-main{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px;color:#6947b0}
+.account-overview-v2 .overview-stat-main strong{font-size:36px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.account-overview-v2 .overview-stat-strip{background:#ebebee;padding:8px 16px;font-size:14px;font-weight:500}
+.account-overview-v2 .overview-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.account-overview-v2 .overview-table-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;background:#f7f7f9;border:1px solid #dedee2;border-radius:8px}
+.account-overview-v2 .overview-table-card h2{font-size:17px;line-height:1.4;font-weight:600;margin:0}
+.account-overview-v2 .overview-table-scroll{overflow-x:auto;min-width:0}
+.account-overview-v2 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:left}
+.account-overview-v2 table :is(th,td){padding:10px 12px;text-align:left;border:0;vertical-align:middle;background:transparent;color:inherit}
+.account-overview-v2 table th{background:#ebebee;font-weight:500;white-space:nowrap}
+.account-overview-v2 th:first-child{border-radius:6px 0 0 6px}.account-overview-v2 th:last-child{border-radius:0 6px 6px 0}
+.account-overview-v2 tbody tr+tr td{border-top:1px solid #dedee2}
+.account-overview-v2 .overview-name{font-weight:500;color:#211b30;overflow-wrap:anywhere;text-decoration:none}
+.account-overview-v2 .overview-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:6px;background:#a78bfa;color:#211b30;font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;transition:none;box-shadow:none;transform:none}
+.account-overview-v2 .overview-status{font-size:13px;font-weight:500;text-transform:capitalize;white-space:nowrap;color:#62626b}
+.account-overview-v2 :is(.overview-status-paid,.overview-status-open,.overview-status-completed){color:#27834e}.account-overview-v2 :is(.overview-status-pending,.overview-status-replied){color:#865c16}.account-overview-v2 :is(.overview-status-failed,.overview-status-refunded,.overview-status-canceled){color:#a33e3e}
+.account-overview-v2 .overview-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:92px;padding:16px;color:#62626b;text-align:center;font-size:14px;margin:0}
+.account-overview-v2 .overview-stat:hover{background:#f7f7f9;border-color:#dedee2;color:#211b30;box-shadow:none;transform:none;text-decoration:none}
+.account-overview-v2 .overview-action:hover{background:#a78bfa;color:#211b30;box-shadow:none;transform:none;text-decoration:none}
+.account-overview-v2 .overview-name:hover{color:#211b30;text-decoration:none}
+.account-overview-v2 tbody tr:hover,.account-overview-v2 tbody tr:hover td{background:transparent}
+@media(max-width:1050px){.account-overview-v2 .overview-pair{grid-template-columns:1fr}}
+@media(max-width:720px){.account-overview-v2 .overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.account-overview-v2 .overview-table-card{padding:12px}.account-overview-v2 .overview-stat-main strong{font-size:32px}}
+
+/* Paired tables must fit their cards, including long ticket subjects. */
+.account-overview-v2 .overview-pair .overview-table-scroll{overflow:visible;width:100%;min-width:0;max-width:100%}
+.account-overview-v2 .overview-pair table{display:table;width:100%;min-width:0!important;max-width:100%;table-layout:fixed}
+.account-overview-v2 .overview-pair table :is(th,td){padding:10px 8px;min-width:0;overflow-wrap:anywhere}
+.account-overview-v2 .overview-pair table th{white-space:normal}
+.account-overview-v2 .overview-pair section:first-child :is(th,td):first-child{width:38%}
+.account-overview-v2 .overview-pair section:last-child :is(th,td):nth-child(2){width:72px}
+.account-overview-v2 .overview-pair section:last-child :is(th,td):nth-child(3){width:64px}
+.account-overview-v2 .overview-pair .overview-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-overview-v2 .overview-pair .overview-status{white-space:normal}
+.account-overview-v2 .overview-pair .overview-action{max-width:100%;padding:6px 10px}

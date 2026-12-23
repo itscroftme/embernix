@@ -1,0 +1,10 @@
+'use client';
+import {useState} from 'react';
+import {Link2,Check} from 'lucide-react';
+export function BlogShare({title,slug}:{title:string;slug:string}){
+ const [status,setStatus]=useState('');
+ const url=()=>new URL('/blog/'+encodeURIComponent(slug),window.location.origin).href;
+ function share(network:string){const u=encodeURIComponent(url()),t=encodeURIComponent(title);const target=network==='X'?`https://twitter.com/intent/tweet?url=${u}&text=${t}`:network==='Facebook'?`https://www.facebook.com/sharer/sharer.php?u=${u}`:`https://www.linkedin.com/sharing/share-offsite/?url=${u}`;window.open(target,'_blank','noopener,noreferrer');}
+ async function copy(){try{await navigator.clipboard.writeText(url());setStatus('Link copied');}catch{setStatus('Unable to copy. Copy the URL from your address bar.');}}
+ return <section className="blog-side-card"><h2>Share article</h2><div className="blog-share-buttons"><button type="button" aria-label="Share on X" title="Share on X" onClick={()=>share('X')}><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2L12 14.5 5.4 22H2.2l7.4-8.5L1 2h6.4l4.5 6.8L18.9 2ZM17.8 20h1.7L6.4 4H4.6Z"/></svg></button><button type="button" aria-label="Share on Facebook" title="Share on Facebook" onClick={()=>share('Facebook')}><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M14 22v-9h3l.5-4H14V7c0-1 .4-2 2-2h2V2h-3c-3 0-5 2-5 5v2H7v4h3v9Z"/></svg></button><button type="button" aria-label="Share on LinkedIn" title="Share on LinkedIn" onClick={()=>share('LinkedIn')}><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 8h4v13H3zm2-6a2.2 2.2 0 1 0 0 4.4A2.2 2.2 0 0 0 5 2zm5 6h4v2c1-2 3-2.4 4-2.4 3 0 4 2 4 5V21h-4v-7c0-2-.5-3-2-3s-2 1-2 3v7h-4z"/></svg></button><button type="button" aria-label="Copy article link" title="Copy article link" onClick={copy}>{status==='Link copied'?<Check size={18}/>:<Link2 size={18}/>}</button></div><span className="blog-share-status" role="status">{status}</span></section>;
+}

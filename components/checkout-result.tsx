@@ -1,5 +1,6 @@
 'use client';
 
+import {track} from './store-analytics';
 import {useEffect} from 'react';
 import {useRouter} from 'next/navigation';
 import {useCart} from './cart-context';
@@ -11,6 +12,7 @@ export function CheckoutResult({
   pending: boolean;
   productIds: string[];
 }) {
+  useEffect(()=>{if(paid){const order=new URLSearchParams(location.search).get("order");if(order)track("paid","/checkout/result",order)}},[paid]);
   const router = useRouter();
   const {ready, removeMany} = useCart();
 

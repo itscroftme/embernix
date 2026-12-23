@@ -1,10 +1,16 @@
 'use client';
 
+import {AdminSelect,EditorTabs} from './admin-form-controls';
 import {useState,useEffect,useRef} from 'react';
+import {Pencil,Trash2,ExternalLink,Search,Folder} from 'lucide-react';
+import './admin-catalog.css';
+import './admin-content.css';
 import {adminSave,adminRemove} from '@/lib/actions';
 import {toast} from 'sonner';
 import {AssetUpload} from './asset-upload';
 import {RichEditor} from './rich-editor';
+import {NavigationLinksEditor} from './navigation-links-editor';
+import {Loader} from './loader';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {money} from '@/lib/types';
@@ -45,6 +51,20 @@ export function AdminEditor({
     [confirmRemove,setConfirmRemove]=useState<Row|null>(null);
 
   const router=useRouter();
+  const catalog=['products','categories','releases','addons'].includes(kind);
+  const [publication,setPublication]=useState('all');
+  const [productFilter,setProductFilter]=useState('');
+  const [slug,setSlug]=useState('');
+  const [slugEdited,setSlugEdited]=useState(false);
+  const modalRef=useRef<HTMLDialogElement>(null);
+  const modal=!!editing&&['categories','coupons'].includes(kind);
+  useEffect(()=>{if(modal&&!modalRef.current?.open)modalRef.current?.showModal();},[modal]);
+  const startEdit=(r:Row)=>{setSlug(r.slug||'');setSlugEdited(!!r.slug);setEditing(r);setEditorTab(kind==='pages'?'Content':'General');};
+  const slugify=(v:string)=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  const categoryName=(id:string)=>categories.find(c=>c.id===id)?.name||'—';
+  const date=(v:string)=>v?new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+  const latest=(r:Row)=>!rows.some(x=>x.product_id===r.product_id&&String(x.created_at)>String(r.created_at));
+
 
   const nameFor=(id:string)=>
     products.find(p=>p.id===id)?.title||id;
@@ -61,7 +81,9 @@ export function AdminEditor({
       <input
         name={name}
         type={type}
-        defaultValue={value??editing?.[name]??''}
+        value={catalog&&name==='slug'?slug:undefined}
+        defaultValue={catalog&&name==='slug'?undefined:value??editing?.[name]??''}
+        onChange={(catalog||kind==='pages')?(e)=>{if(name==='slug'){setSlugEdited(true);setSlug(e.target.value);}else if((name==='title'||name==='name')&&!slugEdited)setSlug(slugify(e.target.value));}:undefined}
         required={required}
         step={type==='number'?'any':undefined}
       />
@@ -107,7 +129,7 @@ export function AdminEditor({
   )=>
     <label>
       {label}
-      <select
+      <AdminSelect
         name={name}
         required
         defaultValue={value??editing?.[name]??''}
@@ -121,7 +143,7 @@ export function AdminEditor({
             {o.title||o.name||o.username}
           </option>
         )}
-      </select>
+      </AdminSelect>
     </label>;
 
   const canCreate=![
@@ -134,10 +156,10 @@ export function AdminEditor({
   ].includes(kind);
 
   const canRemove=[
-    'products','categories','coupons','addons'
+    'products','categories','coupons','addons','pages'
   ].includes(kind);
 
-  const filtered=rows.filter(r=>[
+  const filtered=rows.filter(r=>(kind!=='products'||publication==='all'||!!r.published===(publication==='published'))&&(!productFilter||!['releases','addons'].includes(kind)||r.product_id===productFilter)).filter(r=>[
     r.title,
     r.name,
     r.username,
@@ -171,7 +193,7 @@ export function AdminEditor({
   const remove=async(r:Row)=>{
     const res=await adminRemove(
       kind,
-      kind==='addons'?r.product_id:r.id,
+      kind==='addons'?r.product_id:kind==='pages'?r.slug:r.id,
       kind==='addons'?r.addon_id:undefined
     );
 
@@ -219,7 +241,7 @@ export function AdminEditor({
 
   return <>
 
-    <div className="page-heading-row">
+    <div className="page-heading-row" hidden={!!editing&&!modal}>
       <h1>
         {kind==='addons'
           ?'Add-ons'
@@ -230,9 +252,9 @@ export function AdminEditor({
         <button
           className="button primary"
           onClick={()=>{
-            setEditing({});
+            startEdit({});
             setAudience('all');
-            setEditorTab('General');
+            setEditorTab(kind==='pages'?'Content':'General');
           }}
         >
           {kind==='notifications'
@@ -243,9 +265,10 @@ export function AdminEditor({
     </div>
 
     {editing&&
+      <EditorFrame modal={modal} dialogRef={modalRef} close={()=>{if(!busy)setEditing(null);}}>
       <form
         key={editing.id||editing.slug||'new'}
-        className="panel form-stack admin-form"
+        className={"panel form-stack admin-form "+((catalog||kind==='coupons'||kind==='pages')?"catalog-editor "+kind:"")}
         noValidate
         onSubmit={async e=>{
           e.preventDefault();
@@ -316,14 +339,37 @@ export function AdminEditor({
         }}
       >
 
-        <h2>
+<div className="af-heading">        <h2>
           {editing.id||editing.slug?'Edit':'Create'} {labels[kind]}
-        </h2>
+        </h2>        <div className="form-actions">
+
+          <button
+            type="button"
+            className="button secondary"
+            onClick={()=>setEditing(null)}
+            disabled={busy}
+          >
+            Cancel
+          </button>
+
+          <button
+            className="button primary"
+            disabled={busy}
+          >
+            {busy
+              ?<Loader label="Saving"/>
+              :kind==='notifications'
+              ?'Send notification'
+              :'Save'
+            }
+          </button>
+
+        </div></div>
 
         <input
           type="hidden"
           name="id"
-          value={editing.id||''}
+          value={kind==='pages'?editing.slug||'':editing.id||''}
         />
 
         {kind==='categories'&&<>
@@ -335,152 +381,27 @@ export function AdminEditor({
 
         {kind==='products'&&<>
 
-          <nav
-            className="editor-tabs"
-            aria-label="Product editor sections"
-          >
-            {[
-              'General',
-              'Content',
-              'Releases',
-              'Add-ons',
-              'SEO'
-            ].map(tab=>
-              <button
-                type="button"
-                key={tab}
-                className={editorTab===tab?'active':''}
-                aria-pressed={editorTab===tab}
-                onClick={()=>setEditorTab(tab)}
-              >
-                {tab}
-              </button>
-            )}
-          </nav>
-
-          <div
-            data-editor-tab="General"
-            hidden={editorTab!=='General'}
-            className="editor-tab-body"
-          >
-
-            <div className="product-editor-grid">
-
-              <div className="editor-tab-body">
+          <EditorTabs tabs={["General","Content","Pricing","Media","Navigation","SEO"]} value={editorTab} onChange={setEditorTab}/><div className="catalog-product-grid af-tab-grid">
+            <div className="catalog-editor-column">
+              <section className="catalog-editor-card" data-editor-tab="General" hidden={editorTab!=="General"}><h3>General information</h3>
                 {field('title','Product title','text',undefined,true)}
                 {field('slug','Slug','text',undefined,true)}
-                {select('category_id','Category',categories)}
                 {field('summary','Short description')}
-                {field('license','License','text',editing.license??'Standard')}
-                {field('demo_url','Live demo URL','url')}
-                {field('docs_url','Documentation URL','url')}
-              </div>
-
-              <div className="editor-tab-body editor-side">
-
-                <AssetUpload
-                  bucket="product-covers"
-                  name="cover_url"
-                  label="Cover image"
-                  initial={editing.cover_url||''}
-                />
-
-                {field(
-                  'price',
-                  'Price (USD)',
-                  'number',
-                  Number(editing.price_cents??0)/100,
-                  true
-                )}
-
-                {check('featured','Featured')}
-                {check('published','Published')}
-
-              </div>
+                {field('demo_url','Live demo URL','url')}{field('docs_url','Documentation URL','url')}
+              </section>
+              <section className="catalog-editor-card" data-editor-tab="Content" hidden={editorTab!=="Content"}><h3>Description</h3><RichEditor initial={editing.description_json} legacy={editing.description||''}/>{area('requirements','Requirements')}</section>
+              <section className="catalog-editor-card" data-editor-tab="Navigation" hidden={editorTab!=="Navigation"}><h3>Navigation links</h3><NavigationLinksEditor initial={editing.navigation_links}/></section>
+              <section className="catalog-editor-card" data-editor-tab="SEO" hidden={editorTab!=="SEO"}><h3>SEO settings</h3>{field('seo_title','SEO title')}{field('seo_description','SEO description')}<AssetUpload bucket="product-images" name="social_image_url" label="Social preview image (optional)" initial={editing.social_image_url||''}/>{check('seo_index','Allow search indexing',true)}</section>
             </div>
-
-            <h3>Payment mapping</h3>
-
-            <div className="form-grid">
-              {field('paddle_price_id','Paddle price ID')}
-              {field('whop_plan_id','Whop variant ID')}
+            <div className="catalog-editor-column">
+              <section className="catalog-editor-card" data-editor-tab="General" hidden={editorTab!=="General"}><h3>Publishing</h3>{check('published','Published')}{check('featured','Featured')}</section>
+              <section className="catalog-editor-card" data-editor-tab="Media" hidden={editorTab!=="Media"}><h3>Cover image</h3><AssetUpload bucket="product-covers" name="cover_url" label="Cover image" initial={editing.cover_url||''}/></section>
+              <section className="catalog-editor-card" data-editor-tab="Pricing" hidden={editorTab!=="Pricing"}><h3>Pricing</h3>{field('price','Price (USD)','number',Number(editing.price_cents??0)/100,true)}{field('license','License','text',editing.license??'Standard')}</section>
+              <section className="catalog-editor-card" data-editor-tab="General" hidden={editorTab!=="General"}><h3>Organization</h3>{select('category_id','Category',categories)}</section>
+              <section className="catalog-editor-card" data-editor-tab="Pricing" hidden={editorTab!=="Pricing"}><h3>Payment mapping</h3>{field('paddle_price_id','Paddle price ID')}{field('whop_plan_id','Whop variant ID')}</section>
+              <section className="catalog-editor-card" data-editor-tab="General" hidden={editorTab!=="General"}><h3>Downloads & add-ons</h3><Link className="text-link" href="/admin/releases">Manage releases</Link><Link className="text-link" href="/admin/addons">Manage add-ons</Link></section>
             </div>
-
           </div>
-
-          <div
-            data-editor-tab="Content"
-            hidden={editorTab!=='Content'}
-            className="editor-tab-body"
-          >
-
-            <RichEditor
-              initial={editing.description_json}
-              legacy={editing.description||''}
-            />
-
-            {area('requirements','Requirements')}
-
-          </div>
-
-          <div
-            data-editor-tab="Releases"
-            hidden={editorTab!=='Releases'}
-            className="editor-tab-body"
-          >
-
-            <p className="muted">
-              Save the product before managing its downloadable releases.
-            </p>
-
-            <Link
-              className="text-link"
-              href="/admin/releases"
-            >
-              Manage releases
-            </Link>
-
-          </div>
-
-          <div
-            data-editor-tab="Add-ons"
-            hidden={editorTab!=='Add-ons'}
-            className="editor-tab-body"
-          >
-
-            <p className="muted">
-              Save the product before managing its add-on relationships.
-            </p>
-
-            <Link
-              className="text-link"
-              href="/admin/addons"
-            >
-              Manage add-ons
-            </Link>
-
-          </div>
-
-          <div
-            data-editor-tab="SEO"
-            hidden={editorTab!=='SEO'}
-            className="editor-tab-body"
-          >
-
-            {field('seo_title','SEO title')}
-            {field('seo_description','SEO description')}
-
-            <AssetUpload
-              bucket="product-images"
-              name="social_image_url"
-              label="Social preview image (optional)"
-              initial={editing.social_image_url||''}
-            />
-
-            {check('seo_index','Allow search indexing',true)}
-
-          </div>
-
         </>}
 
         {kind==='releases'&&<>
@@ -520,7 +441,7 @@ export function AdminEditor({
           <label>
             Recipients
 
-            <select
+            <AdminSelect
               name="audience"
               value={audience}
               onChange={e=>setAudience(e.target.value)}
@@ -537,7 +458,7 @@ export function AdminEditor({
                 Specific customer
               </option>
 
-            </select>
+            </AdminSelect>
           </label>
 
           {audience==='owners'
@@ -551,12 +472,11 @@ export function AdminEditor({
 
         </>}
 
-        {kind==='pages'&&<>
-          {field('slug','Slug','text',undefined,true)}
-          {field('title','Title','text',undefined,true)}
-          {area('body','Content')}
-          {check('published','Published')}
-        </>}
+        {kind==='pages'&&<><EditorTabs tabs={['Content','Publishing','SEO']} value={editorTab} onChange={setEditorTab}/><div className="content-columns af-tab-grid"><div className="content-column"><section className="content-card" data-editor-tab="Content" hidden={editorTab!=="Content"}><h3>Page information</h3>
+          {field('title','Page title','text',undefined,true)}
+          <label>URL slug<input name="slug" value={slug} onChange={e=>{setSlugEdited(true);setSlug(e.target.value)}} required readOnly={!!editing.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label></section><section className="content-card" data-editor-tab="Content" hidden={editorTab!=="Content"}>
+          <RichEditor initial={editing.body_json} legacy={editing.body||''} fieldName="body" label="Content" /></section></div><div className="content-column"><section className="content-card" data-editor-tab="Publishing" hidden={editorTab!=="Publishing"}><h3>Publishing</h3>{check('published','Published')}{editing.slug&&editing.published&&<Link href={'/'+editing.slug} className="button secondary">View page</Link>}</section><section className="content-card" data-editor-tab="SEO" hidden={editorTab!=="SEO"}><h3>SEO settings</h3>
+            {field('seo_title','SEO title')}{area('seo_description','SEO description',320)}{check('seo_index','Allow search engine indexing',true)}</section></div></div></>}
 
         {kind==='reviews'&&<>
 
@@ -569,7 +489,7 @@ export function AdminEditor({
 
         {kind==='coupons'&&<>
 
-          {field('code','Coupon code','text',undefined,true)}
+          <label>Coupon code<div className="catalog-tools"><input name="code" defaultValue={editing.code||''} required/><button type="button" className="button secondary" onClick={e=>{const input=e.currentTarget.form?.elements.namedItem('code') as HTMLInputElement|null;if(input)input.value='SAVE-'+crypto.randomUUID().slice(0,8).toUpperCase()}}>Generate</button></div></label>
 
           {field(
             'percent_off',
@@ -589,35 +509,21 @@ export function AdminEditor({
 
         </>}
 
-        <div className="form-actions">
 
-          <button
-            type="button"
-            className="button secondary"
-            onClick={()=>setEditing(null)}
-            disabled={busy}
-          >
-            Cancel
-          </button>
-
-          <button
-            className="button primary"
-            disabled={busy}
-          >
-            {busy
-              ?'Saving…'
-              :kind==='notifications'
-              ?'Send notification'
-              :'Save'
-            }
-          </button>
-
-        </div>
 
       </form>
+      </EditorFrame>
     }
 
-    <div className="panel table-wrap">
+    {kind==='pages'?(!editing&&<div className="panel catalog-table"><div className="catalog-tools"><label className="catalog-search"><Search size={17}/><input aria-label="Search pages" placeholder="Search pages" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="catalog-segments">{["all","published","draft"].map(v=><button key={v} className={publication===v?"active":""} onClick={()=>setPublication(v)}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div></div><table><thead><tr>{["Page","Slug","Updated","Status","Actions"].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{filtered.filter(r=>publication==="all"||(publication==="published"?r.published:!r.published)).map(r=><tr key={r.slug}><td>{r.title}</td><td>/{r.slug}</td><td>{date(r.updated_at)}</td><td className={r.published?"catalog-positive":""}>{r.published?"Published":"Draft"}</td><td><div className="catalog-actions">{r.published&&<Link href={"/"+r.slug} aria-label="View"><ExternalLink size={17}/></Link>}<button aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></button><button className="danger" aria-label="Delete" onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></button></div></td></tr>)}</tbody></table></div>):catalog?(!editing||modal)&&<div className="panel catalog-table">
+      <div className="catalog-tools"><label className="catalog-search"><Search size={17}/><input aria-label={'Search '+kind} placeholder={'Search '+kind} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label>
+      {kind==='products'&&<div className="catalog-segments">{['all','published','draft'].map(v=><button key={v} type="button" aria-pressed={publication===v} className={publication===v?'active':''} onClick={()=>{setPublication(v);setPage(1);}}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div>}
+      {['releases','addons'].includes(kind)&&<AdminSelect aria-label="Filter by product" value={productFilter} onChange={e=>{setProductFilter(e.target.value);setPage(1);}}><option value="">All products</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</AdminSelect>}</div>
+      <table><thead><tr>{(kind==='products'?['Product','Category','Price','Status','Actions']:kind==='categories'?['Category','Slug','Products','Actions']:kind==='releases'?['Product / Version','Released','Status','Actions']:['Add-on','Product','Actions']).map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
+      {visible.map(r=><tr key={r.id||r.product_id+':'+r.addon_id}>
+      {kind==='products'?<><td>{r.title}</td><td>{categoryName(r.category_id)}</td><td>{money(r.price_cents)}</td><td className={r.published?'catalog-positive':'muted'}>{r.published?'Published':'Draft'}</td></>:kind==='categories'?<><td><span className="catalog-name"><Folder size={17}/>{r.name}</span></td><td>{r.slug}</td><td>{products.filter(p=>p.category_id===r.id).length}</td></>:kind==='releases'?<><td>{nameFor(r.product_id)} · {r.version}</td><td>{date(r.created_at)}</td><td className={latest(r)?'catalog-positive':'muted'}>{latest(r)?'Latest':'Previous'}</td></>:<><td>{nameFor(r.addon_id)}</td><td>{nameFor(r.product_id)}</td></>}
+      <td><div className="catalog-actions">{kind==='products'&&r.published&&<Link title="View product" aria-label="View product" href={'/products/'+(categories.find(c=>c.id===r.category_id)?.slug||'')+'/'+r.slug}><ExternalLink size={17}/></Link>}{kind==='categories'&&<Link title="View category" aria-label="View category" href={'/products/'+r.slug}><ExternalLink size={17}/></Link>}{canEdit&&<button type="button" title="Edit" aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></button>}{canRemove&&<button type="button" className="danger" title={kind==='products'?'Unpublish':'Remove'} aria-label={kind==='products'?'Unpublish':'Remove'} onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></button>}</div></td></tr>)}
+      </tbody></table>{!visible.length&&<div className="empty">No records found.</div>}{pageCount>1&&<div className="pagination"><button className="button secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>Page {current} of {pageCount}</span><button className="button secondary" disabled={current===pageCount} onClick={()=>setPage(current+1)}>Next</button></div>}</div>:<div className="panel table-wrap">
 
       <div className="admin-table-tools">
 
@@ -647,7 +553,7 @@ export function AdminEditor({
                 :'Name / reference'}
             </th>
 
-            <th>Details</th>
+            <th>{kind==='pages'?'Last updated':'Details'}</th>
             <th>Status</th>
 
             {(canEdit||canRemove||kind==='orders')&&
@@ -669,13 +575,13 @@ export function AdminEditor({
               }
             >
 
-              <td>{recordName(r)}</td>
+              <td>{recordName(r)}{kind==='pages'&&<div className="muted cms-slug">/{r.slug}</div>}</td>
 
               <td className="table-description">
-                {recordDetails(r)}
+                {kind==='pages'?(r.updated_at?new Date(r.updated_at).toISOString().slice(0,10):'—'):recordDetails(r)}
               </td>
 
-              <td>{status(r)}</td>
+              <td>{kind==='pages'?<span className={'cms-status '+(r.published?'published':'draft')}>{status(r)}</span>:status(r)}</td>
 
               {(canEdit||canRemove||kind==='orders')&&
                 <td>
@@ -685,15 +591,15 @@ export function AdminEditor({
                       <button
                         className="text-link"
                         onClick={()=>{
-                          setEditing(r);
-                          setEditorTab('General');
+                          startEdit(r);
                         }}
                       >
                         Edit
                       </button>
                     }
 
-                    {canRemove&&
+                    {kind==='pages'&&r.published&&<Link className="text-link" href={'/'+r.slug} target="_blank" rel="noopener">View</Link>}
+{canRemove&&
                       <button
                         className="text-link muted"
                         onClick={()=>setConfirmRemove(r)}
@@ -702,7 +608,7 @@ export function AdminEditor({
                           ?'Unpublish'
                           :kind==='coupons'
                           ?'Deactivate'
-                          :'Remove'
+                          :kind==='pages'?'Delete':'Remove'
                         }
                       </button>
                     }
@@ -761,6 +667,7 @@ export function AdminEditor({
 
     </div>
 
+    }
     {confirmRemove&&
       <RemoveDialog
         kind={kind}
@@ -774,6 +681,8 @@ export function AdminEditor({
 
   </>
 }
+
+function EditorFrame({modal,dialogRef,close,children}:{modal:boolean;dialogRef:React.RefObject<HTMLDialogElement|null>;close:()=>void;children:React.ReactNode}){return modal?<dialog ref={dialogRef} className="catalog-modal" onCancel={e=>{e.preventDefault();close();}}>{children}</dialog>:<>{children}</>;}
 
 function RemoveDialog({
   kind,
@@ -800,7 +709,7 @@ function RemoveDialog({
       ?'Deactivate coupon'
       :kind==='categories'
       ?'Delete category'
-      :'Remove add-on';
+      :kind==='pages'?'Delete page':'Remove add-on';
 
   const description=
     kind==='products'
@@ -809,7 +718,7 @@ function RemoveDialog({
       ?'Customers will no longer be able to apply this coupon.'
       :kind==='categories'
       ?'Categories containing products cannot be deleted.'
-      :'Remove this product relationship?';
+      :kind==='pages'?'This page and its content will be permanently deleted.':'Remove this product relationship?';
 
   return (
     <dialog

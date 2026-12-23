@@ -1,3 +1,4 @@
+import {webLink} from './navigation-links';
 export type RichNode={type:string;attrs?:Record<string,unknown>;content?:RichNode[];text?:string;marks?:{type:string;attrs?:Record<string,unknown>}[]};
 const nodeTypes=new Set(['doc','paragraph','heading','text','bulletList','orderedList','listItem','blockquote','codeBlock','hardBreak','horizontalRule','image']);
 const marks=new Set(['bold','italic','strike','underline','code','link']);
@@ -15,7 +16,7 @@ export function normalizeRichContent(input:unknown):RichNode{
   if(n.type==='text'){if(typeof n.text!=='string'||n.text.length>20000)throw Error('Invalid text.');out.text=n.text;}
   if(n.type==='heading'){out.attrs={level:[1,2,3,4,5,6].includes(Number(n.attrs?.level))?Number(n.attrs?.level):2};}
   if(n.type==='orderedList'){out.attrs={start:Math.max(1,Math.min(9999,Math.floor(Number(n.attrs?.start)||1)))};}
-  if(n.type==='image'){const src=safeContentUrl(n.attrs?.src,true);if(!src)throw Error('Invalid image URL.');out.attrs={src,alt:String(n.attrs?.alt||'').slice(0,300),title:String(n.attrs?.title||'').slice(0,300)};}
+  if(n.type==='image'){const src=safeContentUrl(n.attrs?.src,true);if(!src)throw Error('Invalid image URL.');out.attrs={src,alt:String(n.attrs?.alt||'').slice(0,300),title:String(n.attrs?.title||'').slice(0,300)};const href=webLink(n.attrs?.href);if(href){out.attrs.href=href;out.attrs.external=n.attrs?.external!==false;}}
   if(n.marks){if(!Array.isArray(n.marks)||n.marks.length>10)throw Error('Invalid formatting.');out.marks=n.marks.map(m=>{if(!marks.has(m.type))throw Error('Unsupported formatting.');if(m.type==='link'){const href=safeContentUrl(m.attrs?.href);if(!href)throw Error('Invalid link URL.');return {type:'link',attrs:{href}};}return {type:m.type};});}
   if(n.content){if(!Array.isArray(n.content))throw Error('Invalid content.');out.content=n.content.map(c=>walk(c,depth+1));}
   return out;

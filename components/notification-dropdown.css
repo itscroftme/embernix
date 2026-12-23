@@ -1,0 +1,14 @@
+/* ND04: scoped to the header dropdown only. */
+.site-header .notification-dropdown.nd04,.store-shell .site-header .notification-dropdown.nd04{display:flex;flex-direction:column;gap:8px;padding:8px;width:380px;max-width:calc(100vw - 28px);max-height:calc(100dvh - 100px);box-sizing:border-box;overflow:hidden;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:10px;color:#211B30}
+.nd04 .nd04-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#EBEBEE;border-radius:6px;padding:12px;flex:none}
+.nd04 .nd04-heading h3{font-size:16px;font-weight:600;line-height:1.3;margin:0}
+.nd04 .nd04-read,.nd04 .nd04-read:hover{display:inline-flex;align-items:center;gap:5px;color:#6947B0;background:transparent;border:0;padding:0;box-shadow:none;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;transform:none}
+.nd04 .nd04-read:disabled{opacity:.5;cursor:default}
+.nd04 .nd04-list{display:flex;flex-direction:column;gap:8px;min-height:0;max-height:340px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#C5C3CC transparent}
+.nd04 .nd04-list::-webkit-scrollbar{width:4px}.nd04 .nd04-list::-webkit-scrollbar-thumb{background:#C5C3CC;border-radius:8px}.nd04 .nd04-list::-webkit-scrollbar-track{background:transparent}
+.site-header .nd04 .nd04-row,.site-header .nd04 .nd04-row:hover{display:flex;align-items:flex-start;gap:10px;padding:12px;background:#EBEBEE;color:#211B30;border:0;border-radius:6px;text-decoration:none;flex:none;box-shadow:none;transform:none}
+.nd04 .nd04-row .notice-icon{display:flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;background:transparent;color:#6947B0;border:0;border-radius:0;padding:0}
+.nd04 .nd04-copy{flex:1;min-width:0;overflow-wrap:anywhere}.nd04 .nd04-copy strong{display:block;font-size:14px;line-height:1.35;font-weight:600}.nd04 .nd04-copy p{font-size:13px;line-height:1.4;color:#696771;margin:3px 0}.nd04 .nd04-copy small{display:block;font-size:12px;line-height:1.4;color:#696771}.nd04 .nd04-dot{width:7px;height:7px;flex:none;margin-top:5px;background:#A78BFA;border-radius:50%}
+.site-header .nd04 .nd04-footer,.site-header .nd04 .nd04-footer:hover{display:block;flex:none;padding:11px 8px;text-align:center;background:#A78BFA;color:#211B30;font-size:14px;font-weight:600;border:0;border-radius:6px;text-decoration:none;box-shadow:none;transform:none}
+.nd04 .nd04-empty{margin:0;padding:20px 8px;text-align:center;color:#696771;font-size:13px}.nd04 :is(a,button):focus-visible,.nd04-list:focus-visible{outline:2px solid #6947B0;outline-offset:-2px}
+@media(max-width:420px){.nd04 .nd04-heading{padding:9px;gap:5px}.nd04 .nd04-heading h3{font-size:14px}.nd04 .nd04-read{font-size:11px}}

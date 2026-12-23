@@ -4,7 +4,7 @@ import {currentUser, db} from '@/lib/supabase';
 import {catalog} from '@/lib/catalog';
 import type {Notice} from '@/lib/types';
 
-export async function Header() {
+export async function Header({adminOnly=false}:{adminOnly?:boolean}={}) {
   const [user, {categories}] = await Promise.all([
     currentUser(), catalog()
   ]);
@@ -53,11 +53,12 @@ export async function Header() {
   }
 
   return (
-    <header className="site-header">
+    <header className={adminOnly?"site-header admin-shared-header":"site-header"}>
       <div className="container">
         <CartOwnershipSync ownedIds={ownedIds}/>
         <HeaderActions
           categories={categories}
+          adminOnly={adminOnly}
           username={username}
           email={user?.email ?? ''}
           admin={admin}

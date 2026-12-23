@@ -3,6 +3,9 @@
 import {useEditor,EditorContent} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
+import {webLink} from '@/lib/navigation-links';
+import './navigation-links.css';
+const LinkedImage=Image.extend({addAttributes(){return {...this.parent?.(),href:{default:null,parseHTML:el=>el.getAttribute('data-image-href'),renderHTML:attrs=>attrs.href?{'data-image-href':attrs.href}:{}},external:{default:true,parseHTML:el=>el.getAttribute('data-image-external')!=='false',renderHTML:attrs=>({'data-image-external':String(attrs.external!==false)})}}}});
 import {
   Bold,Italic,Underline,Strikethrough,Heading2,
   List,ListOrdered,Quote,Code,Link as LinkIcon,
@@ -19,10 +22,14 @@ import {
 
 export function RichEditor({
   initial,
-  legacy
+  legacy,
+  fieldName = 'description',
+  label = 'Product overview'
 }:{
   initial?:unknown;
   legacy:string;
+  fieldName?:string;
+  label?:string;
 }){
 
   const [initialDoc]=useState(()=>{
@@ -36,8 +43,10 @@ export function RichEditor({
   });
 
   const [json,setJson]=useState(JSON.stringify(initialDoc));
-  const [mode,setMode]=useState<'link'|'image'|null>(null);
+  const [mode,setMode]=useState<'link'|'image'|'image-link'|null>(null);
   const [url,setUrl]=useState('');
+  const [external,setExternal]=useState(true);
+  const imagePos=useRef<number|null>(null);
   const [busy,setBusy]=useState(false);
 
   const fileInput=useRef<HTMLInputElement>(null);
@@ -50,7 +59,7 @@ export function RichEditor({
           autolink:false
         }
       }),
-      Image.configure({
+      LinkedImage.configure({
         allowBase64:false
       })
     ],
@@ -115,17 +124,19 @@ export function RichEditor({
   const apply=async()=>{
     if(!editor||!mode||busy)return;
 
-    const target=safeContentUrl(
-      url.trim(),
-      mode==='image'
-    );
+    const target=mode==='image-link'?webLink(url.trim()):safeContentUrl(url.trim(),mode==='image');
 
     if(!target){
       toast.error('Enter a valid URL.');
       return;
     }
 
-    if(mode==='image'){
+    if(mode==='image-link'){
+      const pos=imagePos.current;
+      if(pos===null||editor.state.doc.nodeAt(pos)?.type.name!=='image'){toast.error('Select the image again.');return;}
+      const node=editor.state.doc.nodeAt(pos)!;
+      editor.view.dispatch(editor.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,href:target,external}));
+    }else if(mode==='image'){
       setBusy(true);
 
       try{
@@ -198,7 +209,7 @@ export function RichEditor({
       setMode(null);
       setUrl('');
 
-      toast.success('Image inserted. Save the product.');
+      toast.success('Image inserted. Save your changes.');
 
     }catch(e){
       toast.error(
@@ -269,8 +280,15 @@ export function RichEditor({
     {
       Icon:LinkIcon,
       title:'Insert link',
-      active:mode==='link'||editor.isActive('link'),
+      active:mode==='link'||mode==='image-link'||editor.isActive('link'),
       run:()=>{
+        if(editor.isActive('image')){
+          imagePos.current=editor.state.selection.from;
+          setExternal(editor.getAttributes('image').external!==false);
+          setUrl(editor.getAttributes('image').href||'');
+          setMode('image-link');
+          return;
+        }
         if(mode==='link'){
           setMode(null);
           setUrl('');
@@ -317,18 +335,18 @@ export function RichEditor({
     >
 
       <span className="field-label">
-        Product overview
+        {label}
       </span>
 
       <input
         type="hidden"
-        name="description_json"
+        name={`${fieldName}_json`}
         value={json}
       />
 
       <input
         type="hidden"
-        name="description"
+        name={fieldName}
         value={editor?editor.getText():legacy}
       />
 
@@ -421,6 +439,8 @@ export function RichEditor({
           </div>
         )}
 
+        {editor?.isActive('image')&&mode!=='image-link'&&<div className="editor-insert"><button type="button" className="button secondary" onMouseDown={e=>e.preventDefault()} onClick={()=>{imagePos.current=editor.state.selection.from;setUrl(editor.getAttributes('image').href||'');setExternal(editor.getAttributes('image').external!==false);setMode('image-link')}}><LinkIcon size={16}/> Image link</button></div>}
+        {mode==='image-link'&&<div className="editor-insert image-link-controls"><input type="text" aria-label="Image destination URL" placeholder="https://" value={url} onChange={e=>setUrl(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void apply()}}}/><label><input type="checkbox" checked={external} onChange={e=>setExternal(e.target.checked)}/> Open in new tab</label><button type="button" className="button primary" onClick={()=>void apply()}>Apply link</button><button type="button" className="button secondary" onClick={()=>{const pos=imagePos.current;if(editor&&pos!==null){const node=editor.state.doc.nodeAt(pos);if(node?.type.name==='image')editor.view.dispatch(editor.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,href:null,external:true}))}setMode(null);setUrl('')}}>Remove link</button><button type="button" className="button secondary" onClick={()=>setMode(null)}>Cancel</button></div>}
         {mode==='link'&&(
           <div
             className="editor-insert"

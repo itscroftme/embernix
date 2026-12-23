@@ -1,9 +1,10 @@
+import {webLink} from '@/lib/navigation-links';
 import {Fragment,createElement,type ReactNode} from 'react';
 import {legacyToRich,normalizeRichContent,safeContentUrl,type RichNode} from '@/lib/rich-content';
 function render(n:RichNode,key:number):ReactNode{
  const children=n.content?.map((c,i)=>render(c,i));
  if(n.type==='text'){let value:ReactNode=n.text;for(const m of n.marks||[]){const tags:Record<string,string>={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'};if(m.type==='link'){const href=safeContentUrl(m.attrs?.href);if(href)value=<a href={href} rel="noopener noreferrer">{value}</a>;}else if(tags[m.type])value=createElement(tags[m.type],{},value);}return <Fragment key={key}>{value}</Fragment>;}
- if(n.type==='image'){const src=safeContentUrl(n.attrs?.src,true);return src?<img key={key} src={src} alt={String(n.attrs?.alt||'Product showcase')} loading="lazy"/>:null;}
+ if(n.type==='image'){const src=safeContentUrl(n.attrs?.src,true);if(!src)return null;const href=webLink(n.attrs?.href);const img=<img key={key} src={src} alt={String(n.attrs?.alt||'Product showcase')} loading="lazy"/>;return href?<a key={key} className="linked-content-image" href={href} target={n.attrs?.external!==false?'_blank':undefined} rel="noopener noreferrer">{img}</a>:img;}
  if(n.type==='hardBreak')return <br key={key}/>;
  if(n.type==='horizontalRule')return <hr key={key}/>;
  if(n.type==='codeBlock')return <pre key={key}><code>{children}</code></pre>;
