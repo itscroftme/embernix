@@ -3,7 +3,7 @@ import {uuid} from '@/lib/payments/core';
 import {CheckoutResult} from '@/components/checkout-result';
 import {notFound,redirect} from 'next/navigation';
 import Link from 'next/link';
-export const metadata={title:'Order status'};
+export const metadata={robots:{index:false,follow:false},title:'Order status'};
 export default async function Page({searchParams}:{searchParams:Promise<{order?:string}>}){
  const {order}=await searchParams;if(!uuid(order))notFound();const u=await currentUser();if(!u)redirect('/sign-in?next='+encodeURIComponent('/checkout/result?order='+order));
  const s=await db();const {data:o}=await s.from('orders').select('status').eq('id',order).eq('user_id',u.id).maybeSingle();if(!o)notFound();

@@ -1,3 +1,4 @@
+import {publicMetadata} from '@/lib/seo';
 import {BlogCoverImage} from '@/components/blog-cover-image';
 import {CalendarDays,Clock} from 'lucide-react';
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import {blogPosts,readingTime,blogDate} from '@/lib/blog';
 import {RichRender} from '@/components/rich-render';
 import '../blog.css';
 type Props={params:Promise<{slug:string}>};
-export async function generateMetadata({params}:Props){const [p]=await blogPosts((await params).slug);return p?{title:p.seo_title||p.title,description:p.seo_description||p.excerpt,robots:{index:p.seo_index,follow:p.seo_index},openGraph:{title:p.seo_title||p.title,description:p.seo_description||p.excerpt,images:p.seo_image_url?[p.seo_image_url]:p.cover_url&&!/\.svg(?:[?#]|$)/i.test(p.cover_url)?[p.cover_url]:[]}}:{title:'Post not found',robots:{index:false}};}
+export async function generateMetadata({params}:Props){const [p]=await blogPosts((await params).slug);return p?publicMetadata('/blog/'+p.slug,p.seo_title||p.title,p.seo_description||p.excerpt,p.seo_image_url||(p.cover_url&&!/\.svg(?:[?#]|$)/i.test(p.cover_url)?p.cover_url:null),p.seo_index!==false,'article'):{title:'Post not found',robots:{index:false}};}
 export default async function Post({params}:Props){const [p]=await blogPosts((await params).slug);if(!p)notFound();
 const tags=(post:typeof p)=>new Set((post.blog_post_tags??[]).map((t:any)=>t.blog_tags?.id).filter(Boolean));
 const currentTags=tags(p);
