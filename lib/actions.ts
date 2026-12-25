@@ -76,9 +76,14 @@ export async function adminSave(kind:string,f:FormData):Promise<ActionResult>{
   const row={slug,title,body:String(f.get('body')||''),body_json,published:f.get('published')==='on',seo_title:seo_title||null,seo_description:seo_description||null,seo_index:f.get('seo_index')==='on'};
   ({error}=id?await s.from('pages').update(row).eq('slug',id):await s.from('pages').insert(row));
  }else if(kind==='release'){
-  if(id){({error}=await s.rpc('update_release_notes',{p_release:id,p_notes:String(f.get('notes')||'')}));}else{const product=String(f.get('product_id'));const version=String(f.get('version')||'').trim();const file=String(f.get('file_path')||'').trim();if(!version||!file)throw Error('Version and private storage file path are required.');({error}=await s.rpc('publish_release',{p_product:product,p_version:version,p_notes:String(f.get('notes')||''),p_file:file}));}
+  const notes=String(f.get('notes')||'');const raw=String(f.get('notes_json')||'');if(raw.length>500000)throw Error('Release notes are too large.');const rich=raw?normalizeRichContent(JSON.parse(raw)):null;
+  if(id){({error}=await s.rpc('update_release_rich',{p_release:id,p_notes:notes,p_rich:rich}));}else{const product=String(f.get('product_id'));const version=String(f.get('version')||'').trim();const file=String(f.get('file_path')||'').trim();if(!version||!file)throw Error('Version and private storage file path are required.');({error}=await s.rpc('publish_release_rich',{p_product:product,p_version:version,p_notes:notes,p_file:file,p_rich:rich}));}
  }else if(kind==='addon'){
-  const product=String(f.get('product_id')),addon=String(f.get('addon_id'));if(product===addon)throw Error('Choose different products.');({error}=await s.from('product_addons').insert({product_id:product,addon_id:addon}));
+  const product=z.uuid().parse(String(f.get('product_id'))),title=String(f.get('title')||'').trim(),version=String(f.get('version')||'').trim(),price=Number(f.get('price')),file=String(f.get('file_path')||'').trim(),raw=String(f.get('description_json')||'');
+  if(!title||title.length>160||!version||version.length>64||!f.get('price')||!Number.isFinite(price)||price<0||price>100000||raw.length>500000||!/^[-a-f0-9]{36}\/[a-zA-Z0-9._-]+\.zip$/i.test(file))throw Error('Enter valid add-on details and upload a ZIP.');
+  const {data:files,error:fe}=await s.storage.from('product-downloads').list(file.split('/')[0],{search:file.split('/')[1]});if(fe||!files?.some(x=>x.name===file.split('/')[1]))throw Error('Upload the ZIP first.');
+  const row={product_id:product,title,version,price_cents:Math.round(price*100),file_path:file,description:String(f.get('description')||''),description_json:raw?normalizeRichContent(JSON.parse(raw)):null,published:f.get('published')==='on',updated_at:new Date().toISOString()};
+  if(id){const r=await s.from('software_addons').update(row).eq('id',z.uuid().parse(id)).eq('product_id',product).is('deleted_at',null).select('id').single();error=r.error;}else{({error}=await s.from('software_addons').insert(row));}
  }else if(kind==='review'){
   const reply=String(f.get('team_reply')||'').trim();if(reply.length>2000)throw Error('Reply must be under 2000 characters.');({error}=await s.from('reviews').update({visible:f.get('visible')==='on',team_reply:reply||null,replied_at:reply?new Date().toISOString():null}).eq('id',id));
  }else if(kind==='coupon'){const code=String(f.get('code')||'').trim().toUpperCase(),percent=Number(f.get('percent_off'));if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!Number.isInteger(percent)||percent<1||percent>100)throw Error('Valid code and percentage required.');const row={code,percent_off:percent,whop_promo_id:String(f.get('whop_promo_id')||'').trim()||null,active:f.get('active')==='on'};({error}=id?await s.from('coupons').update(row).eq('id',id):await s.from('coupons').insert(row));
@@ -110,9 +115,10 @@ export async function adminRemove(kind:string,id:string,secondary?:string):Promi
  if(!z.uuid().safeParse(id).success)return result('Invalid record.');
  let error;
  if(kind==='products')({error}=await a.s.from('products').update({published:false,featured:false}).eq('id',id));
+ else if(kind==='releases')({error}=await a.s.rpc('delete_release',{p_release:id}));
  else if(kind==='categories')({error}=await a.s.from('categories').delete().eq('id',id));
  else if(kind==='coupons')({error}=await a.s.from('coupons').update({active:false}).eq('id',id));
- else if(kind==='addons'&&z.uuid().safeParse(secondary).success)({error}=await a.s.from('product_addons').delete().eq('product_id',id).eq('addon_id',secondary));
+ else if(kind==='addons'&&z.uuid().safeParse(secondary).success)({error}=await a.s.from('software_addons').update({deleted_at:new Date().toISOString(),published:false}).eq('id',id).eq('product_id',secondary).is('deleted_at',null).select('id').single());
  else return result('Unsupported action.');
  revalidatePath('/','layout');return error?result(error.message):{message:'Updated successfully.'};
 }

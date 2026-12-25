@@ -16,7 +16,7 @@ type Quote={subtotal_cents:number;discount_cents:number;total_cents:number;perce
 
 export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singleCheckout=false}:{products:Product[];signedIn:boolean;ownedIds?:string[];paymentReady?:boolean;singleCheckout?:boolean}){
 
- const {ids,ready,remove,removeMany}=useCart();
+ const {ids,ready,removeMany}=useCart();
  const router=useRouter();
  const [agreed,setAgreed]=useState(false);
  const [code,setCode]=useState(''),[quoted,setQuoted]=useState<{key:string;value:Quote}|null>(null),[busy,setBusy]=useState(false);
@@ -39,7 +39,11 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
    }
  },[ready,ids,ownedIds,removeMany]);
 
+ const hasAddons=selected.some(p=>p.addonParentId);
+ const orphanIds=selected.filter(p=>p.addonParentId&&!ownedIds.includes(p.addonParentId)&&!ids.includes(p.addonParentId)).map(p=>p.id);
+ useEffect(()=>{if(ready&&orphanIds.length)removeMany(orphanIds)},[ready,orphanIds,removeMany]);
  const apply=async()=>{
+   if(hasAddons)return;
    if(!code.trim())return;
    if(!signedIn){
      router.push('/sign-in?next=/cart');
@@ -61,10 +65,10 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  };
 
  const mixed=!allFree&&selected.some(p=>p.price_cents===0),
- limited=singleCheckout&&selected.length>1;
+ limited=singleCheckout&&(selected.length>1||hasAddons);
 
  const checkout=async()=>{
-   if(!agreed)return;
+   if(!agreed||limited||orphanIds.length)return;
    setBusy(true);
    try{
      const res=await fetch('/api/checkout',{
@@ -90,7 +94,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  };
 
  const claim=async()=>{
-   if(!agreed)return;
+   if(!agreed||hasAddons)return;
    setBusy(true);
    try{
      const r=await claimFreeProducts(selected.map(p=>p.id));
@@ -137,14 +141,14 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
            <table className="cart-table">
              <thead><tr><th scope="col">Product</th><th scope="col">Quantity</th><th scope="col">Price</th><th scope="col"><span className="cart-sr">Remove</span></th></tr></thead>
              <tbody>{selected.map(p=><tr key={p.id}>
-               <td><div className="cart-product"><Link href={productHref(p)} className="cart-cover">{p.cover_url?<img src={p.cover_url} alt=""/>:<ImageIcon/>}</Link><div><Link className="product-title" href={productHref(p)}>{p.title}</Link><p className="muted">{p.category?.name}</p></div></div></td>
+               <td><div className="cart-product"><Link href={productHref(p)} className="cart-cover">{p.cover_url?<img src={p.cover_url} alt=""/>:<ImageIcon/>}</Link><div><Link className="product-title" href={productHref(p)}>{p.title}</Link><p className="muted">{p.addonParentId?p.summary:p.category?.name}</p></div></div></td>
                <td><div className="cart-quantity" title="One license per product"><button type="button" disabled aria-label="Decrease quantity"><Minus size={16}/></button><span>1</span><button type="button" disabled aria-label="Increase quantity (one license per product)"><Plus size={16}/></button></div></td>
                <td className="cart-price">{money(p.price_cents)}</td>
-               <td><button type="button" className="cart-delete" disabled={busy} aria-label={'Remove '+p.title} onClick={()=>remove(p.id)}><Trash2 size={19}/></button></td>
+               <td><button type="button" className="cart-delete" disabled={busy} aria-label={'Remove '+p.title} onClick={()=>removeMany([p.id,...(!ownedIds.includes(p.id)?selected.filter(a=>a.addonParentId===p.id).map(a=>a.id):[])])}><Trash2 size={19}/></button></td>
              </tr>)}</tbody>
            </table>
          </div>
-         {!allFree&&
+         {!allFree&&!hasAddons&&
            <form
              className="panel cart-coupon"
              onSubmit={e=>{
@@ -215,11 +219,12 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
            </p>
          }
 
+         {hasAddons?<p className="muted">{singleCheckout?'Add-ons require Paddle checkout.':'Coupons and free add-on claims are not supported yet.'}</p>:null}
          {signedIn?
            allFree?
              <button
                className="button primary full"
-               disabled={busy||!agreed}
+               disabled={busy||!agreed||hasAddons}
                onClick={claim}
              >
                {busy?'Claiming…':'Claim free products'}
@@ -227,7 +232,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
              :
              <button
                className="button primary full"
-               disabled={!agreed||!paymentReady||busy||mixed||limited||(quote?.total_cents===0)}
+               disabled={!!orphanIds.length||!agreed||!paymentReady||busy||mixed||limited||(quote?.total_cents===0)}
                onClick={checkout}
              >
                <ForwardIcon/> {busy?'Opening checkout…':'Proceed to checkout'}

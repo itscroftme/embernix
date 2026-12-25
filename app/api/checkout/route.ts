@@ -8,6 +8,9 @@ export async function POST(req:Request){
  const u=await currentUser();if(!u?.email_confirmed_at)return Response.json({error:'Sign in with a verified email to checkout.'},{status:401});
  const parsed=input.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:'Invalid cart or policy acceptance missing.'},{status:400});
  const p=chosenProvider()!,m=mode()!,s=service();
+ const addonCheck=await s.from('software_addons').select('id').in('id',parsed.data.productIds).limit(1);
+ if(addonCheck.error)return Response.json({error:'Unable to validate cart.'},{status:503});
+ if(addonCheck.data?.length&&(m!=='sandbox'||p!=='paddle'))return Response.json({error:'Add-on payments are currently available only in Paddle sandbox.'},{status:400});
  const {data,error}=await s.rpc('begin_paid_order',{p_user:u.id,p_provider:p,p_environment:m,p_products:[...new Set(parsed.data.productIds)],p_code:parsed.data.couponCode??null});
  if(error)return Response.json({error:error.message},{status:400});
  const o=data as Snapshot;

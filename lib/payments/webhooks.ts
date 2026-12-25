@@ -16,7 +16,24 @@ export async function paddleEvent(e:any,m:Mode){
   if(!d.transaction_id)return;
   const t=await providerRequest('paddle',m,'/transactions/'+encodeURIComponent(d.transaction_id));if(!uuid(t.custom_data?.embernix_order_id))return;
   if(d.action==='chargeback')await adverse('paddle',m,t.id,event,'disputed');
-  else if(d.action==='refund'&&d.status==='approved')await adverse('paddle',m,t.id,event,d.type==='full'?'refunded':'manual review');
+  else if(d.action==='refund'&&d.status==='approved'){
+   if(typeof d.id!=='string'||!/^adj_[a-z0-9]+$/.test(d.id))throw Error('Invalid adjustment');
+   const a=await providerRequest('paddle',m,'/adjustments/'+encodeURIComponent(d.id));
+   if(a.id!==d.id||a.transaction_id!==t.id||a.action!=='refund'||a.status!=='approved')throw Error('Adjustment not verified');
+   if(a.type==='full')await adverse('paddle',m,t.id,event,'refunded');
+   else {
+    if(!Array.isArray(a.items)||!Array.isArray(t.details?.line_items))throw Error('Missing adjustment items');
+    const prices:string[]=[];let manual=false;
+    for(const item of a.items){
+     if(item.type!=='full'){manual=true;continue;}
+     const matches=t.details.line_items.filter((line:any)=>line.id===item.item_id);
+     if(matches.length!==1||typeof matches[0].price_id!=='string'||matches[0].quantity!==1)throw Error('Refund line mapping mismatch');
+     prices.push(matches[0].price_id);
+    }
+    const {data,error}=await service().rpc('apply_paddle_item_refund',{p_environment:m,p_payment:t.id,p_adjustment:a.id,p_prices:[...new Set(prices)],p_manual:manual||prices.length===0});
+    if(error||data==='unmatched')throw Error(error?.message||'Payment not found yet');
+   }
+  }
   else if(['chargeback_reverse','chargeback_warning'].includes(d.action))await adverse('paddle',m,t.id,event,'manual review');
  }
 }

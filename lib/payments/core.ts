@@ -3,7 +3,7 @@ import {createClient} from '@supabase/supabase-js';
 import {configured} from '@/lib/supabase';
 export type Provider='paddle'|'whop';
 export type Mode='sandbox'|'live';
-export type Snapshot={id:string;items:{product_id:string;title:string;price_cents:number;provider_price_id:string}[];subtotal_cents:number;discount_cents:number;percent_off:number;coupon_code:string|null};
+export type Snapshot={id:string;items:{product_id:string|null;addon_id?:string|null;title:string;price_cents:number;provider_price_id:string}[];subtotal_cents:number;discount_cents:number;percent_off:number;coupon_code:string|null};
 export const chosenProvider=():Provider|null=>process.env.PAYMENT_PROVIDER==='paddle'||process.env.PAYMENT_PROVIDER==='whop'?process.env.PAYMENT_PROVIDER:null;
 export const mode=():Mode|null=>process.env.PAYMENT_MODE==='sandbox'||process.env.PAYMENT_MODE==='live'?process.env.PAYMENT_MODE:null;
 export function siteUrl(){const value=new URL(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000');if(value.protocol!=='https:'&&!(value.protocol==='http:'&&['localhost','127.0.0.1'].includes(value.hostname)))throw Error('Invalid site URL');if(mode()==='live'&&value.protocol!=='https:')throw Error('Live payments require HTTPS');return value.origin}
