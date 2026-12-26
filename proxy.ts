@@ -8,4 +8,4 @@ export async function proxy(request:NextRequest){
  await supabase.auth.getUser();
  return response;
 }
-export const config={matcher:['/((?!api/webhooks/|_next/static|_next/image|favicon.ico|images/|mark.svg).*)']};
+export const config={matcher:['/((?!api/webhooks/|api/cron/|_next/static|_next/image|favicon.ico|images/|mark.svg).*)']};
