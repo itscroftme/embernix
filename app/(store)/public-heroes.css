@@ -1,0 +1,85 @@
+/* Full-bleed landing heroes only; preserve the original grid below. */
+.store-shell > .main-content:has(> .blog-page > .blog-hero, > .kb-page > .kb-hero, > .support-landing > .support-hero) {
+  width: 100%;
+  max-width: none;
+  padding-top: 0;
+  padding-inline: 0;
+}
+.store-shell:has(> .main-content > .blog-page > .blog-hero, > .main-content > .kb-page > .kb-hero, > .main-content > .support-landing > .support-hero) > .site-header {
+  padding-bottom: 0;
+}
+.store-shell .main-content > :is(.blog-page:has(> .blog-hero), .kb-page:has(> .kb-hero), .support-landing:has(> .support-hero)) > :not(.blog-hero, .kb-hero, .support-hero) {
+  width: min(1280px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) {
+  min-height: 320px;
+  border-radius: 0;
+  padding-block: 40px;
+  padding-inline: max(32px, calc((100% - 1280px) / 2));
+}
+@media (max-width: 1050px) {
+  .store-shell .main-content > :is(.blog-page:has(> .blog-hero), .kb-page:has(> .kb-hero), .support-landing:has(> .support-hero)) > :not(.blog-hero, .kb-hero, .support-hero) {
+    width: calc(100% - 40px);
+  }
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) { padding-inline: 20px; }
+}
+@media (max-width: 800px) {
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) {
+    min-height: 280px;
+    padding: 32px 20px;
+  }
+}
+@media (max-width: 720px) {
+  .store-shell .main-content > :is(.blog-page:has(> .blog-hero), .kb-page:has(> .kb-hero), .support-landing:has(> .support-hero)) > :not(.blog-hero, .kb-hero, .support-hero) {
+    width: calc(100% - 28px);
+  }
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) { padding-inline: 14px; }
+}
+@media (max-width: 520px) {
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) {
+    min-height: 250px;
+    padding: 28px 14px;
+  }
+}
+
+/* Landing hero typography only. Keep full bleed and existing artwork. */
+.store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) h1 {
+  font-size: clamp(36px, 3.5vw, 48px) !important;
+  font-weight: 600 !important;
+  line-height: 1.12 !important;
+  margin: 0 0 10px;
+}
+.store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) p {
+  font-size: 17px !important;
+  font-weight: 400;
+  line-height: 1.55 !important;
+  margin: 0 0 16px;
+}
+.store-shell .main-content .support-hero p { margin-bottom: 0; }
+.store-shell .main-content :is(.blog-hero-copy, .kb-hero-copy) > div {
+  width: 100%;
+  max-width: 350px;
+}
+.store-shell .main-content :is(.blog-hero, .kb-hero) .search {
+  min-height: 44px;
+  height: 44px;
+  padding-block: 0;
+}
+.store-shell .main-content :is(.blog-hero, .kb-hero) .search input {
+  font-size: 15px;
+  font-weight: 400;
+}
+.store-shell .main-content :is(.blog-hero, .kb-hero) .search > svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 520px) {
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) h1 { font-size: 32px !important; }
+  .store-shell .main-content .support-hero > div { width: 100% !important; }
+  .store-shell .main-content .support-hero > svg { display: none; }
+}
+
+@media (max-width: 720px) {
+  .store-shell .main-content :is(.blog-hero, .kb-hero, .support-hero) p { font-size: 15px !important; }
+}

@@ -1,0 +1,107 @@
+.store-shell > main.main-content:has(> .home-page){width:100%;max-width:none;padding:0;}
+.store-shell:has(> .main-content > .home-page) > .site-header{padding-bottom:0;}
+.store-shell .main-content .home-page .home-studio-hero{width:100%;max-width:none;margin:0;border:0;border-radius:0;background:#a78bfa;padding:0;min-height:440px;overflow:visible;}
+
+.store-shell .main-content .home-page .home-studio-hero .hero-inner{width:min(1280px,calc(100% - 48px));margin:auto;padding:0;min-height:440px;display:flex;align-items:center;justify-content:center;}
+.store-shell .main-content .home-page .home-studio-hero .hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 0;width:100%;max-width:800px;color:#252035;}
+.store-shell .main-content .home-page .home-studio-hero h1{font-size:clamp(36px,3.5vw,48px);font-weight:600;color:#252035;line-height:1.12;margin:0 0 16px;max-width:800px;}
+.store-shell .main-content .home-page .home-studio-hero .hero-title-accent{color:inherit;}
+.store-shell .main-content .home-page .home-studio-hero .hero-copy>p{font-size:17px;color:#3c3055;line-height:1.55;max-width:620px;margin:0 0 28px;}
+.store-shell .main-content .home-page .home-studio-hero .hero-copy>div:not(.home-hero-actions){width:100%;max-width:500px;text-align:left;}
+.store-shell .main-content .home-page .home-studio-hero .search{height:46px;min-height:46px;padding-block:0!important;}
+.store-shell .main-content .home-page .home-studio-hero .search input{font-size:15px;font-weight:400;}
+.home-page .home-hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px;}
+.store-shell .home-page .home-hero-actions a,.store-shell .home-page .home-hero-actions a:hover{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:6px;font-weight:500;font-size:15px;margin:0;background:#252035;color:#fff;transition:none;transform:none;}
+.store-shell .home-page .home-hero-actions .hero-project-cta,.store-shell .home-page .home-hero-actions .hero-project-cta:hover{background:#f0edf5;color:#252035;}
+.home-page .home-platforms{padding-top:28px;padding-bottom:24px;}
+.store-shell .home-page .home-platforms .home-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0;margin-top:20px;}
+.store-shell .home-page .home-platforms .home-category,.store-shell .home-page .home-platforms .home-category:hover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;justify-content:flex-start;gap:5px;min-height:160px;padding:16px;background:#f6f5f8;border:1px solid #dedbe5;color:#302b38;border-radius:8px;}
+.store-shell .home-page .home-platforms .platform-watermark,.store-shell .home-page .home-platforms .home-category:hover .platform-watermark{position:absolute;z-index:-1;bottom:-24px;right:-24px;transform:rotate(-25deg);color:#b6a0e4;opacity:.25;stroke-width:1.5;pointer-events:none;}
+.home-page .platform-name{font-size:17px;font-weight:600;}
+.home-page .home-category p{font-size:13px;color:#77717f;font-weight:400;}
+.store-shell .home-page .home-platforms .platform-cta{display:inline-flex;align-items:center;gap:7px;margin-top:auto;background:#252035;color:#fff;padding:8px 11px;border-radius:5px;font-size:12px;font-weight:500;}
+.store-shell .home-page .home-platforms .platform-cta svg{color:#fff;}
+
+
+
+
+
+
+
+/* FAQ03-C: editorial split with individual neutral cards. */
+.store-shell .home-page .home-faq{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);align-items:start;gap:32px;padding-top:32px;padding-bottom:40px;}
+.home-page .home-faq-intro{min-width:0;}
+.home-page .home-faq-intro h2{margin:0 0 12px;}
+.home-page .home-faq-intro p{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 20px;max-width:320px;}
+.store-shell .home-page .home-faq-contact,.store-shell .home-page .home-faq-contact:hover{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;background:#252035;color:#fff;font-size:15px;font-weight:500;transition:none;transform:none;}
+.home-page .home-faq-cards{display:grid;gap:10px;min-width:0;}
+.store-shell .home-page .home-faq details{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;}
+.store-shell .home-page .home-faq summary,.store-shell .home-page .home-faq summary:hover{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:16px;cursor:pointer;font-size:15px;font-weight:500;list-style:none;background:transparent;color:inherit;}
+.home-page .home-faq summary::-webkit-details-marker{display:none;}
+.home-page .home-faq summary::marker{content:"";}
+.home-page .home-faq summary svg{flex-shrink:0;color:var(--muted);}
+.home-page .home-faq details[open] summary svg{transform:rotate(45deg);}
+.home-page .home-faq details p{margin:0;padding:0 16px 16px;color:var(--muted);font-size:14px;line-height:1.6;}
+@media(max-width:720px){.store-shell .home-page .home-faq{grid-template-columns:1fr;gap:20px;}}
+@media(max-width:900px){.store-shell .home-page .home-platforms .home-categories{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:720px){.store-shell .main-content .home-page .home-studio-hero .hero-inner{width:calc(100% - 28px);min-height:0;}.store-shell .main-content .home-page .home-studio-hero{min-height:0;}.store-shell .main-content .home-page .home-studio-hero .hero-copy>p{font-size:15px;}}
+@media(max-width:520px){.store-shell .main-content .home-page .home-studio-hero h1{font-size:32px;}.store-shell .home-page .home-platforms .home-categories{gap:10px;}.store-shell .home-page .home-platforms .home-category{padding:12px;}}
+
+.store-shell .main-content .home-page .home-studio-hero .hero-inner{position:relative;z-index:1;}
+/* DM09-A: curved inward edges, denser uniform microdots. */
+.store-shell .main-content .home-page .home-studio-hero{position:relative;isolation:isolate;}
+.store-shell .main-content .home-page .home-studio-hero::before,
+.store-shell .main-content .home-page .home-studio-hero::after{
+ content:"";display:block;position:absolute;inset:0 auto 0 0;
+ width:min(25%, max(0px, calc((100% - 760px)/2)));height:auto;
+ z-index:0;pointer-events:none;
+ background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15'%3E%3Ccircle cx='7.5' cy='7.5' r='1.25' fill='%2350367d' fill-opacity='.48'/%3E%3C/svg%3E") repeat;
+ clip-path:polygon(0 0,100% 0,78% 10%,60% 20%,47% 30%,39% 40%,36% 50%,39% 60%,47% 70%,60% 80%,78% 90%,100% 100%,0 100%);
+ transform:none;opacity:1;border:0;border-radius:0;mask:none;
+}
+.store-shell .main-content .home-page .home-studio-hero::after{left:auto;right:0;transform:scaleX(-1);}
+@supports (clip-path:shape(from 0 0, line to 100% 0, curve to 100% 100% with 15% 30% / 15% 70%, line to 0 100%, close)) {
+ .store-shell .main-content .home-page .home-studio-hero::before,.store-shell .main-content .home-page .home-studio-hero::after{clip-path:shape(from 0 0, line to 100% 0, curve to 100% 100% with 15% 30% / 15% 70%, line to 0 100%, close);}
+}
+@media(max-width:900px){
+ .store-shell .main-content .home-page .home-studio-hero::before,
+ .store-shell .main-content .home-page .home-studio-hero::after{display:none;}
+}
+
+/* Preserve platform CTA colors in every interaction state. */
+.store-shell .home-page .home-platforms a.home-category .platform-cta,
+.store-shell .home-page .home-platforms a.home-category:is(:hover,:active,:focus,:focus-visible,:visited) .platform-cta,
+.store-shell .home-page .home-platforms a.home-category .platform-cta:hover{
+ color:#fff!important;background:#252035!important;opacity:1!important;transition:none!important;transform:none!important;box-shadow:none!important;filter:none!important;text-decoration:none!important;
+}
+.store-shell .home-page .home-platforms a.home-category .platform-cta svg,
+.store-shell .home-page .home-platforms a.home-category:hover .platform-cta svg{color:#fff!important;stroke:#fff!important;transition:none!important;transform:none!important;}
+
+/* SP02 + SP04: homepage collection spacing only. */
+.store-shell .main-content .home-page .home-products > .home-section {
+  padding-inline: 0;
+  margin-top: 0;
+}
+.store-shell .main-content .home-page .home-products > .home-section + .home-section {
+  margin-top: 40px;
+}
+.store-shell .main-content .home-page .home-products > .home-section > .home-section-description {
+  margin-bottom: 20px;
+}
+.store-shell .main-content .home-page .home-products > .home-section > .product-grid {
+  gap: 24px;
+}
+@media (max-width: 720px) {
+  .store-shell .main-content .home-page .home-products > .home-section {
+    padding-inline: 0;
+  }
+  .store-shell .main-content .home-page .home-products > .home-section + .home-section {
+    margin-top: 28px;
+  }
+  .store-shell .main-content .home-page .home-products > .home-section > .home-section-description {
+    margin-bottom: 16px;
+  }
+  .store-shell .main-content .home-page .home-products > .home-section > .product-grid {
+    gap: 12px;
+  }
+}

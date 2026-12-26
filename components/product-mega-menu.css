@@ -1,7 +1,7 @@
 /* PD14-E — the existing regular, full-width HF02 header is the anchor.
    Only move the containing block when Products is open; other popovers retain
    their existing positioning. No viewport-width arithmetic or page reflow. */
-.store-shell > header.site-header { position:relative; }
+
 .store-shell > header.site-header > .container:has(> .header-top.pd14e-open),
 .store-shell > header.site-header > .container > .header-top.pd14e-open,
 .store-shell > header.site-header .pd14e-open > .top-links { position:static; }

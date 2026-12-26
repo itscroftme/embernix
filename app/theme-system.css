@@ -164,7 +164,7 @@
 
 /* Single mascot hero card and static category navigation. */
 .store-shell .home-page .hero{background:var(--panel);background-image:none;overflow:visible}
-.store-shell .home-page .hero::before,.store-shell .home-page .hero::after,.store-shell .home-page .hero-inner::before,.store-shell .home-page .hero-inner::after{content:none;display:none}
+.store-shell .home-page .hero:not(.home-studio-hero)::before,.store-shell .home-page .hero:not(.home-studio-hero)::after,.store-shell .home-page .hero-inner::before,.store-shell .home-page .hero-inner::after{content:none;display:none}
 .store-shell .home-page .hero-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);align-items:stretch;gap:32px;background-image:none;overflow:visible}
 .store-shell .home-page .hero-copy{width:100%;max-width:none;min-width:0;align-self:center;position:relative;z-index:2}
 .store-shell .home-page .hero-custom-card{position:relative;isolation:isolate;min-height:280px;overflow:hidden;display:flex;flex-direction:column;background:#a78bfa;border:2px solid #9a7ceb;border-radius:12px;color:#211b30}
@@ -369,3 +369,29 @@
 .admin-shell .admin-table-tools{padding:12px 16px;margin:0}
 .admin-shell .editor-content .tiptap{min-height:260px}
 @media(max-width:600px){.cms-page{padding:12px 0 32px}.cms-page .cms-page-title{font-size:28px}}
+
+/* Storefront header: action alignment and optical sizing only. */
+.store-shell .site-header .header-actions{display:flex;align-items:center;gap:8px}
+.store-shell .site-header .header-actions > :is(.notification-wrap,.account-wrap){display:flex;align-items:center;flex:none}
+.store-shell .site-header .header-actions :is(.icon-link,.account-link){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;min-height:40px;padding:0;flex:none}
+.store-shell .site-header .header-actions .icon-link{width:40px;min-width:40px}
+.store-shell .site-header .header-actions .icon-link>svg{display:block;width:21px;height:21px;flex:none;stroke-width:1.75}
+.store-shell .site-header .header-actions .discord-link>svg{stroke:none}
+.store-shell .site-header .header-actions .account-link{gap:6px}
+.store-shell .site-header .header-actions .account-link>.header-avatar{width:34px;height:34px;flex:none}
+.store-shell .site-header .header-actions .count{top:1px;right:1px}
+.store-shell .site-header .header-actions .button.secondary.header-sign-in{height:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+@media(max-width:720px){
+ .store-shell .site-header .header-actions{gap:4px}
+ .store-shell .site-header .header-actions .icon-link{width:32px;min-width:32px}
+ .store-shell .site-header .header-actions .icon-link>svg{width:20px;height:20px}
+ .store-shell .site-header .header-actions .account-link>.header-avatar{width:32px;height:32px}
+}
+@media(max-width:420px){.store-shell .site-header .header-actions{gap:2px}.store-shell .site-header .header-actions .icon-link{width:28px;min-width:28px}}
+
+/* NA01: active navigation text only. */
+.store-shell > header.site-header .top-links .nav-active,
+.store-shell > header.site-header .top-links .nav-active:hover,
+.store-shell > header.site-header .top-links .nav-active:active { color:#8058cc !important; background:transparent; text-decoration:none; }
+.store-shell > header.site-header .top-links .nav-active::after { content:none !important; display:none !important; }
+.store-shell > header.site-header .top-links .nav-active > svg { color:inherit; stroke:currentColor; }

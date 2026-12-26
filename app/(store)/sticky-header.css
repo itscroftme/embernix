@@ -1,0 +1,8 @@
+/* SH02: only the storefront navigation sticks; announcements stay in flow. */
+.store-shell > header.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+/* Preserve the existing 88px catalog filter offset and mobile normal flow. */

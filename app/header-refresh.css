@@ -2,6 +2,7 @@
 body{font-family:var(--font-dm-sans),system-ui,sans-serif}
 .button{font-weight:600}
 .site-header{position:relative;top:auto;z-index:30;background:#f4f3f6;border:0;padding:16px 0}
+.store-shell > header.site-header{position:sticky;top:0;z-index:50;flex-shrink:0}
 .site-header>.container{background:#f8f7f9;border:1px solid #dddce3;border-radius:8px;padding-inline:22px;overflow:visible}
 .site-header .header-top{min-height:68px;gap:24px}
 .site-header .top-links{color:#202024;font-size:15px;font-weight:500;gap:30px}

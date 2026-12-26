@@ -1,0 +1,17 @@
+
+/* NA07-B: inset indicator, aligned to the header border rather than text. */
+@media (min-width:961px) {
+  .store-shell > header.site-header .header-top > .top-links { align-self:stretch; align-items:stretch; }
+  .store-shell > header.site-header .top-links > :is(.desktop-nav,.nav-trigger,.legal-nav-wrap) { align-self:stretch; display:flex; align-items:center; }
+  .store-shell > header.site-header .top-links > .legal-nav-wrap > .nav-trigger { align-self:stretch; }
+  .store-shell > header.site-header .top-links .nav-active::after {
+    content:''; position:absolute; inset-inline:20%; bottom:-1px;
+    height:3px; border-radius:0; background:#a78bfa;
+    pointer-events:none; transition:none;
+  }
+}
+.store-shell > header.site-header .top-links .nav-active,
+.store-shell > header.site-header .top-links .nav-active:hover { color:#252035; background:transparent; }
+@media (max-width:960px) {
+  .store-shell > header.site-header .top-links .nav-active::after { content:none; }
+}

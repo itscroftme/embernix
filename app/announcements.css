@@ -98,3 +98,31 @@
   .store-shell > header.site-header .mobile-menu-links { display:flex; flex-wrap:wrap; gap:10px 18px; border-top:1px solid var(--line); margin-top:8px; }
   .store-shell > header.site-header .mobile-menu-links button { padding:0; color:inherit; font:inherit; }
 }
+
+/* AB05-D: centered graphite promotional website strip; semantic alerts retain their colors. */
+.en-announcement-strip:is(.en-announcement-brand,.en-announcement-neutral) {
+  --ann-bg:#252035; --ann-ink:#f0edf5; --ann-line:#252035;
+}
+.en-announcement-strip .en-announcement-inner {
+  display:grid; grid-template-columns:28px minmax(0,1fr) 28px;
+  gap:8px; min-height:38px; padding-block:5px;
+  font-family:var(--font-dm-sans),sans-serif; font-size:13px; font-weight:500;
+}
+.en-announcement-strip .en-announcement-copy { grid-column:2; justify-content:center; text-align:center; gap:4px 10px; }
+.en-announcement-strip .en-announcement-icon { grid-column:1; grid-row:1; justify-self:end; }
+.en-announcement-strip .en-announcement-copy { grid-row:1; }
+.en-announcement-strip .en-announcement-close { grid-column:3; grid-row:1; }
+.en-announcement-strip .en-announcement-close:hover { background:transparent; }
+.en-announcement-strip:is(.en-announcement-brand,.en-announcement-neutral) :is(.en-announcement-icon,.en-announcement-link,.en-announcement-code) { color:#a78bfa!important; }
+.en-announcement-strip .en-announcement-link { text-decoration:none; font-weight:600; }
+.en-announcement-strip .en-announcement-divider { width:1px; height:14px; background:currentColor; opacity:.25; flex:none; }
+.en-announcement-strip .en-announcement-message { white-space:normal; }
+.en-announcement-strip .en-announcement-code { font-weight:700; }
+.en-announcement-strip .en-announcement-inline-icon { flex:none; }
+@media(max-width:600px) {
+  .en-announcement-strip .en-announcement-inner { grid-template-columns:minmax(0,1fr) 28px; font-size:12px; gap:4px; }
+  .en-announcement-strip .en-announcement-copy { grid-column:1; }
+  .en-announcement-strip .en-announcement-close { grid-column:2; }
+}
+
+.en-announcement-strip:is(.en-announcement-brand,.en-announcement-neutral) .en-announcement-inline-icon { color:#a78bfa; }

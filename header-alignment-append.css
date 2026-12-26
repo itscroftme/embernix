@@ -1,0 +1,19 @@
+
+/* Storefront header: action alignment and optical sizing only. */
+.store-shell .site-header .header-actions{display:flex;align-items:center;gap:8px}
+.store-shell .site-header .header-actions > :is(.notification-wrap,.account-wrap){display:flex;align-items:center;flex:none}
+.store-shell .site-header .header-actions :is(.icon-link,.account-link){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;min-height:40px;padding:0;flex:none}
+.store-shell .site-header .header-actions .icon-link{width:40px;min-width:40px}
+.store-shell .site-header .header-actions .icon-link>svg{display:block;width:21px;height:21px;flex:none;stroke-width:1.75}
+.store-shell .site-header .header-actions .discord-link>svg{stroke:none}
+.store-shell .site-header .header-actions .account-link{gap:6px}
+.store-shell .site-header .header-actions .account-link>.header-avatar{width:34px;height:34px;flex:none}
+.store-shell .site-header .header-actions .count{top:1px;right:1px}
+.store-shell .site-header .header-actions .button.secondary.header-sign-in{height:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+@media(max-width:720px){
+ .store-shell .site-header .header-actions{gap:4px}
+ .store-shell .site-header .header-actions .icon-link{width:32px;min-width:32px}
+ .store-shell .site-header .header-actions .icon-link>svg{width:20px;height:20px}
+ .store-shell .site-header .header-actions .account-link>.header-avatar{width:32px;height:32px}
+}
+@media(max-width:420px){.store-shell .site-header .header-actions{gap:2px}.store-shell .site-header .header-actions .icon-link{width:28px;min-width:28px}}
