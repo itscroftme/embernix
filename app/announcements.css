@@ -1,0 +1,100 @@
+/* HF02: bright, regular full-width storefront header and footer.
+   The page, cards, dropdowns, announcement appearances and admin palette retain
+   their own theme tokens. Header and footer share the same content insets. */
+.store-shell > header.site-header,
+.store-shell > footer.site-footer {
+  width:100%; margin:0; padding:0; border:0;
+  border-radius:0; background:#fcfcfd; box-shadow:none;
+}
+.store-shell > header.site-header { border-bottom:1px solid var(--line); }
+.store-shell > footer.site-footer { border-top:1px solid var(--line); }
+.store-shell > header.site-header > .container,
+.store-shell > footer.site-footer > .container {
+  width:100%; max-width:1800px; margin:0 auto; padding:0 32px;
+  border:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible;
+}
+.store-shell > header.site-header .header-top { min-height:60px; }
+@media(max-width:1080px) {
+  .store-shell > header.site-header > .container,
+  .store-shell > footer.site-footer > .container { padding-inline:20px; }
+  .store-shell > header.site-header .header-top { gap:14px; min-height:60px; }
+}
+@media(max-width:720px) {
+  .store-shell > header.site-header > .container,
+  .store-shell > footer.site-footer > .container { padding-inline:14px; }
+  .store-shell > header.site-header .header-top { min-height:56px; gap:8px; }
+  .store-shell > header.site-header .top-links .nav-trigger { font-size:13px; }
+  .store-shell > header.site-header .header-actions { gap:4px; }
+}
+@media(max-width:390px) {
+  .store-shell > header.site-header > .container,
+  .store-shell > footer.site-footer > .container { padding-inline:10px; }
+  .store-shell > header.site-header .top-links { gap:5px; }
+  .store-shell > header.site-header .header-top { gap:5px; }
+}
+
+/* Keep the homepage hero separated from the full-width navigation. The existing
+   public theme deliberately sets the home main padding to zero. */
+.store-shell > main.main-content:has(> .home-page) { padding-top:24px; }
+@media(max-width:720px) {
+  .store-shell > main.main-content:has(> .home-page) { padding-top:16px; }
+}
+
+/* ANN-D: announcement appearance tokens are isolated from store/admin theme overrides. */
+.en-announcement { --ann-bg:#eee8fc; --ann-ink:#39275e; --ann-line:#dfd4f9; color:var(--ann-ink); background:var(--ann-bg); min-width:0; }
+.en-announcement-brand.en-announcement-strip { --ann-bg:#a78bfa; --ann-ink:#211b30; --ann-line:#a78bfa; }
+.en-announcement-neutral { --ann-bg:#ededf0; --ann-ink:#25252b; --ann-line:#dcdce2; }
+.en-announcement-neutral.en-announcement-strip { --ann-bg:#2c2c31; --ann-ink:#f8f8fa; --ann-line:#2c2c31; }
+.en-announcement-success { --ann-bg:#e3f2e8; --ann-ink:#225a3b; --ann-line:#c9e3d1; }
+.en-announcement-info { --ann-bg:#e7effb; --ann-ink:#274d82; --ann-line:#d0e0f8; }
+.en-announcement-warning { --ann-bg:#fbefd3; --ann-ink:#755016; --ann-line:#ebd8a9; }
+.en-announcement-critical { --ann-bg:#fae8e9; --ann-ink:#9a2938; --ann-line:#edcbd0; }
+.en-announcement-top { width:100%; }
+.en-announcement-strip .en-announcement-inner {
+  position:relative; display:flex; align-items:center; justify-content:flex-start; gap:9px;
+  min-height:40px; max-width:1800px; margin:0 auto; padding:6px 32px; font-size:14px; box-sizing:border-box;
+}
+.en-announcement-copy { min-width:0; overflow-wrap:anywhere; line-height:1.45; }
+.en-announcement-strip .en-announcement-copy { flex:1; display:flex; justify-content:flex-start; align-items:center; flex-wrap:wrap; gap:5px 12px; text-align:start; }
+.en-announcement-icon { flex:none; align-self:center; }
+.en-announcement-message { font-weight:400; white-space:pre-line; }
+.en-announcement-strip .en-announcement-message { font-weight:500; }
+.en-announcement-link, .en-announcement-link:hover { color:inherit!important; text-decoration:underline; text-underline-offset:3px; font-weight:600; display:inline-flex; align-items:center; gap:5px; width:fit-content; max-width:100%; }
+.en-announcement-link svg { flex:none; }
+.en-announcement-close,.en-announcement-close:hover {
+  display:grid; place-items:center; flex:none; width:32px; height:32px; background:transparent;
+  border:0; border-radius:6px; box-shadow:none; color:inherit; cursor:pointer; padding:0;
+}
+.en-announcement-close:hover { background:#80808016; }
+.en-announcement-close:disabled { opacity:.55; cursor:wait; }
+.en-announcement-close:focus-visible,.en-announcement-link:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.en-announcement-strip .en-announcement-close { margin-inline-start:auto; width:28px; height:28px; }
+.en-announcement-stack { display:grid; gap:10px; min-width:0; }
+.en-announcement-card { border:1px solid var(--ann-line); border-radius:10px; }
+.en-announcement-card .en-announcement-inner { display:flex; align-items:flex-start; gap:13px; padding:16px 18px; }
+.en-announcement-card .en-announcement-icon { align-self:flex-start; margin-top:2px; }
+.en-announcement-card .en-announcement-copy { flex:1; display:grid; gap:5px; font-size:14px; }
+.en-announcement-title { font-size:16px; font-weight:600; line-height:1.35; }
+.en-announcement-card .en-announcement-close { margin:-5px -5px 0 0; }
+.en-announcement-card .en-announcement-link { margin-top:3px; }
+@media(max-width:1080px) {
+  .en-announcement-strip .en-announcement-inner { padding-inline:20px; }
+}
+@media(max-width:720px) {
+  .en-announcement-strip .en-announcement-inner { padding-inline:14px; }
+}
+@media(max-width:390px) {
+  .en-announcement-strip .en-announcement-inner { padding-inline:10px; }
+}
+@media(max-width:600px) {
+  .en-announcement-strip .en-announcement-inner { gap:6px; font-size:12px; }
+  .en-announcement-strip .en-announcement-copy { gap:3px 8px; }
+  .en-announcement-card .en-announcement-inner { padding:13px; gap:9px; }
+  .en-announcement-card .en-announcement-title { font-size:15px; }
+}
+@media(max-width:960px) {
+  .store-shell > header.site-header .header-top { grid-template-columns:minmax(0,1fr) auto auto; }
+  .store-shell > header.site-header .top-links :is(.desktop-nav,.legal-nav-wrap) { display:none; }
+  .store-shell > header.site-header .mobile-menu-links { display:flex; flex-wrap:wrap; gap:10px 18px; border-top:1px solid var(--line); margin-top:8px; }
+  .store-shell > header.site-header .mobile-menu-links button { padding:0; color:inherit; font:inherit; }
+}

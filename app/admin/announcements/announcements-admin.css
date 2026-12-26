@@ -1,0 +1,55 @@
+/* Use the shared catalog table and content editor instead of a separate UI system. */
+.admin-shell .ann-admin { min-width:0; display:grid; gap:18px; }
+.admin-shell .ann-admin .admin-table-tools { flex-wrap:wrap; gap:12px; }
+.admin-shell .ann-list-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.admin-shell .ann-list-toolbar .catalog-search { flex:1 1 220px; min-width:min(100%,180px); }
+.admin-shell .ann-list-toolbar .catalog-search input { padding-inline:0; min-height:40px; }
+.admin-shell .ann-list-toolbar .catalog-search svg { flex:none; }
+.admin-shell .ann-list-toolbar .ann-filter { flex:0 1 174px; min-width:140px; max-width:100%; }
+.admin-shell .ann-list-toolbar .ann-filter .af-select>button { min-height:42px; }
+.admin-shell .ann-admin .af-select>button svg { flex:none; }
+.admin-shell .ann-admin .af-options button:disabled { opacity:.5; cursor:not-allowed; }
+.admin-shell .ann-table-scroll { min-width:0; overflow-x:auto; }
+.admin-shell .ann-list .ann-table { min-width:860px; }
+.admin-shell .ann-table td strong { font-weight:600; }
+.admin-shell .ann-table td small { display:block; font-size:12px; color:var(--muted,#62626b); line-height:1.45; }
+.admin-shell .ann-table .ann-strip-label { display:block; }
+.admin-shell .ann-table .ann-ellipsis { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.admin-shell .ann-list .ann-empty-state { text-align:center; padding:26px 12px; color:var(--muted,#62626b); }
+.admin-shell .ann-table .catalog-actions { gap:8px; flex-wrap:wrap; }
+.admin-shell .ann-table .catalog-actions button:disabled { opacity:.5; cursor:wait; }
+.admin-shell .ann-status-active { color:#27834e; }
+.admin-shell .ann-status-scheduled { color:#9b6c16; }
+.admin-shell .ann-status-expired { color:#b65a5a; }
+.admin-shell .ann-status-draft,.admin-shell .ann-status-archived { color:var(--muted,#62626b); }
+.admin-shell .ann-editor-heading { flex-wrap:wrap; gap:12px; }
+.admin-shell .ann-editor-heading .form-actions { flex-wrap:wrap; margin:0; }
+.admin-shell .ann-editor-heading .button { display:inline-flex; align-items:center; gap:7px; }
+.admin-shell .ann-editor-controls { display:flex; align-items:flex-end; flex-wrap:wrap; gap:12px; }
+.admin-shell .ann-type-field { flex:0 1 250px; min-width:min(100%,220px); }
+.admin-shell .ann-editor-controls .af-tabs { flex:1 1 340px; min-width:0; }
+.admin-shell .ann-fields-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 20px; align-items:start; }
+.admin-shell .ann-full-field { grid-column:1/-1; }
+.admin-shell .ann-field { display:grid; gap:7px; min-width:0; font-size:14px; }
+.admin-shell .ann-editor-card label>input:not([type=checkbox]) { min-height:44px; }
+.admin-shell .ann-editor-card textarea { min-height:100px; resize:vertical; }
+.admin-shell .ann-editor-card textarea.ann-strip-message { min-height:62px; }
+.admin-shell .ann-count,.admin-shell .ann-help { font-size:12px; color:var(--muted,#62626b); font-weight:400; }
+.admin-shell .ann-count { justify-self:end; }
+.admin-shell .ann-invalid { color:#b65a5a; }
+.admin-shell .ann-switch { min-height:44px; font-size:14px; padding:10px 0; }
+.admin-shell .ann-section-divider { height:1px; background:#dedee2; margin:4px 0; }
+.admin-shell .ann-preview-dialog { width:min(820px,calc(100% - 32px)); }
+.admin-shell .ann-preview-dialog:not([open]) { display:none; }
+.admin-shell .ann-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.admin-shell .ann-preview-heading h3 { margin:0; font-size:18px; }
+.admin-shell .ann-close-preview { display:grid; place-items:center; background:transparent; border:0; color:inherit; cursor:pointer; padding:5px; }
+.admin-shell .ann-preview { display:grid; gap:7px; margin-top:12px; min-width:0; }
+.admin-shell .ann-preview>small { font-size:13px; color:var(--muted,#62626b); }
+.admin-shell .ann-preview-frame { border:1px solid #dedee2; border-radius:7px; overflow:hidden; }
+@media(max-width:760px) {
+  .admin-shell .ann-type-field { flex:1 1 100%; }
+  .admin-shell .ann-fields-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .admin-shell .ann-list-toolbar .ann-filter { flex:1 1 140px; }
+  .admin-shell .ann-list-toolbar .catalog-search { flex-basis:100%; }
+}

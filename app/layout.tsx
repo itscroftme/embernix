@@ -13,12 +13,13 @@ import './theme-system.css';
 import './dashboard-typography.css';
 import './shared-typography.css';
 import './site-toast.css';
+import './announcements.css';
 const dmSans=DM_Sans({subsets:['latin'],variable:'--font-dm-sans',display:'swap'});
 import type {Metadata} from 'next';
 import {Toaster} from 'sonner';
 import {CartProvider} from '@/components/cart-context';
 const title='Embernix | Premium Website Templates & Themes';
-const description='Discover premium website templates, themes and digital add-ons for your next project.';
+const description='Discover premium website templates and themes for your next project.';
 export const metadata:Metadata={
  metadataBase:new URL('https://www.embernix.org'),
  title:{default:title,template:'%s | Embernix'},description,

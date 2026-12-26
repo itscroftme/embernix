@@ -1,8 +1,9 @@
 'use client';
 import {UserAvatar} from './user-avatar';
 import Link from 'next/link';
-import {Bell,ShoppingBasket,Settings,ChevronDown,CheckCheck,Package,ShoppingBag,Megaphone,LayoutGrid,Server,CreditCard,PanelsTopLeft,Puzzle,LayoutDashboard,ShieldCheck,LogOut,MessagesSquare,Globe} from 'lucide-react';
+import {Bell,ShoppingBasket,Settings,ChevronDown,CheckCheck,Package,ShoppingBag,Megaphone,LayoutDashboard,ShieldCheck,LogOut,MessagesSquare} from 'lucide-react';
 import {Brand} from './brand';
+import {ProductMegaMenu} from './product-mega-menu';
 import {useCart} from './cart-context';
 import {useEffect,useRef,useState} from 'react';
 import type {Notice,Category} from '@/lib/types';
@@ -13,7 +14,6 @@ import {toast} from '@/components/site-toast';
 import './notification-dropdown.css';
 
 export function NoticeIcon({type}:{type:string}){const Icon=type==='release'?Package:type==='purchase'?ShoppingBag:type==='ticket'?MessagesSquare:Megaphone;return <span className="notice-icon"><Icon size={19}/></span>}
-const categoryIcons:Record<string,typeof LayoutGrid>={pterodactyl:Server,paymenter:CreditCard,tebex:ShoppingBag,websites:PanelsTopLeft,standalone:Globe,addons:Puzzle};
 import {OPEN_CONSENT_EVENT} from '@/lib/cookie-consent';
 type Menu='resources'|'legal'|'products'|'notifications'|'account';
 export function HeaderActions({username,email,admin,userId,notices,unread,categories,adminOnly=false}:{username:string;email:string;admin:boolean;userId?:string;notices:Notice[];unread:number;categories:Category[];adminOnly?:boolean}){
@@ -24,12 +24,12 @@ export function HeaderActions({username,email,admin,userId,notices,unread,catego
  useEffect(()=>{if(!open)return;const outside=(e:PointerEvent)=>{if(!(e.target instanceof Node)||!root.current?.contains(e.target))setOpen(null)};const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(null);triggers.current[open]?.focus()}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key)}},[open]);
  useEffect(()=>{if(!userId)return;const s=createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);const channel=s.channel('notifications-'+userId).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+userId},()=>router.refresh()).subscribe();return()=>{void s.removeChannel(channel)}},[userId,router]);
  const read=async(id:string)=>{const r=await markNotice(id);if(r.error)toast.error(r.error);router.refresh()};
- const menuItems=[{id:'all',slug:'',name:'All products',description:'Explore our complete collection of digital products.'},...categories];
- return <div className="header-top" ref={root}>
+ return <div className={'header-top'+(!adminOnly&&open==='products'?' pd14e-open':'')} ref={root}>
   {!adminOnly&&<><Brand/>
   <nav className="top-links" aria-label="Main navigation">
    <a className={'desktop-nav '+(pathname==='/'?'nav-active':'')} aria-current={pathname==='/'?'page':undefined} href="/" onClick={close}>Home</a>
    <button className={'nav-trigger '+(open==='products'?'opened ':'')+(pathname==='/products'||pathname.startsWith('/products/')?'nav-active':'')} ref={el=>{triggers.current.products=el}} aria-expanded={open==='products'} aria-controls="products-menu" onClick={()=>toggle('products')}>Products <ChevronDown size={15}/></button>
+   {open==='products'&&<ProductMegaMenu categories={categories} onClose={close}/>}
    <Link className={'desktop-nav header-support '+(pathname==='/support'||pathname.startsWith('/support/')?'nav-active':'')} aria-current={pathname==='/support'?'page':undefined} href="/support" onClick={close}>Support</Link>
    <div className="legal-nav-wrap"><button type="button" className={'nav-trigger legal-trigger '+((pathname.startsWith('/blog')||pathname.startsWith('/kb'))?'nav-active':'')} ref={el=>{triggers.current.resources=el}} aria-expanded={open==='resources'} aria-controls="resources-menu" onClick={()=>toggle('resources')}>Resources <ChevronDown size={15}/></button>{open==='resources'&&<div className="legal-nav-menu" id="resources-menu"><Link href="/blog" onClick={close}>Blog</Link><Link href="/kb" onClick={close}>Knowledge Base</Link></div>}</div>
    <div className="legal-nav-wrap"><button type="button" className={'nav-trigger legal-trigger '+(['/terms','/privacy','/refunds'].includes(pathname)?'nav-active':'')} ref={el=>{triggers.current.legal=el}} aria-expanded={open==='legal'} aria-controls="legal-menu" onClick={()=>toggle('legal')}>Legal <ChevronDown size={15}/></button>
@@ -49,6 +49,5 @@ export function HeaderActions({username,email,admin,userId,notices,unread,catego
     </div>}
    </div></>:<Link className="button secondary header-sign-in" href="/sign-in">Sign in</Link>}
   </div>
-  {open==='products'&&<div id="products-menu" className="mega-menu"><div className="mega-grid">{menuItems.map(c=>{const Icon=c.id==='all'?LayoutGrid:categoryIcons[c.slug]||Package;return <a className="mega-item" key={c.id} href={c.slug?'/products/'+c.slug:'/products'} onClick={close}><span className="mega-icon"><Icon size={23}/></span><span><strong>{c.name}</strong>{c.description&&<small>{c.description}</small>}</span></a>})}</div><div className="mobile-menu-links"><Link href="/" onClick={close}>Home</Link><Link href="/support" onClick={close}>Support</Link><Link href="/blog" onClick={close}>Blog</Link><Link href="/kb" onClick={close}>Knowledge Base</Link></div></div>}
  </div>
 }
