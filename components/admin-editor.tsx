@@ -8,7 +8,7 @@ import {Pencil,Trash2,ExternalLink,Search,Folder} from 'lucide-react';
 import './admin-catalog.css';
 import './admin-content.css';
 import {adminSave,adminRemove} from '@/lib/actions';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {AssetUpload} from './asset-upload';
 import {RichEditor} from './rich-editor';
 import {NavigationLinksEditor} from './navigation-links-editor';
@@ -781,7 +781,7 @@ function RemoveDialog({
             }
           }}
         >
-          {pending?'Please wait…':title}
+          {pending?(kind==='products'?'Unpublishing…':kind==='coupons'?'Deactivating…':kind==='addons'?'Removing…':'Deleting…'):title}
         </button>
 
       </div>

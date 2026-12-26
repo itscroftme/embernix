@@ -1,7 +1,7 @@
 'use client';
 import {useState,useRef} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {CoverStudio,type CoverUrls} from './cover-studio';
 export function AssetUpload({bucket,name,label,initial='',privateFile=false,generateCover=false,onGenerated,onManualChange}:{bucket:string;name:string;label:string;initial?:string;privateFile?:boolean;generateCover?:boolean;onGenerated?:(urls:CoverUrls)=>void;onManualChange?:()=>void}){
  const [value,setValue]=useState(initial),[busy,setBusy]=useState(false);

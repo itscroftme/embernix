@@ -10,7 +10,7 @@ import {money,type Product,type Release} from '@/lib/types';
 import {useCart} from './cart-context';
 import {RichRender} from './rich-render';
 import {submitReview} from '@/lib/actions';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {useRouter} from 'next/navigation';
 type Review={avatar_url?:string|null;id:string;username:string;rating:number;body:string;created_at:string;team_reply?:string|null;replied_at?:string|null;edited_at?:string|null};
 export function ProductDetail({product:p,releases,reviews,addons,owned,ownedAddonIds=[],ownReviewId}:{product:Product;releases:Release[];reviews:Review[];addons:Product[];owned:boolean;ownedAddonIds?:string[];ownReviewId?:string}){

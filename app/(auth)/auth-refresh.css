@@ -16,16 +16,4 @@
 .auth-feature:nth-child(3){width:88%;background:#b6a0f7;color:#51416c}
 .auth-feature-tick{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:50%;background:currentColor}
 .auth-feature-tick svg{color:#ded2ff}
-.auth-toast{--toast-status:#27834f;position:fixed;top:20px;right:20px;z-index:1000;width:min(360px,calc(100vw - 32px));background:#f7f7f9;border:1px solid #dedee2;border-radius:8px;overflow:hidden;color:#211b30;animation:auth-toast-in .18s ease-out}
-.auth-toast.is-error{--toast-status:#b34343}
-.auth-toast-body{display:flex;align-items:flex-start;gap:12px;padding:14px}
-.auth-toast-body>svg{color:var(--toast-status);margin-top:2px}
-.auth-toast-body>div{flex:1;min-width:0}
-.auth-toast-body strong{font-size:15px;font-weight:600;line-height:1.4}
-.auth-toast-body p{font-size:14px;font-weight:400;line-height:1.45;color:#65616d;margin-top:3px;overflow-wrap:anywhere}
-.auth-toast-body button{border:0;background:transparent;color:#65616d;padding:2px;display:grid;place-items:center;flex:none}
-.auth-toast-track{height:3px;background:#dedee2}
-.auth-toast-track>div{height:100%;background:var(--toast-status);transition:width 40ms linear}
-@keyframes auth-toast-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:800px){.auth-toast{top:16px;right:16px}.auth-shell .auth-card h1{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.auth-toast{animation:none}.auth-toast-track>div{transition:none}}
+@media(max-width:800px){.auth-shell .auth-card h1{font-size:30px}}

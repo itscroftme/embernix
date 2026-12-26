@@ -9,7 +9,7 @@ import type {Notice,Category} from '@/lib/types';
 import {useRouter,usePathname} from 'next/navigation';
 import {createBrowserClient} from '@supabase/ssr';
 import {markNotice,signOut} from '@/lib/actions';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import './notification-dropdown.css';
 
 export function NoticeIcon({type}:{type:string}){const Icon=type==='release'?Package:type==='purchase'?ShoppingBag:type==='ticket'?MessagesSquare:Megaphone;return <span className="notice-icon"><Icon size={19}/></span>}

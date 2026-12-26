@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {Search,Pencil,Trash2,ExternalLink,X} from 'lucide-react';
 import './admin-content.css';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {RichEditor} from './rich-editor';
 import {saveKB,deleteKB} from '@/lib/kb-admin';
 type Category={id:string;name:string;slug:string;published:boolean};

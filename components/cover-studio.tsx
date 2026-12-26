@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {createBrowserClient} from '@supabase/ssr';
 import './cover-studio.css';
 import {renderBlogCovers,loadCoverFont} from '@/lib/blog-cover-renderer';

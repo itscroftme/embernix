@@ -85,7 +85,7 @@ export async function adminSave(kind:string,f:FormData):Promise<ActionResult>{
   const row={product_id:product,title,version,price_cents:Math.round(price*100),file_path:file,description:String(f.get('description')||''),description_json:raw?normalizeRichContent(JSON.parse(raw)):null,published:f.get('published')==='on',updated_at:new Date().toISOString()};
   if(id){const r=await s.from('software_addons').update(row).eq('id',z.uuid().parse(id)).eq('product_id',product).is('deleted_at',null).select('id').single();error=r.error;}else{({error}=await s.from('software_addons').insert(row));}
  }else if(kind==='review'){
-  const reply=String(f.get('team_reply')||'').trim();if(reply.length>2000)throw Error('Reply must be under 2000 characters.');({error}=await s.from('reviews').update({visible:f.get('visible')==='on',team_reply:reply||null,replied_at:reply?new Date().toISOString():null}).eq('id',id));
+  const reply=String(f.get('team_reply')||'').trim();if(reply.length>2000)throw Error('Reply must be under 2000 characters.');({error}=await s.from('reviews').update({visible:f.get('visible')==='on',team_reply:reply||null,replied_at:reply?new Date().toISOString():null}).eq('id',id).select('id').single());
  }else if(kind==='coupon'){const code=String(f.get('code')||'').trim().toUpperCase(),percent=Number(f.get('percent_off'));if(!/^[A-Z0-9_-]{3,40}$/.test(code)||!Number.isInteger(percent)||percent<1||percent>100)throw Error('Valid code and percentage required.');const row={code,percent_off:percent,whop_promo_id:String(f.get('whop_promo_id')||'').trim()||null,active:f.get('active')==='on'};({error}=id?await s.from('coupons').update(row).eq('id',id):await s.from('coupons').insert(row));
  }else return result('Unsupported action.');
  }catch(e){return result(e instanceof Error?e.message:'Invalid input.')}
@@ -113,6 +113,11 @@ export async function adminRemove(kind:string,id:string,secondary?:string):Promi
   const {error}=await a.s.from('pages').delete().eq('slug',id);revalidatePath('/','layout');return error?result(error.message):{message:'Page deleted.'};
  }
  if(!z.uuid().safeParse(id).success)return result('Invalid record.');
+ if(kind==='reviews'){
+  const {error}=await a.s.from('reviews').delete().eq('id',id).select('id').single();
+  if(error)return result('Unable to delete review. It may already have been removed.');
+  revalidatePath('/','layout');return {message:'Review deleted.'};
+ }
  let error;
  if(kind==='products')({error}=await a.s.from('products').update({published:false,featured:false}).eq('id',id));
  else if(kind==='releases')({error}=await a.s.rpc('delete_release',{p_release:id}));

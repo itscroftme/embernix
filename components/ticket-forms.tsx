@@ -6,7 +6,7 @@ import {useRouter} from 'next/navigation';
 import {Send} from 'lucide-react';
 import {createTicket,replyTicket,changeTicketStatus} from '@/lib/ticket-actions';
 import {ticketCategories} from '@/lib/tickets';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 export function CreateTicketForm(){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const router=useRouter();
  return <form className="panel form-stack ticket-create" onSubmit={async e=>{e.preventDefault();if(busy)return;setError('');setBusy(true);const f=new FormData(e.currentTarget);try{const r=await createTicket(f);if(r.error)setError(r.error);else if(r.id){toast.success('Support ticket created');router.push('/account/tickets/'+r.id);router.refresh()}}catch{setError('Unable to submit your ticket. Please try again.')}finally{setBusy(false)}}}>

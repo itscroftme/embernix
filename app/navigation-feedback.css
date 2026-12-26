@@ -1,0 +1,68 @@
+.en-navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 10000;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.en-navigation-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--blue, #a78bfa);
+  transform-origin: left;
+  animation: en-nav-progress 15s cubic-bezier(.12, .65, .18, 1) forwards;
+}
+
+@keyframes en-nav-progress {
+  0% {
+    transform: scaleX(.08);
+  }
+
+  15% {
+    transform: scaleX(.65);
+  }
+
+  100% {
+    transform: scaleX(.94);
+  }
+}
+
+.button {
+  transition: filter 120ms ease, opacity 120ms ease;
+}
+
+.button:not(:disabled):active {
+  filter: brightness(.94);
+}
+
+.notification-dropdown,
+.menu-pop {
+  animation: en-menu-in 120ms ease-out;
+}
+
+@keyframes en-menu-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .en-navigation-progress span {
+    animation: none;
+    transform: scaleX(.7);
+  }
+
+  .button,
+  .notification-dropdown,
+  .menu-pop {
+    animation: none;
+    transition: none;
+  }
+}

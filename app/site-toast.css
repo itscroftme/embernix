@@ -1,0 +1,115 @@
+body [data-sonner-toaster] [data-sonner-toast] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100%;
+}
+
+/* Global toast container */
+.en-toast {
+  --toast-status: #27834f;
+
+  width: 100%;
+  background: #f7f7f9;
+  border: 1px solid #dedee2;
+  border-radius: 8px;
+  overflow: hidden;
+  color: #242428;
+  box-shadow: 0 4px 16px #00000010;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  animation: en-toast-in .18s ease-out;
+}
+
+/* Semantic colors */
+.en-toast-error {
+  --toast-status: #b34343;
+}
+
+.en-toast-warning {
+  --toast-status: #b58729;
+}
+
+.en-toast-info {
+  --toast-status: #6583bc;
+}
+
+/* Toast content */
+.en-toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+}
+
+.en-toast-body > svg {
+  color: var(--toast-status);
+  flex: none;
+  margin-top: 2px;
+}
+
+.en-toast-body > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Typography */
+.en-toast-body strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.en-toast-body p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #65656d;
+  margin: 3px 0 0;
+}
+
+/* Dismiss button */
+.en-toast-body button {
+  border: 0;
+  background: transparent;
+  color: #65656d;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+/* Countdown progress bar */
+.en-toast-track {
+  height: 2px;
+  background: #dedee2;
+}
+
+.en-toast-track > div {
+  height: 100%;
+  background: var(--toast-status);
+  transition: width 40ms linear;
+}
+
+/* Entrance animation */
+@keyframes en-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .en-toast,
+  .en-toast-track > div {
+    animation: none;
+    transition: none;
+  }
+}

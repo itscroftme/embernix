@@ -5,7 +5,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {Search,Pencil,Trash2,ExternalLink,X} from 'lucide-react';
 import './admin-content.css';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {RichEditor} from './rich-editor';
 import {AssetUpload} from './asset-upload';
 import {saveBlog,deleteBlog} from '@/lib/blog-admin';

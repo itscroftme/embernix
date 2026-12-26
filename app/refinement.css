@@ -197,9 +197,6 @@ select{font-size:14px}
 .confirm-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 32px));border:0;border-radius:9px;background:var(--panel);color:var(--text);padding:22px;box-shadow:0 18px 50px #0006}
 .confirm-dialog::backdrop{background:#0009}
 .confirm-dialog p{margin:10px 0 22px}
-[data-sonner-toaster] [data-sonner-toast]{border:0!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 8px 24px #0004}
-[data-sonner-toast][data-type=success] [data-icon]{color:#65c49b}
-[data-sonner-toast][data-type=error] [data-icon]{color:#f08080}
 .auth-shell{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:30px;min-height:100dvh;max-width:1400px;margin:auto;padding:24px 30px}
 .auth-left{display:flex;align-items:center;justify-content:center;min-width:0;padding:24px}
 .auth-inner{width:min(100%,420px);display:grid;gap:24px}
@@ -274,14 +271,6 @@ select{font-size:14px}
 .purchase-item>div.table-actions{flex:0 0 auto}
 .purchase-item>div.purchase-info{flex:1;min-width:0}
 .product-title{overflow-wrap:anywhere}
-.loading-layout,.skeleton-product{display:grid;gap:14px}
-.skeleton{background:var(--raised);border-radius:6px;animation:skeleton-pulse 1.5s ease-in-out infinite alternate}
-.skeleton-banner{height:132px}
-.skeleton-cover{aspect-ratio:16/9}
-.skeleton-line{height:13px;width:92%}
-.skeleton-line.short{width:48%}
-@keyframes skeleton-pulse{from{opacity:.65}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
 @media(max-width:720px){.purchase-item>div.table-actions{flex:1 0 100%}}
 /* Checkout cards */
 

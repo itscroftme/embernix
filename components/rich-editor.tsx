@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import {useRef,useState} from 'react';
 import {createBrowserClient} from '@supabase/ssr';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import {
   legacyToRich,
   normalizeRichContent,
@@ -433,7 +433,7 @@ export function RichEditor({
               onClick={()=>fileInput.current?.click()}
             >
               <Upload size={16}/>
-              {busy?'Loading…':'Upload'}
+              {busy?'Uploading…':'Upload'}
             </button>
 
           </div>

@@ -7,7 +7,7 @@ import {Trash2,ShoppingCart,ImageIcon,Minus,Plus,TicketPercent,Check} from 'luci
 import {useCart} from './cart-context';
 import {money,productHref,type Product} from '@/lib/types';
 import {claimFreeProducts,quoteCart} from '@/lib/actions';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import './cart-redesign.css';
 
 function ForwardIcon(){return <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2L23 10L14 18V13C8 13 4 16 1 21C1 11 5 7 14 7Z"/></svg>}
@@ -126,7 +126,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
      </div>
    }
 
-   {!ready?<div className="cart-pending" role="status">Loading cart…</div>:!selected.length?
+   {!ready?<div className="cart-pending" aria-busy="true"/>:!selected.length?
      <div className="empty cart-empty">
        <ShoppingCart size={36}/>
        <h2>Your cart is empty</h2>

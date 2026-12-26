@@ -2,9 +2,9 @@
 
 import {
   createContext, useCallback, useContext,
-  useEffect, useRef, useState
+  useEffect, useLayoutEffect, useRef, useState
 } from 'react';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import type {Product} from '@/lib/types';
 
 type Cart = {
@@ -32,7 +32,7 @@ export function CartProvider({children}: {
   const [ready, setReady] = useState(false);
   const current = useRef<string[]>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     try {
       const x = JSON.parse(
         localStorage.getItem('embernix-cart') || '[]'

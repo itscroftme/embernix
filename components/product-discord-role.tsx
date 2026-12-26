@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {toast} from 'sonner';
+import {toast} from '@/components/site-toast';
 import Link from 'next/link';
 import {AdminSelect} from './admin-form-controls';
 import type {ProductDiscordSettings} from '@/lib/product-discord';

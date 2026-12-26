@@ -1,3 +1,4 @@
+import {cache} from 'react';
 import 'server-only';
 import {createServerClient} from '@supabase/ssr';
 import {cookies} from 'next/headers';
@@ -8,4 +9,4 @@ export async function db(){
  const jar=await cookies();
  return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{cookies:{getAll:()=>jar.getAll(),setAll:(items)=>{try{items.forEach(({name,value,options})=>jar.set(name,value,options))}catch{/* Server Components cannot write; proxy refreshes sessions. */}}}});
 }
-export async function currentUser(){if(!configured())return null; const s=await db();const {data}=await s.auth.getUser();if(!data.user)return null; const {data:allowed,error}=await s.rpc('account_allowed',{p_user:data.user.id});return !error&&allowed===true?data.user:null;}
+export const currentUser=cache(async function(){if(!configured())return null; const s=await db();const {data}=await s.auth.getUser();if(!data.user)return null; const {data:allowed,error}=await s.rpc('account_allowed',{p_user:data.user.id});return !error&&allowed===true?data.user:null;});
