@@ -1,5 +1,3 @@
-import './editor-refinement.css';
-import './admin-forms.css';
 import './admin-workspace.css';
 import {PanelLeft} from 'lucide-react';
 import {Header} from '@/components/header';

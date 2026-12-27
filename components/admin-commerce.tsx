@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {Search,Eye,Users,Receipt,Star,ThumbsUp,ThumbsDown,CheckCircle,Clock,XCircle,MessageSquare,UserRound,X,Trash2} from 'lucide-react';
 import {adminSave,adminRemove} from '@/lib/actions';
 import {toast} from '@/components/site-toast';
-import './admin-catalog.css';
+import './admin-content.css';
 import './admin-commerce.css';
 type Row=Record<string,any>;
 const date=(v:string)=>v?new Date(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';

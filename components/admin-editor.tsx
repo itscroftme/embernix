@@ -5,7 +5,6 @@ import type {ProductDiscordSettings} from '@/lib/product-discord';
 import {AdminSelect,EditorTabs} from './admin-form-controls';
 import {useState,useEffect,useRef} from 'react';
 import {Pencil,Trash2,ExternalLink,Search,Folder} from 'lucide-react';
-import './admin-catalog.css';
 import './admin-content.css';
 import {adminSave,adminRemove} from '@/lib/actions';
 import {toast} from '@/components/site-toast';

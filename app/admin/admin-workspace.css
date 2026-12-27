@@ -1,3 +1,101 @@
+/* ===== Editor controls ===== */
+.admin-shell [hidden]{display:none!important}
+.admin-shell .af-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:7px;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:10px}
+.af-tabs button,.af-select button{font:inherit;color:#211B30;cursor:pointer}
+.af-tabs button{border:0;background:transparent;padding:10px 16px;border-radius:6px}
+.af-tabs button[aria-pressed=true]{background:#A78BFA}
+.admin-shell .af-tab-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.af-tab-grid .content-column,.af-tab-grid .catalog-editor-column{display:contents}
+.admin-shell .check-label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center}
+.admin-shell .check-label input[type=checkbox]{appearance:none!important;position:relative;width:38px!important;height:22px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:20px!important;background:#D4D4DA!important;cursor:pointer;flex:none}
+.admin-shell .check-label input[type=checkbox]:checked{background:#A78BFA!important}
+.admin-shell .check-label input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:white;transition:transform .15s}
+.admin-shell .check-label input[type=checkbox]:checked::after{transform:translateX(16px)}
+.af-select{position:relative;min-width:0}
+.admin-shell .af-select .af-validation{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;pointer-events:none}
+.af-select>button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#EFEFF2;border:1px solid #D4D4DA;border-radius:7px;text-align:left}
+.af-options{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:160px;z-index:50;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:8px;padding:4px;max-height:240px;overflow:auto;box-shadow:0 8px 18px #211B3012}
+.af-options button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:9px;border-radius:5px}
+.af-options button[aria-selected=true]{background:#A78BFA}
+.af-options button:focus-visible{outline:2px solid #6947B0}
+.admin-shell .button.secondary{border:2px solid #D4D4DA}
+.admin-shell .catalog-editor.releases,.admin-shell .catalog-editor.addons{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:#F7F7F9;padding:20px;border:1px solid #DEDEE2;border-radius:12px}
+.af-notice .commerce-detail{display:grid;grid-template-columns:1fr;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:12px;padding:16px;gap:12px}
+.af-notice .commerce-card{border:0;padding:0;background:transparent}
+.af-message{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;max-width:88%;min-width:0}
+.af-message.af-staff{margin-left:auto;flex-direction:row-reverse}
+.af-avatar{flex:none;width:38px;height:38px}
+.af-avatar img{width:38px;height:38px;object-fit:contain}
+.af-message-main{display:grid;gap:5px;min-width:0}
+.af-message-main>strong,.af-message-main>small{font-size:12px}
+.af-staff .af-message-main>strong,.af-staff .af-message-main>small{text-align:right}
+.af-bubble{background:#EBEBEE;border-radius:8px;padding:12px;overflow-wrap:anywhere;min-width:0;font-size:14px}
+.af-bubble p{margin:0;white-space:pre-wrap}
+.af-bubble img{max-width:100%;height:auto}
+.af-bubble pre{max-width:100%;overflow:auto}
+.af-message-main>small{color:#77747D}
+.af-ticket .ei-conversation{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.af-ticket .ei-conversation form{position:static!important;flex-shrink:0}
+.af-ticket .ei-conversation>h2{flex-shrink:0}
+.af-customer .commerce-profile{display:grid;justify-items:center;gap:8px;overflow-wrap:anywhere}
+.af-customer .commerce-tile{display:grid;gap:5px}
+.af-customer .commerce-tile svg,.af-customer .commerce-stat svg{color:#6947B0}
+.af-customer .commerce-stat>div{display:flex;align-items:center;justify-content:space-between}
+.af-table-head{background:#EBEBEE;border-radius:6px;font-weight:600;font-size:13px}
+.af-customer .commerce-line{font-size:14px;padding:9px 8px}
+.af-truncate{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.af-status{text-transform:capitalize}
+.af-status.paid,.af-status.open{color:#27834E}
+.af-status.pending{color:#9B6C16}
+.af-status.failed{color:#B65A5A}
+.af-status.replied{color:#6947B0}
+.af-customer .commerce-line{display:grid;align-items:center;gap:8px;min-width:0}
+.af-purchases .commerce-line{grid-template-columns:minmax(0,1fr) 115px}
+.af-orders .commerce-line{grid-template-columns:minmax(0,1fr) minmax(65px,.8fr) minmax(55px,.7fr) 62px}
+.af-tickets .commerce-line{grid-template-columns:minmax(0,1fr) 70px 62px}
+.af-customer .commerce-line .button{min-height:30px;padding:5px 8px;font-size:12px}
+.af-customer .commerce-line span{min-width:0;overflow-wrap:anywhere}
+.af-customer .commerce-stats{margin:0}
+.af-customer .commerce-profile h2{margin:0}
+.af-notice dialog:not([open]){display:none}
+.af-ticket .ei-info>div{padding:10px}
+.af-ticket .sa-customer{background:#A78BFA;border-radius:8px;justify-content:center;flex-direction:column;padding:14px}
+.af-ticket .ei-conversation>div{min-height:0}
+.af-ticket .ei-conversation .ei-scroll{flex:1;overflow:auto;scrollbar-width:thin}
+.af-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;grid-column:1/-1}
+.af-heading h2{margin:0}
+.af-heading .form-actions,.content-form-heading .form-actions{margin:0}
+.af-ticket .ei-history{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#C5C3CC transparent}
+.af-ticket .ei-conversation{height:clamp(520px,calc(100dvh - 160px),900px)}
+.af-ticket .ei-conversation .ei-reply{position:static!important;flex-shrink:0}
+.admin-shell .content-form-heading .form-actions button{background:#A78BFA}
+.admin-shell .content-form-heading .form-actions .secondary{background:#F7F7F9;border:2px solid #D4D4DA}
+
+/* ===== Forms ===== */
+/* Admin-only form normalization. Keep storefront and editor internals untouched. */
+.admin-shell .content-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;padding:20px;margin:0 0 20px;align-items:start}
+.admin-shell .content-admin-form > :is(h2,.rich-editor-field,fieldset,details,.form-actions,.asset-upload){grid-column:1/-1;min-width:0}
+.admin-shell .content-admin-form > h2{margin:0;font-size:20px;line-height:1.35;font-weight:600}
+.admin-shell :is(.content-admin-form,.admin-form) label:not(.check-label){display:flex;flex-direction:column;align-items:stretch;gap:7px;font-size:14px;font-weight:500;min-width:0}
+.admin-shell :is(.content-admin-form,.admin-form) label > :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){width:100%;min-width:0;font-size:14px;min-height:42px}
+.admin-shell .content-admin-form textarea{min-height:100px;resize:vertical}
+.admin-shell .content-admin-form .check-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;margin:0;min-height:24px}
+.admin-shell .content-admin-form input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;accent-color:#A78BFA;flex:none}
+.admin-shell .content-admin-tags{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px 20px}
+.admin-shell .content-admin-tags legend{font-size:14px;font-weight:500;margin-bottom:8px;padding:0}
+.admin-shell .content-admin-form .cms-seo label{margin:0 0 14px}
+.admin-shell .content-admin-form .form-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0}
+.admin-shell .content-admin-form .rich-editor-field{width:100%}
+.admin-shell .asset-upload{display:grid;gap:8px;min-width:0}
+.admin-shell .asset-upload-controls{display:flex;align-items:center;gap:8px}
+.admin-shell .asset-upload input[hidden]{display:none!important}
+.admin-shell .asset-upload .asset-preview{max-width:100%;height:auto}
+.admin-shell .content-admin-form .button{min-height:42px;font-size:14px}
+@media(max-width:760px){
+.admin-shell .content-admin-form{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}
+.admin-shell .content-admin-form .form-actions{flex-wrap:wrap}}
+
+/* ===== Workspace ===== */
 /* AL01 / AS02 / AH03: scoped admin workspace */
 .admin-shell{--admin-brand:#A78BFA;--admin-ink:#211B30;--admin-purple:#6947B0;--admin-panel:#F7F7F9;--admin-inset:#EBEBEE;--admin-line:#DEDEE2;background:#EFEFF1;color:var(--admin-ink);padding:16px;gap:16px;min-height:100dvh;align-items:flex-start;font-family:var(--font-dm-sans),system-ui,sans-serif}
 .admin-shell .admin-sidebar{position:sticky;top:16px;height:calc(100dvh - 32px);width:248px;flex:none;background:var(--admin-panel);border:1px solid var(--admin-line);border-radius:12px;padding:12px;gap:12px;overflow:hidden}
@@ -21,10 +119,27 @@
 .admin-shell .admin-top svg{color:var(--admin-purple);flex:none}
 .admin-shell .admin-top-actions{display:flex;align-items:center;gap:6px}
 .admin-shell .admin-content>h1{font-size:28px;line-height:1.3;margin:0;font-weight:700}
-@media(max-width:720px){.admin-shell{padding:8px;gap:8px}.admin-shell .admin-sidebar,.admin-shell .admin-sidebar.collapsed{width:58px;top:8px;height:calc(100dvh - 16px);padding:5px}.admin-shell .admin-nav-group{padding:3px}.admin-shell .admin-sidebar .side-nav a{justify-content:center;padding:8px 0}.admin-shell .admin-top-actions a span{display:none}.admin-shell .admin-top-label,.admin-shell .admin-top-actions a{padding:8px}.admin-shell .admin-top{flex-wrap:wrap}.admin-shell .admin-content>h1{font-size:24px}}
+@media(max-width:720px){
+.admin-shell{padding:8px;gap:8px}
+.admin-shell .admin-sidebar,.admin-shell .admin-sidebar.collapsed{width:58px;top:8px;height:calc(100dvh - 16px);padding:5px}
+.admin-shell .admin-nav-group{padding:3px}
+.admin-shell .admin-sidebar .side-nav a{justify-content:center;padding:8px 0}
+.admin-shell .admin-top-actions a span{display:none}
+.admin-shell .admin-top-label,.admin-shell .admin-top-actions a{padding:8px}
+.admin-shell .admin-top{flex-wrap:wrap}
+.admin-shell .admin-content>h1{font-size:24px}}
 
 /* AS07 / AH04 */
-.admin-shell .admin-nav-group{background:transparent;padding:0;gap:3px}.admin-shell .admin-nav-group>small{background:#EBEBEE;border-radius:6px;padding:8px 10px;color:#625e6b}.admin-shell .admin-top{position:relative;z-index:30;padding:8px 16px}.admin-shell .admin-top-label{background:transparent;padding:8px 0}.admin-shell .admin-shared-header{padding:0;background:transparent;position:relative;flex:none;z-index:31}.admin-shell .admin-shared-header>.container{width:auto;max-width:none;padding:0;margin:0;border:0;background:transparent}.admin-shell .admin-shared-header .header-top{min-height:44px;justify-content:flex-end;gap:0}.admin-shell .admin-shared-header svg{color:inherit}.admin-shell .admin-sidebar .side-nav{scrollbar-gutter:stable}.admin-shell .admin-top-label svg{color:#6947B0}
+.admin-shell .admin-nav-group{background:transparent;padding:0;gap:3px}
+.admin-shell .admin-nav-group>small{background:#EBEBEE;border-radius:6px;padding:8px 10px;color:#625e6b}
+.admin-shell .admin-top{position:relative;z-index:30;padding:8px 16px}
+.admin-shell .admin-top-label{background:transparent;padding:8px 0}
+.admin-shell .admin-shared-header{padding:0;background:transparent;position:relative;flex:none;z-index:31}
+.admin-shell .admin-shared-header>.container{width:auto;max-width:none;padding:0;margin:0;border:0;background:transparent}
+.admin-shell .admin-shared-header .header-top{min-height:44px;justify-content:flex-end;gap:0}
+.admin-shell .admin-shared-header svg{color:inherit}
+.admin-shell .admin-sidebar .side-nav{scrollbar-gutter:stable}
+.admin-shell .admin-top-label svg{color:#6947B0}
 
 /* Keep shared storefront controls flush right, without storefront container sizing. */
 .admin-shell .admin-top>.admin-shared-header{margin-left:auto;width:max-content;max-width:100%;flex:0 1 auto;align-self:center;min-width:0}
@@ -34,7 +149,8 @@
 .admin-shell .admin-shared-header .header-actions :is(.icon-link,.account-link){color:#252529;background:transparent;border-color:transparent;box-shadow:none;transform:none;transition:none}
 .admin-shell .admin-shared-header .header-actions .icon-link{min-width:28px;min-height:36px}
 .admin-shell .admin-shared-header .header-actions .icon-link>svg{width:22px;height:22px;stroke-width:1.8}
-@media(max-width:720px){.admin-shell .admin-shared-header .header-actions{gap:6px}}
+@media(max-width:720px){
+.admin-shell .admin-shared-header .header-actions{gap:6px}}
 
 /* Admin-only: storefront refinement.css uses a three-column grid.
    Admin renders only the actions, so replace that grid entirely. */

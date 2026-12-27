@@ -17,7 +17,6 @@ const platforms: Record<string, {icon: LucideIcon; description: string; order: n
 
 const mobileLinks = [
   {href: '/', label: 'Home'},
-  {href: '/support', label: 'Support'},
   {href: '/blog', label: 'Blog'},
   {href: '/kb', label: 'Knowledge Base'},
   {href: '/terms', label: 'Terms of service'},

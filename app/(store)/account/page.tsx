@@ -2,13 +2,11 @@ import {currentUser,db,configured} from '@/lib/supabase';
 import Link from 'next/link';
 import {Package,Receipt,Bell,PackageOpen,MessagesSquare} from 'lucide-react';
 import {money} from '@/lib/types';
-import './overview.css';
 export const metadata={title:'Account overview'};
 const date=(value:string)=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 export default async function Account(){
  if(!configured())return null;const user=await currentUser();if(!user)return null;const s=await db();
- const [profile,purchases,orders,notices,tickets,recent,recentOrders,recentTickets]=await Promise.all([
- s.from('profiles').select('username').eq('id',user.id).maybeSingle(),
+ const [purchases,orders,notices,tickets,recent,recentOrders,recentTickets]=await Promise.all([
  s.from('purchases').select('id',{count:'exact',head:true}).eq('active',true).eq('user_id',user.id),
  s.from('orders').select('id',{count:'exact',head:true}).eq('user_id',user.id),
  s.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null),
@@ -19,7 +17,6 @@ export default async function Account(){
  const ids=(recent.data??[]).map(p=>p.product_id);
  const releases=ids.length?await s.from('product_releases').select('product_id,version,created_at').in('product_id',ids).order('created_at',{ascending:false}):{data:[],error:null};
  return <div className="account-overview-v2">
- <div className="account-welcome"><h1>Welcome back, {profile.data?.username||'Customer'}</h1><p className="muted">Access your products, orders and account.</p></div>
  <div className="overview-stats">{[{Icon:Package,label:'Purchases',result:purchases,href:'/account/purchases'},{Icon:MessagesSquare,label:'Tickets',result:tickets,href:'/account/tickets'},{Icon:Receipt,label:'Orders',result:orders,href:'/account/orders'},{Icon:Bell,label:'Notifications',result:notices,href:'/account/notifications'}].map(({Icon,label,result,href})=><Link className="overview-stat" href={href} key={label} aria-label={`${label}: ${result.error?'unavailable':result.count??0}${label==='Tickets'?' open':label==='Notifications'?' unread':''}`}><div className="overview-stat-main"><strong>{result.error?'—':result.count??0}</strong><Icon size={28} strokeWidth={1.8}/></div><span className="overview-stat-strip">{label}</span></Link>)}</div>
  <section className="overview-table-card"><h2>Recent purchases</h2><div className="overview-table-scroll"><table><thead><tr><th>Product</th><th>Version</th><th>Purchased</th><th>Action</th></tr></thead><tbody>{recent.data?.map(p=>{const product=p.product as unknown as {title:string}|null;const release=releases.data?.find(r=>r.product_id===p.product_id);return <tr key={p.id}><td className="overview-name">{product?.title??'Product'}</td><td>{release?.version??'—'}</td><td>{date(p.created_at)}</td><td><Link className="overview-action" href={'/account/purchases/'+p.id}>Manage</Link></td></tr>})}</tbody></table></div>{recent.error?<p className="overview-empty">Unable to load purchases.</p>:!recent.data?.length?<div className="overview-empty"><PackageOpen size={26}/><span>No purchases yet</span></div>:null}</section>
  <div className="overview-pair">

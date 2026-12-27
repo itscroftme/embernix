@@ -1,7 +1,6 @@
 /* GT02: public storefront typography only. Account content is excluded. */
 .store-shell .site-header .top-links .desktop-nav,
-.store-shell .site-header .top-links .nav-trigger,
-.store-shell .site-header .top-links .header-support {font-size:15px;font-weight:500}
+.store-shell .site-header .top-links .nav-trigger {font-size:15px;font-weight:500}
 .store-shell .site-header .mega-item strong {font-size:15px;font-weight:500}
 .store-shell .site-header .mega-item small {font-size:13px;font-weight:400}
 .store-shell .footer-main h3 {font-size:16px;font-weight:500}
@@ -45,8 +44,8 @@
 .store-shell .main-content .ember-cart .cart-price {font-weight:600}
 .store-shell .main-content .ember-cart .cart-coupon label {font-size:15px;font-weight:500}
 .store-shell .main-content .ember-cart .summary .total strong {font-size:28px;font-weight:600}
-.store-shell .main-content :is(.blog-hero,.kb-hero) h1 {font-size:38px;font-weight:600}
-.store-shell .main-content :is(.blog-hero,.kb-hero) p {font-size:16px;font-weight:400}
+.store-shell .main-content :is(.blog-hero,.kb-hero,.support-hero) h1 {font-size:38px;font-weight:600}
+.store-shell .main-content :is(.blog-hero,.kb-hero,.support-hero) p {font-size:16px;font-weight:400}
 .store-shell .main-content .blog-card h2 {font-size:18px;font-weight:500}
 .store-shell .main-content .blog-card p {font-size:15px;font-weight:400}
 .store-shell .main-content .blog-side-card h2 {font-size:16px;font-weight:500}
@@ -66,7 +65,7 @@
 @media(max-width:520px){
  .store-shell .main-content:not(:has(> .account-layout)) h1 {font-size:28px}
  .store-shell .main-content .home-page .hero h1 {font-size:30px}
- .store-shell .main-content :is(.blog-hero,.kb-hero) h1 {font-size:28px}
+ .store-shell .main-content :is(.blog-hero,.kb-hero,.support-hero) h1 {font-size:28px}
  .store-shell .main-content .home-page .home-section h2 {font-size:24px}
  .store-shell .main-content .product-card .product-title {font-size:15px}
  .store-shell .main-content .product-card-heading > strong {font-size:16px}
@@ -76,3 +75,44 @@
 .store-shell .main-content .home-page .home-products .home-section h2 {font-size:24px;font-weight:500;margin-bottom:4px}
 .store-shell .main-content .home-page .home-products .home-section-description {font-size:15px;font-weight:400;color:var(--muted);margin:0 0 16px}
 @media(max-width:520px){.store-shell .main-content .home-page .home-products .home-section h2 {font-size:22px}}
+
+/* Shared contained resource heroes — Blog, KB and Support. */
+:is(.blog-hero,.kb-hero,.support-hero) {
+  position:relative;
+  isolation:isolate;
+  z-index:3;
+  min-height:240px;
+  display:flex;
+  align-items:center;
+  background:#a78bfa;
+  border-radius:12px;
+  padding:32px;
+  text-align:left;
+}
+:is(.blog-art,.kb-art,.support-art) {
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:-1;
+}
+:is(.blog-art,.kb-art,.support-art) svg {
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:min(38%,330px);
+  height:100%;
+}
+:is(.blog-hero-copy,.kb-hero-copy,.support-hero-copy) {width:65%;color:#211b30}
+.support-hero h1 {line-height:1.2;margin:0 0 12px}
+.support-hero p {color:#352b48;margin:0}
+@media(max-width:800px) {
+  :is(.blog-hero,.kb-hero,.support-hero) {padding:24px}
+  :is(.blog-hero-copy,.kb-hero-copy,.support-hero-copy) {width:70%}
+}
+@media(max-width:520px) {
+  :is(.blog-hero,.kb-hero,.support-hero) {min-height:210px;padding:20px}
+  :is(.blog-hero-copy,.kb-hero-copy,.support-hero-copy) {width:100%}
+  :is(.blog-art,.kb-art,.support-art) {display:none}
+}
