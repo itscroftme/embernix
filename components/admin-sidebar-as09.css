@@ -1,4 +1,4 @@
-/* AS09: sidebar-only refinement; compact labels and slightly wider desktop sidebar. */
+/* AS10: slightly larger expanded-sidebar typography; keep AS09 layout and compact modes. */
 .admin-shell .admin-sidebar .admin-nav-group > small {
   font-size: 12px;
   font-weight: 500;
@@ -17,3 +17,10 @@
 .admin-shell .admin-sidebar .side-nav::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
 @media(min-width:721px){.admin-shell .admin-sidebar:not(.collapsed){width:268px}.admin-shell .admin-sidebar:not(.collapsed) .side-nav a{min-height:35px;padding:7px 9px}.admin-shell .admin-sidebar .admin-nav-group > small{padding:7px 10px;font-weight:600}.admin-shell .admin-sidebar .side-nav{gap:8px}}
+
+/* Keep admin navigation readable at normal desktop zoom without changing the icon rail. */
+@media(min-width:721px){
+  .admin-shell .admin-sidebar:not(.collapsed) .admin-nav-group > small { font-size: 13px; }
+  .admin-shell .admin-sidebar:not(.collapsed) .side-nav a,
+  .admin-shell .admin-sidebar:not(.collapsed) .side-nav a:hover { font-size: 14px; }
+}

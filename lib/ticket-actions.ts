@@ -40,8 +40,8 @@ export async function replyTicket(id:string,staff:boolean,form:FormData):Promise
  const s=await db();
  if(hasFile){
   if(file.size>MAX_TICKET_ATTACHMENT)return {error:'Screenshot must be no larger than 2 MB.'};
-  const {data:ticket}=await s.from('support_tickets').select('user_id,status').eq('id',id).maybeSingle();
-  if(!ticket||ticket.status==='closed')return {error:'Ticket unavailable or closed.'};
+  const {data:ticket}=await s.from('support_tickets').select('user_id,status,source').eq('id',id).maybeSingle();
+  if(!ticket||ticket.source!=='website'||ticket.status==='closed')return {error:'Ticket unavailable or closed.'};
   if(staff){const {data:profile}=await s.from('profiles').select('role').eq('id',user.id).maybeSingle();if(profile?.role!=='admin')return {error:'Ticket unavailable.'}}
   else if(ticket.user_id!==user.id)return {error:'Ticket unavailable.'};
   const {data:enabled}=await s.rpc('ticket_setting_enabled',{p_setting:'attachments'});

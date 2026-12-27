@@ -15,7 +15,7 @@ export default async function Page(){
   data?.guild_id?a.s.from('discord_notification_channels').select('event,channel_id').eq('guild_id',data.guild_id):null
  ]);
  const channels=inventory?.channels.filter(c=>c.type===0||c.type===5)??[];
- const groups=[{label:'Commerce & customers',events:['purchase','registration','review','refund','payment_error']},{label:'Content',events:['product_publication','product_update','blog_publication']},{label:'Support',events:['support_ticket','support_reply']}];
+ const groups=[{label:'Commerce & customers',events:['purchase','registration','review','refund','payment_error']},{label:'Content',events:['product_publication','product_update','blog_publication']}];
  return <DiscordSettings active="Channels" connected={!!inventory}>
   <section className="di-panel">
    <div className="di-row di-panel-heading"><Hash size={21}/><div className="di-grow"><h2>Channel notifications</h2><p>Choose a channel for each event, or disable delivery.</p></div></div>

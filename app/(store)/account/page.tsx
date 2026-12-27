@@ -10,10 +10,10 @@ export default async function Account(){
  s.from('purchases').select('id',{count:'exact',head:true}).eq('active',true).eq('user_id',user.id),
  s.from('orders').select('id',{count:'exact',head:true}).eq('user_id',user.id),
  s.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',user.id).is('read_at',null),
- s.from('support_tickets').select('id',{count:'exact',head:true}).eq('user_id',user.id).in('status',['open','replied']),
+ s.from('support_tickets').select('id',{count:'exact',head:true}).eq('source','website').eq('user_id',user.id).in('status',['open','replied']),
  s.from('purchases').select('id,product_id,product:products(title),created_at').eq('user_id',user.id).eq('active',true).order('created_at',{ascending:false}).limit(3),
  s.from('orders').select('id,status,total_cents,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(3),
- s.from('support_tickets').select('id,subject,status,updated_at').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(3)]);
+ s.from('support_tickets').select('id,subject,status,updated_at').eq('source','website').eq('user_id',user.id).order('updated_at',{ascending:false}).limit(3)]);
  const ids=(recent.data??[]).map(p=>p.product_id);
  const releases=ids.length?await s.from('product_releases').select('product_id,version,created_at').in('product_id',ids).order('created_at',{ascending:false}):{data:[],error:null};
  return <div className="account-overview-v2">

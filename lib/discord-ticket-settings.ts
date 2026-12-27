@@ -7,17 +7,14 @@ export const categoryDefaults=[
 export const ticketSwitches=[
  ['enabled','Enable Discord tickets','Allow new tickets through the Discord panel.'],
  ['allow_guests','Allow guests','Customers may open tickets without linking their Embernix account.'],
- ['website_sync','Mirror website tickets','Create private Discord channels for new website tickets. Existing channels remain connected.'],
  ['customer_close','Customers can close','Allow customers to close their own Discord tickets.'],
  ['customer_reopen','Customers can reopen','Allow reopening from an existing Discord channel.'],
- ['attachments','Screenshot attachments','Allow one PNG, JPEG or WebP image per reply, up to 2 MB.'],
- ['notify_staff','Staff website notifications','Notify website administrators about new tickets and customer activity.'],
- ['notify_customer','Customer website notifications','Notify linked customers about support replies and status changes.'],
- ['auto_archive','Delete closed channels automatically','Remove closed Discord channels after the retention period. Website transcripts remain.']
+ ['attachments','Allow Discord attachments','Allow native Discord file and screenshot uploads in ticket channels.'],
+ ['auto_archive','Delete closed channels automatically','Permanently delete closed Discord channels after the retention period. New Discord conversations are not stored on the website.']
 ] as const;
 export const ticketDefaults={
  enabled:false,panel_channel_id:'',open_category_id:'',closed_category_id:'',staff_role_ids:[] as string[],max_open:3,channel_prefix:'ticket',
- allow_guests:true,website_sync:true,customer_close:true,customer_reopen:true,attachments:true,notify_staff:true,notify_customer:true,auto_archive:false,retention_hours:24,
+ allow_guests:true,customer_close:true,customer_reopen:true,attachments:true,auto_archive:false,retention_hours:24,
  panel_title:'Embernix Support',panel_description:'Need assistance with our products or your account? Open a support ticket and our team will assist you.',
  accent:'#A78BFA',categories:categoryDefaults
 };

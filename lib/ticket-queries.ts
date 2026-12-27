@@ -25,7 +25,7 @@ export async function listTickets(staff:boolean,params:TicketQuery){
  const page=ticketPage(params.page),pageSize=20;
  let query=session.s.from('support_tickets').select(columns,{count:'exact'});
  if(!staff)query=query.eq('user_id',session.user.id);
- if(status!=='all')query=query.eq('status',status);
+ if(status!=='all')query=query.eq('source','website').eq('status',status);
  if(q){
   const n=q.replace(/^#/,'');
   if(/^\d{1,10}$/.test(n)&&Number(n)<=2147483647)query=query.eq('ticket_number',Number(n));
@@ -53,5 +53,5 @@ export async function getTicket(staff:boolean,id:string,rawPage:unknown){
  if(page>pageCount&&(msgs.count!==null||msgs.error?.code==='PGRST103'))redirect(ticketBase(staff)+'/'+id+'?page='+pageCount);
  if(msgs.error)throw new Error('Unable to load ticket messages.');
  const {data:attachmentsEnabled}=await session.s.rpc('ticket_setting_enabled',{p_setting:'attachments'});
- return {ticket:data as unknown as SupportTicket,messages:(msgs.data??[]).map(m=>({...m,attachments:Array.isArray(m.attachments)?m.attachments:m.attachments?[m.attachments]:[]} as unknown as TicketMessage)).reverse(),page,pageCount,attachmentsEnabled:attachmentsEnabled===true};
+ return {ticket:data as unknown as SupportTicket,messages:(msgs.data??[]).map(m=>({...m,attachments:Array.isArray(m.attachments)?m.attachments:m.attachments?[m.attachments]:[]} as unknown as TicketMessage)).reverse(),page,pageCount,attachmentsEnabled:data.source==='website'&&attachmentsEnabled===true};
 }
