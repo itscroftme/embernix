@@ -16,7 +16,7 @@ export async function ticketSession(staff:boolean){
  if(!user)redirect('/sign-in?next=/account/tickets');
  return {user,s:await db()};
 }
-const columns='id,ticket_number,user_id,subject,category,status,created_at,updated_at,customer:profiles!support_tickets_user_id_fkey(username)';
+const columns='id,ticket_number,user_id,source,discord_creator_name,assigned_to,assigned_name,subject,category,status,created_at,updated_at,customer:profiles!support_tickets_user_id_fkey(username)';
 export async function listTickets(staff:boolean,params:TicketQuery){
  const session=await ticketSession(staff);
  if(!session)return null;
@@ -48,9 +48,10 @@ export async function getTicket(staff:boolean,id:string,rawPage:unknown){
  if(error)throw new Error('Unable to load support ticket.');
  if(!data)notFound();
  const page=ticketPage(rawPage),pageSize=50;
- const msgs=await session.s.from('support_ticket_messages').select('id,message_number,ticket_id,author_id,author_role,body,created_at',{count:'exact'}).eq('ticket_id',id).order('message_number',{ascending:false}).range((page-1)*pageSize,page*pageSize-1);
+ const msgs=await session.s.from('support_ticket_messages').select('id,message_number,ticket_id,author_id,author_role,body,created_at,attachments:support_ticket_attachments(id,filename,byte_size,mime_type)',{count:'exact'}).eq('ticket_id',id).order('message_number',{ascending:false}).range((page-1)*pageSize,page*pageSize-1);
  const pageCount=Math.max(1,Math.ceil((msgs.count??0)/pageSize));
  if(page>pageCount&&(msgs.count!==null||msgs.error?.code==='PGRST103'))redirect(ticketBase(staff)+'/'+id+'?page='+pageCount);
  if(msgs.error)throw new Error('Unable to load ticket messages.');
- return {ticket:data as unknown as SupportTicket,messages:((msgs.data??[]) as TicketMessage[]).reverse(),page,pageCount};
+ const {data:attachmentsEnabled}=await session.s.rpc('ticket_setting_enabled',{p_setting:'attachments'});
+ return {ticket:data as unknown as SupportTicket,messages:(msgs.data??[]).map(m=>({...m,attachments:Array.isArray(m.attachments)?m.attachments:m.attachments?[m.attachments]:[]} as unknown as TicketMessage)).reverse(),page,pageCount,attachmentsEnabled:attachmentsEnabled===true};
 }

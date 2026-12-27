@@ -12,7 +12,7 @@ async function discord<T>(path:string):Promise<T>{
 export async function discordInventory(id:string){
  if(!/^\d{17,20}$/.test(id))throw new Error('Invalid server ID.');
  const [bot,guild,roles,channels]=await Promise.all([discord<{id:string;username:string}>('/users/@me'),discord<Guild>(`/guilds/${id}`),discord<Role[]>(`/guilds/${id}/roles`),discord<Channel[]>(`/guilds/${id}/channels`)]);
- return {bot,guild,roles:roles.filter(r=>r.id!==id).sort((a,b)=>b.position-a.position),channels:channels.filter(c=>[0,5,15,16].includes(c.type))};
+ return {bot,guild,roles:roles.filter(r=>r.id!==id).sort((a,b)=>b.position-a.position),channels:channels.filter(c=>[0,5,15,16].includes(c.type)),categories:channels.filter(c=>c.type===4)};
 }
 
 export async function assignableDiscordRoles(id:string){

@@ -3,7 +3,7 @@ import {ChevronLeft, AlertCircle} from 'lucide-react';
 import {DiscordIcon} from '../discord-icon';
 import type {ReactNode} from 'react';
 
-const tabs = [['General',''],['Roles','/roles'],['Channels','/channels'],['Personal DMs','/dms']] as const;
+const tabs = [['General',''],['Roles','/roles'],['Channels','/channels'],['Personal DMs','/dms'],['Tickets','/tickets']] as const;
 export function DiscordSettings({active,connected,children}:{active:typeof tabs[number][0];connected?:boolean;children:ReactNode}){
  return <section className="di">
   <Link className="di-back" href="/admin/integrations"><ChevronLeft size={16}/> Integrations</Link>

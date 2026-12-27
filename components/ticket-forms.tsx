@@ -3,8 +3,8 @@ import {TicketEditor} from './ticket-editor';
 import {useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
-import {Send} from 'lucide-react';
-import {createTicket,replyTicket,changeTicketStatus} from '@/lib/ticket-actions';
+import {Send,Paperclip} from 'lucide-react';
+import {createTicket,replyTicket,changeTicketStatus,claimTicket} from '@/lib/ticket-actions';
 import {ticketCategories} from '@/lib/tickets';
 import {toast} from '@/components/site-toast';
 export function CreateTicketForm(){
@@ -18,11 +18,13 @@ export function CreateTicketForm(){
   <div className="form-actions"><Link className="button secondary" href="/account/tickets">Cancel</Link><button className="button primary" disabled={busy}>{busy?'Creating…':'Create ticket'}</button></div>
  </form>
 }
-export function TicketReplyForm({id,staff}:{id:string;staff:boolean}){
+export function TicketReplyForm({id,staff,attachmentsEnabled=false}:{id:string;staff:boolean;attachmentsEnabled?:boolean}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const router=useRouter();const [revision,setRevision]=useState(0);
- return <form className="panel form-stack ticket-reply" onSubmit={async e=>{e.preventDefault();if(busy)return;const form=e.currentTarget,f=new FormData(form);setBusy(true);setError('');try{const r=await replyTicket(id,staff,f);if(r.error)setError(r.error);else{form.reset();setRevision(v=>v+1);toast.success('Reply sent');router.refresh()}}catch{setError('Unable to send your reply. Please try again.')}finally{setBusy(false)}}}><TicketEditor key={revision} reply/>{error&&<p className="form-message error" role="alert">{error}</p>}<div className="form-actions"><button className="button primary" disabled={busy}><Send size={16}/>{busy?'Sending…':'Send reply'}</button></div></form>
+ return <form className="panel form-stack ticket-reply" onSubmit={async e=>{e.preventDefault();if(busy)return;const form=e.currentTarget,f=new FormData(form);setBusy(true);setError('');try{const r=await replyTicket(id,staff,f);if(r.error)setError(r.error);else{form.reset();setRevision(v=>v+1);toast.success('Reply sent');router.refresh()}}catch{setError('Unable to send your reply. Please try again.')}finally{setBusy(false)}}}><TicketEditor key={revision} reply/>{attachmentsEnabled&&<label className="ticket-file-input"><Paperclip size={16}/> Attach screenshot (optional)<input name="attachment" type="file" accept="image/png,image/jpeg,image/webp"/><small>PNG, JPEG or WebP · up to 2 MB</small></label>}{error&&<p className="form-message error" role="alert">{error}</p>}<div className="form-actions"><button className="button primary" disabled={busy}><Send size={16}/>{busy?'Sending…':'Send reply'}</button></div></form>
 }
 export function TicketStatusAction({id,staff,closed}:{id:string;staff:boolean;closed:boolean}){
  const [busy,setBusy]=useState(false);const router=useRouter();
  return <button className="button secondary" disabled={busy} onClick={async()=>{if(busy)return;setBusy(true);try{const r=await changeTicketStatus(id,staff,closed?'open':'closed');if(r.error)toast.error(r.error);else{toast.success(closed?'Ticket reopened':'Ticket closed');router.refresh()}}catch{toast.error('Unable to update ticket.')}finally{setBusy(false)}}}>{busy?'Updating…':closed?'Reopen ticket':'Close ticket'}</button>
 }
+
+export function TicketClaimAction({id,claimed}:{id:string;claimed:boolean}){const [busy,setBusy]=useState(false);const router=useRouter();return <button className="button secondary" disabled={busy} onClick={async()=>{if(busy)return;setBusy(true);try{const r=await claimTicket(id,!claimed);if(r.error)toast.error(r.error);else{toast.success(claimed?'Ticket unclaimed':'Ticket claimed');router.refresh()}}catch{toast.error('Unable to update assignment.')}finally{setBusy(false)}}}>{busy?'Updating…':claimed?'Unclaim ticket':'Claim ticket'}</button>}

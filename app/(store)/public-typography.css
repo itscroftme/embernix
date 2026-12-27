@@ -3,9 +3,6 @@
 .store-shell .site-header .top-links .nav-trigger {font-size:15px;font-weight:500}
 .store-shell .site-header .mega-item strong {font-size:15px;font-weight:500}
 .store-shell .site-header .mega-item small {font-size:13px;font-weight:400}
-.store-shell .footer-main h3 {font-size:16px;font-weight:500}
-.store-shell .footer-main a {font-size:14px;font-weight:400}
-.store-shell .footer-bottom {font-size:13px;font-weight:400}
 /* Scope all content rules to public routes, not the account dashboard. */
 .store-shell .main-content:not(:has(> .account-layout)) {font-size:15px;font-weight:400}
 .store-shell .main-content:not(:has(> .account-layout)) :is(h1) {font-size:32px;font-weight:500}

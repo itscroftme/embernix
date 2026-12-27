@@ -1092,16 +1092,18 @@ body{font-family:var(--font-dm-sans),system-ui,sans-serif}
 @media(max-width:720px){
 .store-shell .home-page .home-features{padding:18px;margin-bottom:24px}}
 
-/* FT03: contained light footer, aligned with the header. */
+/* FT04-A: refined light footer typography and links. HF02 handles the full-width shell. */
 .store-shell .site-footer{color-scheme:light;--bg:#f1f1f3;--panel:#f8f8fa;--raised:#ededf0;--line:#e1e1e6;--text:#202024;--muted:#62626b;--accent-link:#6947b0;background:var(--panel);color:var(--text);width:calc(100% - 24px);margin:0 auto 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .store-shell .site-footer>.container{width:100%;max-width:none;padding-inline:24px}
 .store-shell .footer-main{grid-template-columns:1.2fr repeat(3,minmax(0,1fr));gap:32px;padding:30px 0 20px}
-.store-shell .footer-main h3{color:var(--text);font-weight:650}
+.store-shell .footer-main h3{color:var(--text);font-size:16px;font-weight:600;line-height:1.4;margin:0 0 12px}
+.store-shell .footer-main a{color:#49474f;font-size:15px;font-weight:400;line-height:1.5;margin-bottom:8px;overflow-wrap:anywhere}
 .store-shell .footer-main a:hover{color:var(--accent-link)}
-.store-shell .footer-main .footer-logo{display:flex;align-items:center;gap:10px;color:var(--text);font-size:18px}
+.store-shell .footer-main .footer-logo{display:flex;align-items:center;gap:10px;color:var(--text);font-size:20px;line-height:1.2;overflow-wrap:normal}
+.store-shell .footer-main .footer-logo strong{font-weight:700;letter-spacing:-.035em}
 .footer-logo img{flex:none}
-.store-shell .footer-main .footer-discord{display:inline-flex;margin-top:8px;color:var(--text)}
-.store-shell .site-footer .footer-bottom{background:transparent;border-top:1px solid var(--line);padding:16px 0;color:var(--muted)}
+.store-shell .footer-main .footer-about{margin-top:10px}
+.store-shell .site-footer .footer-bottom{background:transparent;border-top:1px solid var(--line);padding:16px 0;color:#55545c;font-size:14px;font-weight:400;line-height:1.5}
 /* Product detail navigation and inline reviews. */
 .store-shell .detail-main>.detail-tabs{padding:0 12px;gap:16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .store-shell .detail-main>.detail-tabs button{border-radius:0;background:transparent;color:var(--text);font-weight:600;font-size:14px;padding:14px 4px;border-bottom:2px solid transparent}
@@ -1134,7 +1136,7 @@ body{font-family:var(--font-dm-sans),system-ui,sans-serif}
 .store-shell .home-page .home-features{padding:24px 28px}
 .store-shell .home-features .features{gap:24px}
 .store-shell .home-features .feature h3{margin-top:10px}
-.store-shell .footer-brand .footer-slogan{max-width:300px;margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.65}
+.store-shell .footer-brand .footer-slogan{max-width:320px;margin:12px 0 0;color:#55545c;font-size:15px;font-weight:400;line-height:1.65}
 @media(max-width:720px){
 .store-shell .home-page .home-features{padding:18px}
 .store-shell .home-features .features{gap:20px}}
@@ -1897,3 +1899,5 @@ body [data-sonner-toaster] [data-sonner-toast] {
 }
 
 .en-announcement-strip:is(.en-announcement-brand,.en-announcement-neutral) .en-announcement-inline-icon { color:#a78bfa; }
+
+.ticket-file-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}.ticket-file-input input{width:100%;font-size:13px}.ticket-file-input small{width:100%;opacity:.75}.ticket-attachments{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ticket-attachments a{max-width:100%;min-width:0;gap:8px;font-size:13px}.ticket-attachments a span{min-width:0;overflow-wrap:anywhere}.ticket-attachments a small{white-space:nowrap}
