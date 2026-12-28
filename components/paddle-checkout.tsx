@@ -1,10 +1,105 @@
 'use client';
 import Script from 'next/script';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-type PaddleInstance={Environment:{set:(mode:'sandbox')=>void};Initialize:(options:{token:string})=>void;Checkout:{open:(options:{transactionId:string;settings:{successUrl:string;displayMode:'overlay';theme:'dark';allowLogout:boolean;showAddDiscounts:boolean}})=>void}};
-export function PaddleCheckout({token,environment,transaction,successUrl}:{token:string;environment:string;transaction:string;successUrl:string}){
- const [ready,setReady]=useState(false),[error,setError]=useState(false);const initialized=useRef(false);
- const open=()=>{const paddle=(window as unknown as {Paddle?:PaddleInstance}).Paddle;if(!paddle){setError(true);return}try{if(!initialized.current){if(environment==='sandbox')paddle.Environment.set('sandbox');paddle.Initialize({token});initialized.current=true}paddle.Checkout.open({transactionId:transaction,settings:{successUrl,displayMode:'overlay',theme:'dark',allowLogout:false,showAddDiscounts:false}})}catch{setError(true)}};
- return <><Script src="https://cdn.paddle.com/paddle/v2/paddle.js" onReady={()=>{setReady(true);open()}} onError={()=>setError(true)}/><button className="button primary" disabled={!ready} onClick={open}>Open secure checkout</button>{error&&<p className="muted">Checkout could not load. Return to the cart and try again.</p>}<Link href="/cart" className="text-link">Return to cart</Link></>;
+import {Package} from 'lucide-react';
+import {checkoutTotals,type CheckoutTotals} from '@/lib/payments/checkout-display';
+
+type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null};
+type PaddleEvent={name:string;data?:{transaction_id?:string}};
+type PaddleInstance={
+ Environment:{set:(mode:'sandbox')=>void};
+ Initialize:(options:{token:string;eventCallback:(event:PaddleEvent)=>void;checkout:{settings:Settings}})=>void;
+ Update:(options:{eventCallback:(event:PaddleEvent)=>void})=>void;
+ Checkout:{open:(options:{transactionId:string;customer?:{email:string};settings:Settings})=>void;close:()=>void};
+};
+type Settings={successUrl:string;displayMode:'inline';variant:'one-page';frameTarget:string;frameInitialHeight:string;frameStyle:string;theme:'light';allowLogout:boolean;showAddDiscounts:boolean};
+type Props={token:string;environment:string;transaction:string;successUrl:string;order:string;email:string;items:Item[];currency:string;subtotalCents:number;discountCents:number};
+let initialized:{instance:PaddleInstance;token:string;environment:string}|null=null;
+const price=(amount:number,currency:string)=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);
+
+export function PaddleCheckout({token,environment,transaction,successUrl,order,email,items,currency,subtotalCents,discountCents}:Props){
+ const [totals,setTotals]=useState<CheckoutTotals|null>(null);
+ const [loaded,setLoaded]=useState(false);
+ const [error,setError]=useState(false);
+ const [scriptReady,setScriptReady]=useState(false);
+ const opened=useRef(false);
+ useEffect(()=>{
+  if(!scriptReady)return;
+  const paddle=(window as unknown as {Paddle?:PaddleInstance}).Paddle;
+  if(!paddle){setError(true);return;}
+  // The SDK can only be initialized once per document. A settings change
+  // requires a fresh document so an existing SDK never uses the wrong mode.
+  if(initialized?.instance===paddle&&(initialized.token!==token||initialized.environment!==environment)){
+   window.location.reload();return;
+  }
+  let active=true;
+  const settings:Settings={successUrl,displayMode:'inline',variant:'one-page',frameTarget:'cp-paddle-frame',frameInitialHeight:'480',frameStyle:'width:100%;min-width:312px;background-color:transparent;border:none;',theme:'light',allowLogout:false,showAddDiscounts:false};
+  const eventCallback=(event:PaddleEvent)=>{
+   if(!active||!event)return;
+   if(event.data?.transaction_id&&event.data.transaction_id!==transaction)return;
+   const next=checkoutTotals(event,transaction);
+   if(next)setTotals(next);
+   if(event.name==='checkout.loaded'){setLoaded(true);setError(false);}
+   if(event.name==='checkout.error'||event.name==='checkout.closed')setError(true);
+   // SuccessUrl takes the buyer to the backend verification screen.
+   // No browser event grants ownership, changes order status, or trusts totals.
+  };
+  try{
+   if(initialized?.instance===paddle)paddle.Update({eventCallback});
+   else{
+    if(environment==='sandbox')paddle.Environment.set('sandbox');
+    paddle.Initialize({token,eventCallback,checkout:{settings}});
+    initialized={instance:paddle,token,environment};
+   }
+   opened.current=true;
+   paddle.Checkout.open({transactionId:transaction,...(email?{customer:{email}}:{}),settings});
+  }catch{setError(true);}
+  return ()=>{
+   active=false;
+   if(opened.current){opened.current=false;try{paddle.Checkout.close();}catch{}}
+  };
+ },[scriptReady,token,environment,transaction,successUrl,email]);
+ useEffect(()=>{
+  if(loaded||error)return;
+  const timer=window.setTimeout(()=>setError(true),25000);
+  return ()=>window.clearTimeout(timer);
+ },[loaded,error]);
+ const code=totals?.currency??currency;
+ const subtotal=totals?.subtotal??subtotalCents/100;
+ const discount=totals?.discount??discountCents/100;
+ const total=totals?.balance;
+ return <div className="cp-grid">
+  <aside className="cp-summary">
+   <div className="cp-total-heading">
+    <span>{total===undefined?'Total before tax':'Total due'}</span>
+    <div><strong>{price(total??(subtotal-discount),code)}</strong><small>{code}</small></div>
+   </div>
+   <div className="cp-items">
+    {items.map(item=><div className="cp-item" key={item.id}>
+     <span className="cp-cover">{item.cover?<img src={item.cover} alt="" width={58} height={44}/>:<Package size={22}/>}</span>
+     <div><strong>{item.title}</strong><small>One-time purchase · Qty 1</small></div>
+     <span className="cp-item-price">{price(totals?.itemSubtotals[item.priceId]??item.priceCents/100,totals?.itemSubtotals[item.priceId]!==undefined?code:currency)}</span>
+    </div>)}
+   </div>
+   <dl className="cp-totals">
+    <div><dt>Subtotal</dt><dd>{price(subtotal,code)}</dd></div>
+    {discount>0&&<div><dt>Discount</dt><dd>−{price(discount,code)}</dd></div>}
+    <div><dt>Tax</dt><dd>{totals?price(totals.tax,code):'Calculated at checkout'}</dd></div>
+    {!!totals?.credit&&<div><dt>Credit</dt><dd>−{price(totals.credit,code)}</dd></div>}
+    <div className="cp-grand-total"><dt>{totals?'Total due today':'Total before tax'}</dt><dd>{price(totals?.balance??(subtotal-discount),code)} <small>{code}</small></dd></div>
+   </dl>
+   <Link href="/refunds" className="cp-policy">Refund policy</Link>
+  </aside>
+  <section className="cp-payment" aria-label="Payment">
+   <h1>Payment</h1>
+   <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" onReady={()=>setScriptReady(true)} onError={()=>setError(true)}/>
+   {!loaded&&!error&&<div className="cp-form-loading" role="status"><span className="cp-small-spinner"/><span className="cp-sr-only">Loading payment form</span></div>}
+   <div className="cp-paddle-frame"/>
+   {error&&<div className="cp-payment-error" role="status">
+    <p>Checkout could not load or was closed.</p>
+    <Link className="cp-action" href={'/checkout/result?order='+order}>Check payment status</Link>
+   </div>}
+  </section>
+ </div>;
 }
