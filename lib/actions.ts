@@ -4,15 +4,23 @@ import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {z} from 'zod';
 import {normalizeRichContent} from './rich-content';
+import {safeAuthReturn,guestRedirect} from './auth-route-policy';
 type ActionResult={error?:string;message?:string};
 const result=(error:string):ActionResult=>({error});
-const safeReturn=(s:FormDataEntryValue|null)=>typeof s==='string'&&s.startsWith('/')&&!s.startsWith('//')&&!s.includes('\\')&&!/[\u0000-\u0020]/.test(s)?s:'/account';
 const baseUrl=()=> (process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000').replace(/\/$/,'');
 export async function authAction(mode:string,f:FormData):Promise<ActionResult>{
  if(!configured())return result('Supabase is not configured. Add your project credentials to .env.local.');
- const s=await db(),email=String(f.get('email')||'').trim(),password=String(f.get('password')||''),next=safeReturn(f.get('next'));
+ const s=await db(),email=String(f.get('email')||'').trim(),password=String(f.get('password')||''),next=safeAuthReturn(f.get('next'));
+ // Reject stale guest forms too, not only direct page navigation.
+ if(['sign-in','sign-up','forgot-password','verify-email'].includes(mode)){
+  const destination=guestRedirect(mode,await currentUser(),next);if(destination)redirect(destination);
+ }
  if(mode==='sign-in'){
-  const {error}=await s.auth.signInWithPassword({email,password});if(error)return result(error.message);if(!await currentUser()){await s.auth.signOut();return result('Account restricted. Contact support@embernix.org.');}redirect(next);
+  const {data,error}=await s.auth.signInWithPassword({email,password});if(error)return result(error.message);
+  // Do not reuse the pre-login request-cached user after the session changes.
+  const allowed=data.user?await s.rpc('account_allowed',{p_user:data.user.id}):null;
+  if(!allowed||allowed.error||allowed.data!==true){await s.auth.signOut();return result('Account restricted. Contact support@embernix.org.');}
+  revalidatePath('/','layout');redirect(next);
  }
  if(mode==='sign-up'){
   const username=String(f.get('username')||'').trim();if(!/^[a-zA-Z0-9_]{3,32}$/.test(username))return result('Use 3 to 32 letters, numbers or underscores.');
@@ -31,11 +39,11 @@ export async function authAction(mode:string,f:FormData):Promise<ActionResult>{
  if(mode==='reset-password'){
   if(password.length<8||password!==f.get('confirm'))return result('Passwords must match and contain at least 8 characters.');
   const {data}=await s.auth.getUser();if(!data.user)return result('Open a valid password reset link first.');
-  const {error}=await s.auth.updateUser({password});if(error)return result(error.message);await s.auth.signOut();redirect('/sign-in?reset=1');
+  const {error}=await s.auth.updateUser({password});if(error)return result(error.message);await s.auth.signOut();revalidatePath('/','layout');redirect('/sign-in?reset=1');
  }
  return result('Unsupported action.');
 }
-export async function signOut(){if(configured()){const s=await db();await s.auth.signOut()}redirect('/')}
+export async function signOut(){if(configured()){const s=await db();await s.auth.signOut()}revalidatePath('/','layout');redirect('/')}
 export async function markNotice(id:string,unread=false):Promise<ActionResult>{const user=await currentUser();if(!user)return result('Sign in first.');const s=await db();let q=s.from('notifications').update({read_at:unread?null:new Date().toISOString()}).eq('user_id',user.id);if(id!=='all')q=q.eq('id',id);const {error}=await q;revalidatePath('/','layout');return error?result(error.message):{message:'Updated'}}
 export async function deleteNotice(id:string):Promise<ActionResult>{const user=await currentUser();if(!user)return result('Sign in first.');const s=await db();const {error}=await s.from('notifications').delete().eq('id',id).eq('user_id',user.id);revalidatePath('/','layout');return error?result(error.message):{message:'Deleted'}}
 export async function updateAccount(f:FormData):Promise<ActionResult>{const user=await currentUser();if(!user)return result('Sign in first.');const s=await db();const field=String(f.get('field'));const value=String(f.get('value')||'').trim();let error;

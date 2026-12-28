@@ -1,0 +1,13 @@
+.admin-bulk-check{width:40px!important;min-width:40px;text-align:center!important}
+.admin-bulk-check input{width:16px!important;height:16px!important;min-height:0!important;accent-color:#9272df;cursor:pointer}
+.admin-bulk-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#e9e4f7;border-radius:8px;padding:10px 12px;margin:10px 0;color:#252035}
+.admin-bulk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.admin-bulk-actions .button{min-height:34px;padding:6px 10px;font-size:13px}
+.admin-bulk-clear{display:grid;place-items:center;border:0;background:transparent;color:#565060;cursor:pointer;padding:5px}
+.admin-bulk-danger{color:#a52d39!important}
+.admin-bulk-danger-fill{background:#a52d39!important;color:white!important;border-color:transparent!important}
+.admin-bulk-feedback{background:#f5e9e5;color:#913c2d;padding:10px 12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere;font-size:13px}
+dialog.admin-bulk-dialog{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;border:0;border-radius:12px;background:#f7f7f9;color:#211b30;padding:24px;max-width:min(440px,calc(100vw - 32px));width:100%;box-shadow:0 10px 40px #211b3020}
+.admin-bulk-dialog::backdrop{background:#211b3066}
+.admin-bulk-dialog h2{margin:0 0 10px;font-size:20px}.admin-bulk-dialog p{margin:0 0 12px;color:#625c6b}
+.admin-bulk-dialog .form-actions{margin-top:18px;display:flex;gap:8px;justify-content:flex-end}

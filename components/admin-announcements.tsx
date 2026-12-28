@@ -1,4 +1,5 @@
 'use client';
+import {useAdminBulk} from './admin-bulk';
 import { UISearchField } from './ui/search-field';
 import { UIButton } from './ui/button';
 import { UIInput } from './ui/input';
@@ -66,6 +67,7 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
     return match&&(filter==='all'||displayStatus(r,now)===filter)
       &&(placement==='all'||r.placement===placement||r.placement==='both');
   });
+  const bulk=useAdminBulk('announcements',visible.map(r=>r.id));
   async function submit(){
     if(busy)return;
     setBusy(true);
@@ -161,21 +163,21 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
           <div className="ann-filter"><AdminSelect aria-label="Filter by placement" value={placement} onChange={e=>setPlacement(e.target.value)}><option value="all">All placements</option><option value="website">Website strip</option><option value="dashboard">Client dashboard</option><option value="both">Both placements</option></AdminSelect></div>
           <div className="ann-filter"><AdminSelect aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}>{['all','active','scheduled','draft','expired','archived'].map(v=><option key={v} value={v}>{v==='all'?'All statuses':v[0].toUpperCase()+v.slice(1)}</option>)}</AdminSelect></div>
         </div>
-        <div className="ann-table-scroll"><table className="ann-table">
-          <colgroup><col style={{width:'23%'}}/><col style={{width:'15%'}}/><col style={{width:'16%'}}/><col style={{width:'10%'}}/><col style={{width:'19%'}}/><col style={{width:'8%'}}/><col style={{width:'9%'}}/></colgroup>
-          <thead><tr><th>Announcement</th><th>Placement</th><th>Audience</th><th>Status</th><th>Schedule</th><th>Priority</th><th>Actions</th></tr></thead>
+        {bulk.toolbar}<div className="ann-table-scroll"><table className="ann-table">
+          <colgroup><col style={{width:40}}/><col style={{width:'23%'}}/><col style={{width:'15%'}}/><col style={{width:'16%'}}/><col style={{width:'10%'}}/><col style={{width:'19%'}}/><col style={{width:'8%'}}/><col style={{width:'9%'}}/></colgroup>
+          <thead><tr>{bulk.header}<th>Announcement</th><th>Placement</th><th>Audience</th><th>Status</th><th>Schedule</th><th>Priority</th><th>Actions</th></tr></thead>
           <tbody>
-            {visible.map(r=>{const status=displayStatus(r,now);return <tr key={r.id}>
+            {visible.map(r=>{const status=displayStatus(r,now);return <tr key={r.id}>{bulk.cell(r.id)}
               <td>{r.placement==='website'?<strong className="ann-ellipsis ann-strip-label" title={r.message}>{r.message}</strong>:<><strong>{r.title}</strong><small className="ann-ellipsis">{r.message}</small></>}</td>
               <td>{placementLabels[r.placement]}</td>
               <td>{r.audience==='owners'?(products.find(p=>p.id===r.target_product_id)?.title??'Product owners'):audienceLabels[r.audience]}</td>
               <td><span className={`af-status ann-status-${status}`}>{status}</span></td>
               <td><small>{r.starts_at?formatDate(r.starts_at):'Immediately'}</small><small>{r.ends_at?'Until '+formatDate(r.ends_at):'No end date'}</small></td>
               <td>{r.priority}</td>
-              <td><div className="catalog-actions"><UIButton type="button" disabled={busy} className="content-action" aria-label={'Edit '+announcementLabel(r)} title="Edit" onClick={()=>edit(r)}><Pencil size={17}/></UIButton>{r.status!=='archived'&&<UIButton type="button" disabled={busy} className="content-action" title="Archive" aria-label={'Archive '+announcementLabel(r)} onClick={()=>void archive(r)}><Archive size={17}/></UIButton>}</div></td>
+              <td><div className="catalog-actions"><UIButton type="button" disabled={busy} className="content-action" aria-label={'Edit '+announcementLabel(r)} title="Edit" onClick={()=>edit(r)}><Pencil size={17}/></UIButton>{r.status!=='archived'&&<UIButton type="button" disabled={busy} className="content-action" title="Archive" aria-label={'Archive '+announcementLabel(r)} onClick={()=>void archive(r)}><Archive size={17}/></UIButton>}<UIButton type="button" className="content-action admin-bulk-danger" aria-label="Delete announcement" title="Delete" disabled={bulk.busy} onClick={()=>bulk.one(r.id)}>Delete</UIButton></div></td>
             </tr>})}
           </tbody>
-        </table></div>
+        </table></div>{bulk.confirmation}
         {!visible.length&&<div className="ann-empty-state" role="status">{rows.length?'No matching announcements.':'No announcements yet.'}</div>}
         {rows.length>=500&&<small className="ann-help">Showing the latest 500 announcements.</small>}
       </section>

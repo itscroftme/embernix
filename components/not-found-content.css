@@ -1,0 +1,14 @@
+.en-not-found{display:grid;place-items:center;min-height:100dvh;width:100%;padding:32px 20px;background:#efeff1;color:#211b30;text-align:center;box-sizing:border-box}
+.en-not-found-inner{display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px}
+.en-not-found .brand{display:inline-flex;align-items:center;gap:9px;margin-bottom:38px;color:#211b30;font-size:19px;font-weight:700;letter-spacing:-.025em}
+.en-not-found .brand img{width:24px;height:24px}
+.en-not-found h1{margin:0;font-size:28px;font-weight:650;line-height:1.25;letter-spacing:-.035em;color:#211b30}
+.en-not-found p{margin:12px 0 0;font-size:15px;line-height:1.6;color:#68686e}
+.en-not-found-actions{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+.en-not-found-actions a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 16px;border-radius:8px;font-size:14px;font-weight:600;color:#211b30;transition:background-color 150ms ease}
+.en-not-found-home{background:#a78bfa}.en-not-found-home:hover{background:#9c80ed}
+.en-not-found-support{background:#e1e1e5}.en-not-found-support:hover{background:#d8d8de}
+/* Nested store not-found boundaries retain their layout; hide its chrome only on this screen. */
+.store-shell:has(.en-not-found)>:not(.main-content){display:none!important}
+.store-shell:has(.en-not-found)>.main-content{width:100%;max-width:none;margin:0;padding:0;min-height:100dvh}
+@media(max-width:420px){.en-not-found h1{font-size:25px}.en-not-found .brand{margin-bottom:32px}}

@@ -21,11 +21,12 @@ export async function listTickets(staff:boolean,params:TicketQuery){
  const session=await ticketSession(staff);
  if(!session)return null;
  const q=typeof params.q==='string'?params.q.trim().slice(0,120):'';
- const status=typeof params.status==='string'&&ticketStatuses.some(s=>s===params.status)?params.status:'all';
+ const status=params.status==='history'?'history':typeof params.status==='string'&&ticketStatuses.some(s=>s===params.status)?params.status:'all';
  const page=ticketPage(params.page),pageSize=20;
  let query=session.s.from('support_tickets').select(columns,{count:'exact'});
  if(!staff)query=query.eq('user_id',session.user.id);
- if(status!=='all')query=query.eq('source','website').eq('status',status);
+ if(status==='history')query=query.eq('source','discord').eq('discord_history_visible',true);
+ else {query=query.eq('source','website');if(status!=='all')query=query.eq('status',status);}
  if(q){
   const n=q.replace(/^#/,'');
   if(/^\d{1,10}$/.test(n)&&Number(n)<=2147483647)query=query.eq('ticket_number',Number(n));

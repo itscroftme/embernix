@@ -1,0 +1,70 @@
+.tc-page{display:grid;gap:20px;min-width:0;width:100%;color:var(--text,#211b30)}
+.tc-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;min-width:0}
+.tc-heading-main{display:grid;gap:8px;min-width:0}
+.tc-back{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:#6a6573;width:fit-content}
+.tc-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.tc-title h1{font-size:clamp(23px,2.2vw,30px);line-height:1.25;margin:0;overflow-wrap:anywhere;min-width:0}
+.tc-title .ticket-status,.tc-history-badge{flex-shrink:0;font-size:12px}
+.tc-history-badge{background:#e8e7ed;border-radius:5px;padding:5px 8px}
+.tc-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#746f7c;font-size:14px;margin:0}
+.tc-export{flex-shrink:0}
+.tc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,290px);gap:16px;align-items:start;min-width:0}
+.tc-conversation,.tc-card{background:var(--panel,#f7f7f9);border:1px solid #dedee2;border-radius:12px;min-width:0}
+.tc-conversation{display:flex;flex-direction:column;overflow:hidden}
+.tc-conversation-head{display:flex;gap:9px;align-items:center;padding:15px 18px}
+.tc-conversation-head svg{color:#7959bd}
+.tc-conversation-head h2,.tc-card h2{font-size:16px;font-weight:600;margin:0;line-height:1.4}
+.tc-conversation .ei-history{height:clamp(220px,42vh,460px);padding:10px 18px 18px;gap:16px;display:flex;flex-direction:column;min-width:0;overflow:auto;scrollbar-width:thin}
+.tc-entry{flex-shrink:0;min-width:0}
+.tc-day{font-size:12px;color:#797580;display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.tc-day::before,.tc-day::after{content:'';height:1px;background:#e4e3e8;flex:1}
+.tc-message{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+.tc-avatar{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}
+.tc-avatar img{width:30px;height:30px;object-fit:contain}
+.tc-message-main{min-width:0;display:grid;gap:6px}
+.tc-message-by{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;font-size:14px}
+.tc-message-by strong{font-weight:600;overflow-wrap:anywhere}
+.tc-message-by time{font-size:12px;color:#77727f;margin-left:auto;white-space:nowrap}
+.tc-role{color:#6544a2;background:#eee8fb;font-size:11px;padding:3px 6px;border-radius:4px}
+.tc-message-content{padding:12px 14px;background:#ebebef;border-radius:0 9px 9px 9px;font-size:14px;line-height:1.65;overflow-wrap:anywhere;min-width:0}
+.tc-message-staff .tc-message-content{background:#eae4f8}
+.tc-message-content>p{margin:0;white-space:pre-wrap}
+.tc-message-content pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.tc-message-content img{max-width:100%;height:auto}
+.tc-message-content ul,.tc-message-content ol{padding-left:22px}
+.tc-message-content ul{list-style:disc}.tc-message-content ol{list-style:decimal}
+.tc-sidebar{display:grid;gap:12px;min-width:0}
+.tc-card{padding:15px;display:grid;gap:14px}
+.tc-card dl{display:grid;gap:12px;margin:0}
+.tc-card dl>div{display:grid;gap:4px;min-width:0}
+.tc-card dt{font-size:12px;color:#77727f}
+.tc-card dd{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.tc-actions{display:grid;gap:8px;padding-top:4px}
+.tc-card .button{width:100%;justify-content:center}
+.tc-customer{display:flex;align-items:center;gap:9px;min-width:0;overflow-wrap:anywhere}
+.tc-customer strong{font-size:14px;font-weight:600}
+.tc-danger{padding:10px}
+.tc-state{display:flex;align-items:center;gap:8px;justify-content:center;padding:16px;background:#efeff2;color:#6c6674;font-size:13px}
+.tc-pagination{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;flex-wrap:wrap}
+.tc-empty{color:#77727f;text-align:center;padding:20px}
+.tc-conversation .ticket-reply{border:0;border-top:1px solid #dedee2;border-radius:0;padding:14px 16px;gap:10px;background:transparent;box-shadow:none;margin:0;min-width:0}
+.tc-conversation .ei-editor{margin:0;background:#efeff2;border:0;border-radius:9px}
+.tc-conversation .ei-tools{background:#e9e9ed;border:0;padding:5px 7px;gap:3px}
+.tc-conversation .ei-tools button{display:grid;place-items:center;width:29px;height:29px;border-radius:5px}
+.tc-conversation .ei-tools button:hover,.tc-conversation .ei-tools button[aria-pressed=true]{background:#ded7ec;color:#6947b0}
+.tc-conversation .ei-editor-reply .tiptap{min-height:95px;max-height:190px;padding:12px}
+.tc-conversation .ei-editor-reply.tc-editor-empty .tiptap p:first-child::before{content:'Write a reply…';color:#77727f;float:left;height:0;pointer-events:none}
+.tc-composer-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tc-attach-group{display:flex;align-items:center;gap:7px;min-width:0;flex:1;flex-wrap:wrap}
+.tc-attach-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#686370}
+.tc-composer-actions .button{white-space:nowrap}
+.tc-attachments{display:grid;gap:6px;margin-top:10px}
+.tc-attachment{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;background:#f7f7f9;border-radius:7px;padding:9px 10px}
+.tc-attachment span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.tc-attachment small{white-space:nowrap;color:#706a77}
+.tc-attachment svg{flex-shrink:0}
+@media(max-width:1100px){.tc-layout{grid-template-columns:minmax(0,1fr) minmax(200px,245px)}}
+@media(max-width:850px){.tc-layout{grid-template-columns:minmax(0,1fr)}.tc-sidebar{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.tc-heading{align-items:flex-start}}
+@media(max-width:520px){.tc-heading{flex-direction:column;gap:12px}.tc-sidebar{grid-template-columns:1fr}.tc-conversation .ei-history{padding:10px 12px 12px}.tc-message{grid-template-columns:30px minmax(0,1fr);gap:7px}.tc-avatar{width:30px;height:30px}.tc-message-by time{margin-left:0}.tc-message-content{padding:10px}.tc-conversation .ticket-reply{padding:10px}.tc-attach-name{max-width:110px}}
+.tc-spinner{animation:tc-spin .8s linear infinite}@keyframes tc-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.tc-spinner{animation:none}}
+.tc-attach-group input[hidden]{display:none!important}

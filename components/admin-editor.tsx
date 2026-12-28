@@ -1,4 +1,5 @@
 'use client';
+import {useAdminBulk} from './admin-bulk';
 import { UISearchField } from './ui/search-field';
 import { UIInput } from './ui/input';
 import { UIButton } from './ui/button';
@@ -202,6 +203,8 @@ export function AdminEditor({
     current*20
   );
 
+  const pageRows=filtered.filter(r=>publication==='all'||(publication==='published'?r.published:!r.published));
+  const bulk=useAdminBulk(canRemove?kind as import('@/lib/admin-management-policy').ManagedKind:null,(kind==='pages'?pageRows:visible).map(r=>String(kind==='pages'?r.slug:r.id)));
   const remove=async(r:Row)=>{
     const res=await adminRemove(
       kind,
@@ -535,14 +538,14 @@ export function AdminEditor({
       </EditorFrame>
     }
 
-    {kind==='pages'?(!editing&&<div className="panel catalog-table"><div className="catalog-tools"><UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label="Search pages" placeholder="Search pages" value={query} onChange={e=>setQuery(e.target.value)}/></UISearchField><div className="catalog-segments">{["all","published","draft"].map(v=><UIButton key={v} className={publication===v?"active":""} onClick={()=>setPublication(v)}>{v[0].toUpperCase()+v.slice(1)}</UIButton>)}</div></div><table><thead><tr>{["Page","Slug","Updated","Status","Actions"].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{filtered.filter(r=>publication==="all"||(publication==="published"?r.published:!r.published)).map(r=><tr key={r.slug}><td>{r.title}</td><td>/{r.slug}</td><td>{date(r.updated_at)}</td><td className={r.published?"catalog-positive":""}>{r.published?"Published":"Draft"}</td><td><div className="catalog-actions">{r.published&&<Link href={"/"+r.slug} aria-label="View"><ExternalLink size={17}/></Link>}<UIButton aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton><UIButton className="danger" aria-label="Delete" onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></UIButton></div></td></tr>)}</tbody></table></div>):catalog?(!editing||modal)&&<div className="panel catalog-table">
+    {kind==='pages'?(!editing&&<div className="panel catalog-table"><div className="catalog-tools"><UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label="Search pages" placeholder="Search pages" value={query} onChange={e=>setQuery(e.target.value)}/></UISearchField><div className="catalog-segments">{["all","published","draft"].map(v=><UIButton key={v} className={publication===v?"active":""} onClick={()=>setPublication(v)}>{v[0].toUpperCase()+v.slice(1)}</UIButton>)}</div></div>{bulk.toolbar}<table><thead><tr>{bulk.header}{["Page","Slug","Updated","Status","Actions"].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{filtered.filter(r=>publication==="all"||(publication==="published"?r.published:!r.published)).map(r=><tr key={r.slug}>{bulk.cell(r.slug)}<td>{r.title}</td><td>/{r.slug}</td><td>{date(r.updated_at)}</td><td className={r.published?"catalog-positive":""}>{r.published?"Published":"Draft"}</td><td><div className="catalog-actions">{r.published&&<Link href={"/"+r.slug} aria-label="View"><ExternalLink size={17}/></Link>}<UIButton aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton><UIButton className="danger" aria-label="Delete" onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></UIButton></div></td></tr>)}</tbody></table></div>):catalog?(!editing||modal)&&<div className="panel catalog-table">
       <div className="catalog-tools"><UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label={'Search '+kind} placeholder={'Search '+kind} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></UISearchField>
       {kind==='products'&&<div className="catalog-segments">{['all','published','draft'].map(v=><UIButton key={v} type="button" aria-pressed={publication===v} className={publication===v?'active':''} onClick={()=>{setPublication(v);setPage(1);}}>{v[0].toUpperCase()+v.slice(1)}</UIButton>)}</div>}
       {!scopedProductId&&['releases','addons'].includes(kind)&&<AdminSelect aria-label="Filter by product" value={productFilter} onChange={e=>{setProductFilter(e.target.value);setPage(1);}}><option value="">All products</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</AdminSelect>}</div>
-      <table><thead><tr>{(kind==='products'?['Product','Category','Price','Status','Actions']:kind==='categories'?['Category','Slug','Products','Actions']:kind==='releases'?['Product / Version','Released','Status','Actions']:['Add-on','Version','Price','Status','Actions']).map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
-      {visible.map(r=><tr key={r.id||r.product_id+':'+r.addon_id}>
+      {bulk.toolbar}<table><thead><tr>{bulk.header}{(kind==='products'?['Product','Category','Price','Status','Actions']:kind==='categories'?['Category','Slug','Products','Actions']:kind==='releases'?['Product / Version','Released','Status','Actions']:['Add-on','Version','Price','Status','Actions']).map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
+      {visible.map(r=><tr key={r.id||r.product_id+':'+r.addon_id}>{bulk.cell(r.id)}
       {kind==='products'?<><td>{r.title}</td><td>{categoryName(r.category_id)}</td><td>{money(r.price_cents)}</td><td className={r.published?'catalog-positive':'muted'}>{r.published?'Published':'Draft'}</td></>:kind==='categories'?<><td><span className="catalog-name"><Folder size={17}/>{r.name}</span></td><td>{r.slug}</td><td>{products.filter(p=>p.category_id===r.id).length}</td></>:kind==='releases'?<><td>{nameFor(r.product_id)} · {r.version}</td><td>{date(r.created_at)}</td><td className={latest(r)?'catalog-positive':'muted'}>{latest(r)?'Latest':'Previous'}</td></>:<><td>{r.title}</td><td>{r.version}</td><td>{money(r.price_cents)}</td><td>{r.published?'Published':'Draft'}</td></>}
-      <td><div className="catalog-actions">{kind==='products'&&r.published&&<Link title="View product" aria-label="View product" href={'/products/'+(categories.find(c=>c.id===r.category_id)?.slug||'')+'/'+r.slug}><ExternalLink size={17}/></Link>}{kind==='categories'&&<Link title="View category" aria-label="View category" href={'/products/'+r.slug}><ExternalLink size={17}/></Link>}{canEdit&&<UIButton type="button" title="Edit" aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton>}{canRemove&&<UIButton type="button" className="danger" title={kind==='products'?'Unpublish':'Remove'} aria-label={kind==='products'?'Unpublish':'Remove'} onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></UIButton>}</div></td></tr>)}
+      <td><div className="catalog-actions">{kind==='products'&&r.published&&<Link title="View product" aria-label="View product" href={'/products/'+(categories.find(c=>c.id===r.category_id)?.slug||'')+'/'+r.slug}><ExternalLink size={17}/></Link>}{kind==='categories'&&<Link title="View category" aria-label="View category" href={'/products/'+r.slug}><ExternalLink size={17}/></Link>}{canEdit&&<UIButton type="button" title="Edit" aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton>}{canRemove&&<UIButton type="button" className="danger" title={kind==='products'?'Unpublish':'Remove'} aria-label={kind==='products'?'Unpublish':'Remove'} onClick={()=>['products','addons'].includes(kind)?setConfirmRemove(r):bulk.one(r.id)}><Trash2 size={17}/></UIButton>}{['products','addons'].includes(kind)&&<UIButton type="button" className="danger" title="Delete permanently" aria-label="Delete permanently" onClick={()=>bulk.one(r.id)}>Delete</UIButton>}</div></td></tr>)}
       </tbody></table>{!visible.length&&<div className="empty">No records found.</div>}{pageCount>1&&<div className="pagination"><UIButton className="button secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</UIButton><span>Page {current} of {pageCount}</span><UIButton className="button secondary" disabled={current===pageCount} onClick={()=>setPage(current+1)}>Next</UIButton></div>}</div>:<div className="panel table-wrap">
 
       <div className="admin-table-tools">
@@ -563,10 +566,10 @@ export function AdminEditor({
 
       </div>
 
-      <table>
+      {bulk.toolbar}<table>
 
         <thead>
-          <tr>
+          <tr>{bulk.header}
             <th>
               {kind==='customers'
                 ?'Username'
@@ -595,7 +598,7 @@ export function AdminEditor({
               }
             >
 
-              <td>{recordName(r)}{kind==='pages'&&<div className="muted cms-slug">/{r.slug}</div>}</td>
+              {bulk.cell(kind==='pages'?r.slug:r.id)}<td>{recordName(r)}{kind==='pages'&&<div className="muted cms-slug">/{r.slug}</div>}</td>
 
               <td className="table-description">
                 {kind==='pages'?(r.updated_at?new Date(r.updated_at).toISOString().slice(0,10):'—'):recordDetails(r)}
@@ -633,6 +636,7 @@ export function AdminEditor({
                       </UIButton>
                     }
 
+                    {kind==='coupons'&&<UIButton className="text-link admin-bulk-danger" type="button" onClick={()=>bulk.one(r.id)}>Delete</UIButton>}
                     {kind==='orders'&&
                       <Link
                         className="text-link"
@@ -688,6 +692,7 @@ export function AdminEditor({
     </div>
 
     }
+    {bulk.confirmation}
     {confirmRemove&&
       <RemoveDialog
         kind={kind}
