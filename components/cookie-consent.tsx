@@ -1,4 +1,6 @@
 'use client';
+import { UIButton } from './ui/button';
+
 import {useEffect,useState,useRef} from 'react';
 import {Cookie} from 'lucide-react';
 import Link from 'next/link';
@@ -15,5 +17,5 @@ export function CookieConsent(){
  },[]);
  function finish(allow:boolean){try{saveConsent(allow);}catch{/* Storage may be disabled; dismiss for this visit. */}setOpen(false);}
  if(!open)return null;
- return <section className="cookie-panel" aria-labelledby="cookie-heading"><h2 id="cookie-heading" ref={heading} tabIndex={-1}><Cookie size={19}/> Cookies</h2><p>We use essential cookies and optional storage for browsing preferences, recently viewed products and store analytics. Learn more in our <Link href="/privacy">Privacy policy</Link>.</p><div className="cookie-actions"><button type="button" className="cookie-reject" onClick={()=>finish(false)}>Reject optional</button><button type="button" className="cookie-confirm" onClick={()=>finish(true)}>Accept all</button></div></section>;
+ return <section className="cookie-panel" aria-labelledby="cookie-heading"><h2 id="cookie-heading" ref={heading} tabIndex={-1}><Cookie size={19}/> Cookies</h2><p>We use essential cookies and optional storage for browsing preferences, recently viewed products and store analytics. Learn more in our <Link href="/privacy">Privacy policy</Link>.</p><div className="cookie-actions"><UIButton type="button" className="cookie-reject" onClick={()=>finish(false)}>Reject optional</UIButton><UIButton type="button" className="cookie-confirm" onClick={()=>finish(true)}>Accept all</UIButton></div></section>;
 }

@@ -12,13 +12,12 @@
 .admin-shell .check-label input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:white;transition:transform .15s}
 .admin-shell .check-label input[type=checkbox]:checked::after{transform:translateX(16px)}
 .af-select{position:relative;min-width:0}
-.admin-shell .af-select .af-validation{position:absolute!important;opacity:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;pointer-events:none}
 .af-select>button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#EFEFF2;border:1px solid #D4D4DA;border-radius:7px;text-align:left}
 .af-options{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:160px;z-index:50;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:8px;padding:4px;max-height:240px;overflow:auto;box-shadow:0 8px 18px #211B3012}
 .af-options button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:9px;border-radius:5px}
 .af-options button[aria-selected=true]{background:#A78BFA}
 .af-options button:focus-visible{outline:2px solid #6947B0}
-.admin-shell .button.secondary{border:2px solid #D4D4DA}
+.admin-shell .button.secondary{border:1px solid #D4D4DA}
 .admin-shell .catalog-editor.releases,.admin-shell .catalog-editor.addons{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:#F7F7F9;padding:20px;border:1px solid #DEDEE2;border-radius:12px}
 .af-notice .commerce-detail{display:grid;grid-template-columns:1fr;background:#F7F7F9;border:1px solid #DEDEE2;border-radius:12px;padding:16px;gap:12px}
 .af-notice .commerce-card{border:0;padding:0;background:transparent}
@@ -69,14 +68,14 @@
 .af-ticket .ei-conversation{height:clamp(520px,calc(100dvh - 160px),900px)}
 .af-ticket .ei-conversation .ei-reply{position:static!important;flex-shrink:0}
 .admin-shell .content-form-heading .form-actions button{background:#A78BFA}
-.admin-shell .content-form-heading .form-actions .secondary{background:#F7F7F9;border:2px solid #D4D4DA}
+.admin-shell .content-form-heading .form-actions .secondary{background:#F7F7F9;border:1px solid #D4D4DA}
 
 /* ===== Forms ===== */
 /* Admin-only form normalization. Keep storefront and editor internals untouched. */
 .admin-shell .content-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;padding:20px;margin:0 0 20px;align-items:start}
 .admin-shell .content-admin-form > :is(h2,.rich-editor-field,fieldset,details,.form-actions,.asset-upload){grid-column:1/-1;min-width:0}
 .admin-shell .content-admin-form > h2{margin:0;font-size:20px;line-height:1.35;font-weight:600}
-.admin-shell :is(.content-admin-form,.admin-form) label:not(.check-label){display:flex;flex-direction:column;align-items:stretch;gap:7px;font-size:14px;font-weight:500;min-width:0}
+.admin-shell :is(.content-admin-form,.admin-form) label:not(.check-label):not(.ember-ui-search){display:flex;flex-direction:column;align-items:stretch;gap:7px;font-size:14px;font-weight:500;min-width:0}
 .admin-shell :is(.content-admin-form,.admin-form) label > :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){width:100%;min-width:0;font-size:14px;min-height:42px}
 .admin-shell .content-admin-form textarea{min-height:100px;resize:vertical}
 .admin-shell .content-admin-form .check-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;margin:0;min-height:24px}

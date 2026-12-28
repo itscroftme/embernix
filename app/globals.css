@@ -251,7 +251,7 @@ select{max-width:100%}
 .auth-card{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px;display:grid;gap:12px}
 .auth-card h1{font-size:27px}
 .form-stack{display:flex;flex-direction:column;gap:15px;margin-top:10px}
-.form-stack label:not(.check-label){display:grid;gap:6px;font-size:13px;font-weight:550}
+.form-stack label:not(.check-label):not(.ember-ui-search){display:grid;gap:6px;font-size:13px;font-weight:550}
 .form-stack input:not([type=checkbox]),.form-stack select,.form-stack textarea{width:100%}
 .form-stack textarea{min-height:110px;resize:vertical}
 .password-field{position:relative}

@@ -1,4 +1,9 @@
 'use client';
+import { UISearchField } from './ui/search-field';
+import { UIButton } from './ui/button';
+import { UIInput } from './ui/input';
+import { UIDialog } from './ui/dialog';
+
 import {useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {Archive,Eye,Pencil,Plus,Search,X} from 'lucide-react';
@@ -103,9 +108,9 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
         <div className="content-form-heading ann-editor-heading">
           <h2>{editor==='new'?'Create announcement':'Edit announcement'}</h2>
           <div className="form-actions">
-            <button type="button" className="button secondary" onClick={()=>previewDialog.current?.showModal()}><Eye size={16}/>Preview</button>
-            <button type="button" className="button secondary" disabled={busy} onClick={()=>setEditor(null)}>Cancel</button>
-            <button type="submit" className="button primary" disabled={busy}>{busy?'Saving…':form.status==='draft'?'Save draft':'Save announcement'}</button>
+            <UIButton type="button" className="button secondary" onClick={()=>previewDialog.current?.showModal()}><Eye size={16}/>Preview</UIButton>
+            <UIButton type="button" className="button secondary" disabled={busy} onClick={()=>setEditor(null)}>Cancel</UIButton>
+            <UIButton type="submit" className="button primary" disabled={busy}>{busy?'Saving…':form.status==='draft'?'Save draft':'Save announcement'}</UIButton>
           </div>
         </div>
         <div className="ann-editor-controls">
@@ -115,10 +120,10 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
         {tab===editorTabs[0]&&<section className="content-card ann-editor-card">
           <h3>{isStrip?'Website strip':form.placement==='both'?'Announcement content':'Dashboard announcement'}</h3>
           <div className="ann-fields-grid">
-            {!isStrip&&<label className="ann-full-field">{form.placement==='both'?'Dashboard title':'Title'}<input required maxLength={120} value={form.title} onChange={e=>change('title',e.target.value)} placeholder="Winter sale"/></label>}
+            {!isStrip&&<label className="ann-full-field">{form.placement==='both'?'Dashboard title':'Title'}<UIInput required maxLength={120} value={form.title} onChange={e=>change('title',e.target.value)} placeholder="Winter sale"/></label>}
             <label className="ann-full-field">{isStrip?'Announcement text':form.placement==='both'?'Message (both placements)':'Message'}<textarea className={isStrip?'ann-strip-message':undefined} required rows={isStrip?2:4} maxLength={limit} value={form.message} onChange={e=>change('message',e.target.value)} placeholder={isStrip?'e.g. Winter sale is live — save 20% on every theme.':'Write your announcement.'}/><small className={`ann-count${form.message.length>limit?' ann-invalid':''}`}>{form.message.length}/{limit}</small></label>
-            <label>Link text (optional)<input maxLength={60} value={form.action_text} onChange={e=>change('action_text',e.target.value)} placeholder="Explore products"/></label>
-            <label>Link URL (optional)<input maxLength={2048} value={form.action_url} onChange={e=>change('action_url',e.target.value)} placeholder="/products or https://…"/></label>
+            <label>Link text (optional)<UIInput maxLength={60} value={form.action_text} onChange={e=>change('action_text',e.target.value)} placeholder="Explore products"/></label>
+            <label>Link URL (optional)<UIInput maxLength={2048} value={form.action_url} onChange={e=>change('action_url',e.target.value)} placeholder="/products or https://…"/></label>
           </div>
         </section>}
         {tab===editorTabs[1]&&<section className="content-card ann-editor-card">
@@ -128,31 +133,31 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
             <div className="ann-field"><span>Show to</span><AdminSelect aria-label="Show to" value={form.audience} onChange={e=>change('audience',e.target.value as Form['audience'])}>{audiences.map(v=><option key={v} value={v} disabled={v==='guests'&&form.placement!=='website'}>{audienceLabels[v]}{v==='guests'&&form.placement!=='website'?' (website only)':''}</option>)}</AdminSelect></div>
             {form.audience==='owners'&&<div className="ann-field ann-full-field"><span>Product</span><AdminSelect aria-label="Product" required value={form.target_product_id} onChange={e=>change('target_product_id',e.target.value)}><option value="">Select product</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</AdminSelect></div>}
             {form.audience==='guests'&&form.placement!=='website'&&<small className="ann-help ann-invalid ann-full-field">Guests can only see the website strip. Select a different audience or announcement type.</small>}
-            <label className="check-label ann-switch"><input type="checkbox" checked={form.show_icon} onChange={e=>change('show_icon',e.target.checked)}/>Show announcement icon</label>
-            <label className="check-label ann-switch"><input type="checkbox" checked={form.dismissible} onChange={e=>change('dismissible',e.target.checked)}/>Allow dismissal</label>
+            <label className="check-label ann-switch"><UIInput type="checkbox" checked={form.show_icon} onChange={e=>change('show_icon',e.target.checked)}/>Show announcement icon</label>
+            <label className="check-label ann-switch"><UIInput type="checkbox" checked={form.dismissible} onChange={e=>change('dismissible',e.target.checked)}/>Allow dismissal</label>
           </div>
         </section>}
         {tab===editorTabs[2]&&<section className="content-card ann-editor-card">
           <h3>Publication settings</h3>
           <div className="ann-fields-grid">
             <div className="ann-field"><span>Status</span><AdminSelect aria-label="Status" value={form.status} onChange={e=>change('status',e.target.value as Form['status'])}>{statuses.map(v=><option key={v} value={v}>{statusLabels[v]}</option>)}</AdminSelect></div>
-            <label>Priority<input type="number" min={0} max={100} step={1} required value={form.priority} onChange={e=>change('priority',e.target.value)}/><small className="ann-help">Higher numbers display first (0–100).</small></label>
-            <label>Start (optional)<input type="datetime-local" value={form.starts_at} onChange={e=>change('starts_at',e.target.value)}/></label>
-            <label>End (optional)<input type="datetime-local" value={form.ends_at} onChange={e=>change('ends_at',e.target.value)}/></label>
+            <label>Priority<UIInput type="number" min={0} max={100} step={1} required value={form.priority} onChange={e=>change('priority',e.target.value)}/><small className="ann-help">Higher numbers display first (0–100).</small></label>
+            <label>Start (optional)<UIInput type="datetime-local" value={form.starts_at} onChange={e=>change('starts_at',e.target.value)}/></label>
+            <label>End (optional)<UIInput type="datetime-local" value={form.ends_at} onChange={e=>change('ends_at',e.target.value)}/></label>
             <small className="ann-help ann-full-field">Dates use your device's local time. Leave the start or end blank for immediate or indefinite publishing.</small>
           </div>
         </section>}
       </form>
-      <dialog ref={previewDialog} className="content-dialog ann-preview-dialog" aria-labelledby="ann-preview-title">
-        <div className="ann-preview-heading"><h3 id="ann-preview-title">Announcement preview</h3><button type="button" className="ann-close-preview" aria-label="Close preview" onClick={()=>previewDialog.current?.close()}><X size={20}/></button></div>
+      <UIDialog ref={previewDialog} className="content-dialog ann-preview-dialog" aria-labelledby="ann-preview-title">
+        <div className="ann-preview-heading"><h3 id="ann-preview-title">Announcement preview</h3><UIButton type="button" className="ann-close-preview" aria-label="Close preview" onClick={()=>previewDialog.current?.close()}><X size={20}/></UIButton></div>
         {form.placement!=='dashboard'&&<div className="ann-preview"><small>Website strip</small><div className="ann-preview-frame"><AnnouncementBanner announcement={demo} surface="website" preview/></div></div>}
         {form.placement!=='website'&&<div className="ann-preview"><small>Client dashboard</small><AnnouncementBanner announcement={demo} surface="dashboard" preview/></div>}
-      </dialog>
+      </UIDialog>
     </>:<>
-      <div className="admin-table-tools"><h1>Announcements</h1><button className="button primary" type="button" disabled={busy} onClick={()=>edit('new')}><Plus size={17}/>Create announcement</button></div>
+      <div className="admin-table-tools"><h1>Announcements</h1><UIButton className="button primary" type="button" disabled={busy} onClick={()=>edit('new')}><Plus size={17}/>Create announcement</UIButton></div>
       <section className="panel catalog-table ann-list">
         <div className="catalog-tools ann-list-toolbar">
-          <label className="catalog-search"><Search size={17}/><input aria-label="Search announcements" placeholder="Search announcements..." value={q} onChange={e=>setQ(e.target.value)}/></label>
+          <UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label="Search announcements" placeholder="Search announcements..." value={q} onChange={e=>setQ(e.target.value)}/></UISearchField>
           <div className="ann-filter"><AdminSelect aria-label="Filter by placement" value={placement} onChange={e=>setPlacement(e.target.value)}><option value="all">All placements</option><option value="website">Website strip</option><option value="dashboard">Client dashboard</option><option value="both">Both placements</option></AdminSelect></div>
           <div className="ann-filter"><AdminSelect aria-label="Filter by status" value={filter} onChange={e=>setFilter(e.target.value)}>{['all','active','scheduled','draft','expired','archived'].map(v=><option key={v} value={v}>{v==='all'?'All statuses':v[0].toUpperCase()+v.slice(1)}</option>)}</AdminSelect></div>
         </div>
@@ -167,7 +172,7 @@ export function AdminAnnouncements({rows,products,initialTime}:{rows:Announcemen
               <td><span className={`af-status ann-status-${status}`}>{status}</span></td>
               <td><small>{r.starts_at?formatDate(r.starts_at):'Immediately'}</small><small>{r.ends_at?'Until '+formatDate(r.ends_at):'No end date'}</small></td>
               <td>{r.priority}</td>
-              <td><div className="catalog-actions"><button type="button" disabled={busy} className="content-action" aria-label={'Edit '+announcementLabel(r)} title="Edit" onClick={()=>edit(r)}><Pencil size={17}/></button>{r.status!=='archived'&&<button type="button" disabled={busy} className="content-action" title="Archive" aria-label={'Archive '+announcementLabel(r)} onClick={()=>void archive(r)}><Archive size={17}/></button>}</div></td>
+              <td><div className="catalog-actions"><UIButton type="button" disabled={busy} className="content-action" aria-label={'Edit '+announcementLabel(r)} title="Edit" onClick={()=>edit(r)}><Pencil size={17}/></UIButton>{r.status!=='archived'&&<UIButton type="button" disabled={busy} className="content-action" title="Archive" aria-label={'Archive '+announcementLabel(r)} onClick={()=>void archive(r)}><Archive size={17}/></UIButton>}</div></td>
             </tr>})}
           </tbody>
         </table></div>

@@ -1,4 +1,9 @@
 'use client';
+import { UISearchField } from './ui/search-field';
+import { UIInput } from './ui/input';
+import { UIButton } from './ui/button';
+import { UIDialog } from './ui/dialog';
+
 
 import {ProductDiscordRole} from './product-discord-role';
 import type {ProductDiscordSettings} from '@/lib/product-discord';
@@ -85,7 +90,7 @@ export function AdminEditor({
   )=>
     <label key={name}>
       {label}
-      <input
+      <UIInput
         name={name}
         type={type}
         value={catalog&&name==='slug'?slug:undefined}
@@ -116,7 +121,7 @@ export function AdminEditor({
     defaultValue=false
   )=>
     <label className="check-label">
-      <input
+      <UIInput
         type="checkbox"
         name={name}
         defaultChecked={
@@ -256,7 +261,7 @@ export function AdminEditor({
       </h1>
 
       {canCreate&&
-        <button
+        <UIButton
           className="button primary"
           onClick={()=>{
             startEdit(scopedProductId?{product_id:scopedProductId}:{});
@@ -267,7 +272,7 @@ export function AdminEditor({
           {kind==='notifications'
             ?'Create notification'
             :'Add '+labels[kind]}
-        </button>
+        </UIButton>
       }
     </div>
 
@@ -351,16 +356,16 @@ export function AdminEditor({
           {editing.id||editing.slug?'Edit':'Create'} {labels[kind]}
         </h2>        <div className="form-actions">
 
-          <button
+          <UIButton
             type="button"
             className="button secondary"
             onClick={()=>setEditing(null)}
             disabled={busy}
           >
             Cancel
-          </button>
+          </UIButton>
 
-          <button
+          <UIButton
             className="button primary"
             disabled={busy}
           >
@@ -370,11 +375,11 @@ export function AdminEditor({
               ?'Send notification'
               :'Save'
             }
-          </button>
+          </UIButton>
 
         </div></div>
 
-        <input
+        <UIInput
           type="hidden"
           name="id"
           value={kind==='pages'?editing.slug||'':editing.id||''}
@@ -421,7 +426,7 @@ export function AdminEditor({
             </p>
             :
             <>
-              {scopedProductId?<input type="hidden" name="product_id" value={scopedProductId}/>:select('product_id','Product',products)}
+              {scopedProductId?<UIInput type="hidden" name="product_id" value={scopedProductId}/>:select('product_id','Product',products)}
               {field('version','Version','text',undefined,true)}
 
               <AssetUpload
@@ -438,7 +443,7 @@ export function AdminEditor({
         </>}
 
         {kind==='addons'&&<>
-          {scopedProductId?<input type="hidden" name="product_id" value={scopedProductId}/>:select('product_id','Base product',products)}
+          {scopedProductId?<UIInput type="hidden" name="product_id" value={scopedProductId}/>:select('product_id','Base product',products)}
           {field('title','Name','text',undefined,true)}
           {field('price','Price (USD)','number',Number(editing.price_cents??0)/100,true)}
           {field('version','Version','text',undefined,true)}
@@ -488,7 +493,7 @@ export function AdminEditor({
 
         {kind==='pages'&&<><EditorTabs tabs={['Content','Publishing','SEO']} value={editorTab} onChange={setEditorTab}/><div className="content-columns af-tab-grid"><div className="content-column"><section className="content-card" data-editor-tab="Content" hidden={editorTab!=="Content"}><h3>Page information</h3>
           {field('title','Page title','text',undefined,true)}
-          <label>URL slug<input name="slug" value={slug} onChange={e=>{setSlugEdited(true);setSlug(e.target.value)}} required readOnly={!!editing.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label></section><section className="content-card" data-editor-tab="Content" hidden={editorTab!=="Content"}>
+          <label>URL slug<UIInput name="slug" value={slug} onChange={e=>{setSlugEdited(true);setSlug(e.target.value)}} required readOnly={!!editing.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label></section><section className="content-card" data-editor-tab="Content" hidden={editorTab!=="Content"}>
           <RichEditor initial={editing.body_json} legacy={editing.body||''} fieldName="body" label="Content" /></section></div><div className="content-column"><section className="content-card" data-editor-tab="Publishing" hidden={editorTab!=="Publishing"}><h3>Publishing</h3>{check('published','Published')}{editing.slug&&editing.published&&<Link href={'/'+editing.slug} className="button secondary">View page</Link>}</section><section className="content-card" data-editor-tab="SEO" hidden={editorTab!=="SEO"}><h3>SEO settings</h3>
             {field('seo_title','SEO title')}{area('seo_description','SEO description',320)}{check('seo_index','Allow search engine indexing',true)}</section></div></div></>}
 
@@ -503,7 +508,7 @@ export function AdminEditor({
 
         {kind==='coupons'&&<>
 
-          <label>Coupon code<div className="catalog-tools"><input name="code" defaultValue={editing.code||''} required/><button type="button" className="button secondary" onClick={e=>{const input=e.currentTarget.form?.elements.namedItem('code') as HTMLInputElement|null;if(input)input.value='SAVE-'+crypto.randomUUID().slice(0,8).toUpperCase()}}>Generate</button></div></label>
+          <label>Coupon code<div className="catalog-tools"><UIInput name="code" defaultValue={editing.code||''} required/><UIButton type="button" className="button secondary" onClick={e=>{const input=e.currentTarget.form?.elements.namedItem('code') as HTMLInputElement|null;if(input)input.value='SAVE-'+crypto.randomUUID().slice(0,8).toUpperCase()}}>Generate</UIButton></div></label>
 
           {field(
             'percent_off',
@@ -526,23 +531,23 @@ export function AdminEditor({
 
 
       </form>
-      {embedded&&<div className="panel form-stack admin-form catalog-editor"><div className="af-heading"><h2>Edit {editing.title}</h2><button type="button" className="button secondary" onClick={()=>setEditing(null)}>Close</button></div><EditorTabs tabs={["General","Content","Pricing","Media","Navigation","SEO","Releases","Add-ons"]} value={editorTab} onChange={setEditorTab}/><AdminEditor key={editing.id+editorTab} kind={editorTab==='Releases'?'releases':'addons'} rows={(editorTab==='Releases'?releaseRows:addonRows).filter(r=>r.product_id===editing.id)} categories={categories} products={products} scopedProductId={editing.id}/></div>}
+      {embedded&&<div className="panel form-stack admin-form catalog-editor"><div className="af-heading"><h2>Edit {editing.title}</h2><UIButton type="button" className="button secondary" onClick={()=>setEditing(null)}>Close</UIButton></div><EditorTabs tabs={["General","Content","Pricing","Media","Navigation","SEO","Releases","Add-ons"]} value={editorTab} onChange={setEditorTab}/><AdminEditor key={editing.id+editorTab} kind={editorTab==='Releases'?'releases':'addons'} rows={(editorTab==='Releases'?releaseRows:addonRows).filter(r=>r.product_id===editing.id)} categories={categories} products={products} scopedProductId={editing.id}/></div>}
       </EditorFrame>
     }
 
-    {kind==='pages'?(!editing&&<div className="panel catalog-table"><div className="catalog-tools"><label className="catalog-search"><Search size={17}/><input aria-label="Search pages" placeholder="Search pages" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="catalog-segments">{["all","published","draft"].map(v=><button key={v} className={publication===v?"active":""} onClick={()=>setPublication(v)}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div></div><table><thead><tr>{["Page","Slug","Updated","Status","Actions"].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{filtered.filter(r=>publication==="all"||(publication==="published"?r.published:!r.published)).map(r=><tr key={r.slug}><td>{r.title}</td><td>/{r.slug}</td><td>{date(r.updated_at)}</td><td className={r.published?"catalog-positive":""}>{r.published?"Published":"Draft"}</td><td><div className="catalog-actions">{r.published&&<Link href={"/"+r.slug} aria-label="View"><ExternalLink size={17}/></Link>}<button aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></button><button className="danger" aria-label="Delete" onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></button></div></td></tr>)}</tbody></table></div>):catalog?(!editing||modal)&&<div className="panel catalog-table">
-      <div className="catalog-tools"><label className="catalog-search"><Search size={17}/><input aria-label={'Search '+kind} placeholder={'Search '+kind} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label>
-      {kind==='products'&&<div className="catalog-segments">{['all','published','draft'].map(v=><button key={v} type="button" aria-pressed={publication===v} className={publication===v?'active':''} onClick={()=>{setPublication(v);setPage(1);}}>{v[0].toUpperCase()+v.slice(1)}</button>)}</div>}
+    {kind==='pages'?(!editing&&<div className="panel catalog-table"><div className="catalog-tools"><UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label="Search pages" placeholder="Search pages" value={query} onChange={e=>setQuery(e.target.value)}/></UISearchField><div className="catalog-segments">{["all","published","draft"].map(v=><UIButton key={v} className={publication===v?"active":""} onClick={()=>setPublication(v)}>{v[0].toUpperCase()+v.slice(1)}</UIButton>)}</div></div><table><thead><tr>{["Page","Slug","Updated","Status","Actions"].map(v=><th key={v}>{v}</th>)}</tr></thead><tbody>{filtered.filter(r=>publication==="all"||(publication==="published"?r.published:!r.published)).map(r=><tr key={r.slug}><td>{r.title}</td><td>/{r.slug}</td><td>{date(r.updated_at)}</td><td className={r.published?"catalog-positive":""}>{r.published?"Published":"Draft"}</td><td><div className="catalog-actions">{r.published&&<Link href={"/"+r.slug} aria-label="View"><ExternalLink size={17}/></Link>}<UIButton aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton><UIButton className="danger" aria-label="Delete" onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></UIButton></div></td></tr>)}</tbody></table></div>):catalog?(!editing||modal)&&<div className="panel catalog-table">
+      <div className="catalog-tools"><UISearchField className="catalog-search"><Search aria-hidden="true" size={17}/><UIInput aria-label={'Search '+kind} placeholder={'Search '+kind} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></UISearchField>
+      {kind==='products'&&<div className="catalog-segments">{['all','published','draft'].map(v=><UIButton key={v} type="button" aria-pressed={publication===v} className={publication===v?'active':''} onClick={()=>{setPublication(v);setPage(1);}}>{v[0].toUpperCase()+v.slice(1)}</UIButton>)}</div>}
       {!scopedProductId&&['releases','addons'].includes(kind)&&<AdminSelect aria-label="Filter by product" value={productFilter} onChange={e=>{setProductFilter(e.target.value);setPage(1);}}><option value="">All products</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</AdminSelect>}</div>
       <table><thead><tr>{(kind==='products'?['Product','Category','Price','Status','Actions']:kind==='categories'?['Category','Slug','Products','Actions']:kind==='releases'?['Product / Version','Released','Status','Actions']:['Add-on','Version','Price','Status','Actions']).map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>
       {visible.map(r=><tr key={r.id||r.product_id+':'+r.addon_id}>
       {kind==='products'?<><td>{r.title}</td><td>{categoryName(r.category_id)}</td><td>{money(r.price_cents)}</td><td className={r.published?'catalog-positive':'muted'}>{r.published?'Published':'Draft'}</td></>:kind==='categories'?<><td><span className="catalog-name"><Folder size={17}/>{r.name}</span></td><td>{r.slug}</td><td>{products.filter(p=>p.category_id===r.id).length}</td></>:kind==='releases'?<><td>{nameFor(r.product_id)} · {r.version}</td><td>{date(r.created_at)}</td><td className={latest(r)?'catalog-positive':'muted'}>{latest(r)?'Latest':'Previous'}</td></>:<><td>{r.title}</td><td>{r.version}</td><td>{money(r.price_cents)}</td><td>{r.published?'Published':'Draft'}</td></>}
-      <td><div className="catalog-actions">{kind==='products'&&r.published&&<Link title="View product" aria-label="View product" href={'/products/'+(categories.find(c=>c.id===r.category_id)?.slug||'')+'/'+r.slug}><ExternalLink size={17}/></Link>}{kind==='categories'&&<Link title="View category" aria-label="View category" href={'/products/'+r.slug}><ExternalLink size={17}/></Link>}{canEdit&&<button type="button" title="Edit" aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></button>}{canRemove&&<button type="button" className="danger" title={kind==='products'?'Unpublish':'Remove'} aria-label={kind==='products'?'Unpublish':'Remove'} onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></button>}</div></td></tr>)}
-      </tbody></table>{!visible.length&&<div className="empty">No records found.</div>}{pageCount>1&&<div className="pagination"><button className="button secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>Page {current} of {pageCount}</span><button className="button secondary" disabled={current===pageCount} onClick={()=>setPage(current+1)}>Next</button></div>}</div>:<div className="panel table-wrap">
+      <td><div className="catalog-actions">{kind==='products'&&r.published&&<Link title="View product" aria-label="View product" href={'/products/'+(categories.find(c=>c.id===r.category_id)?.slug||'')+'/'+r.slug}><ExternalLink size={17}/></Link>}{kind==='categories'&&<Link title="View category" aria-label="View category" href={'/products/'+r.slug}><ExternalLink size={17}/></Link>}{canEdit&&<UIButton type="button" title="Edit" aria-label="Edit" onClick={()=>startEdit(r)}><Pencil size={17}/></UIButton>}{canRemove&&<UIButton type="button" className="danger" title={kind==='products'?'Unpublish':'Remove'} aria-label={kind==='products'?'Unpublish':'Remove'} onClick={()=>setConfirmRemove(r)}><Trash2 size={17}/></UIButton>}</div></td></tr>)}
+      </tbody></table>{!visible.length&&<div className="empty">No records found.</div>}{pageCount>1&&<div className="pagination"><UIButton className="button secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</UIButton><span>Page {current} of {pageCount}</span><UIButton className="button secondary" disabled={current===pageCount} onClick={()=>setPage(current+1)}>Next</UIButton></div>}</div>:<div className="panel table-wrap">
 
       <div className="admin-table-tools">
 
-        <input
+        <UIInput
           aria-label="Search records"
           placeholder={'Search '+kind}
           value={query}
@@ -603,19 +608,19 @@ export function AdminEditor({
                   <div className="table-actions">
 
                     {canEdit&&
-                      <button
+                      <UIButton
                         className="text-link"
                         onClick={()=>{
                           startEdit(r);
                         }}
                       >
                         Edit
-                      </button>
+                      </UIButton>
                     }
 
                     {kind==='pages'&&r.published&&<Link className="text-link" href={'/'+r.slug} target="_blank" rel="noopener">View</Link>}
 {canRemove&&
-                      <button
+                      <UIButton
                         className="text-link muted"
                         onClick={()=>setConfirmRemove(r)}
                       >
@@ -625,7 +630,7 @@ export function AdminEditor({
                           ?'Deactivate'
                           :kind==='pages'?'Delete':'Remove'
                         }
-                      </button>
+                      </UIButton>
                     }
 
                     {kind==='orders'&&
@@ -657,25 +662,25 @@ export function AdminEditor({
       {pageCount>1&&
         <div className="pagination">
 
-          <button
+          <UIButton
             className="button secondary"
             disabled={current===1}
             onClick={()=>setPage(current-1)}
           >
             Previous
-          </button>
+          </UIButton>
 
           <span>
             Page {current} of {pageCount}
           </span>
 
-          <button
+          <UIButton
             className="button secondary"
             disabled={current===pageCount}
             onClick={()=>setPage(current+1)}
           >
             Next
-          </button>
+          </UIButton>
 
         </div>
       }
@@ -697,7 +702,7 @@ export function AdminEditor({
   </>
 }
 
-function EditorFrame({modal,dialogRef,close,children}:{modal:boolean;dialogRef:React.RefObject<HTMLDialogElement|null>;close:()=>void;children:React.ReactNode}){return modal?<dialog ref={dialogRef} className="catalog-modal" onCancel={e=>{e.preventDefault();close();}}>{children}</dialog>:<>{children}</>;}
+function EditorFrame({modal,dialogRef,close,children}:{modal:boolean;dialogRef:React.RefObject<HTMLDialogElement|null>;close:()=>void;children:React.ReactNode}){return modal?<UIDialog ref={dialogRef} className="catalog-modal" onCancel={e=>{e.preventDefault();close();}}>{children}</UIDialog>:<>{children}</>;}
 
 function RemoveDialog({
   kind,
@@ -736,7 +741,7 @@ function RemoveDialog({
       :kind==='pages'?'This page and its content will be permanently deleted.':kind==='releases'?'This release will no longer be downloadable. Customer ownership and stored files will remain.':'Remove this add-on from sale? Its record and stored files will be retained.';
 
   return (
-    <dialog
+    <UIDialog
       ref={ref}
       className="confirm-dialog"
       onCancel={e=>{
@@ -756,7 +761,7 @@ function RemoveDialog({
 
       <div className="form-actions">
 
-        <button
+        <UIButton
           type="button"
           className="button secondary"
           autoFocus
@@ -764,9 +769,9 @@ function RemoveDialog({
           onClick={onCancel}
         >
           Cancel
-        </button>
+        </UIButton>
 
-        <button
+        <UIButton
           type="button"
           className="button danger"
           disabled={pending}
@@ -781,10 +786,10 @@ function RemoveDialog({
           }}
         >
           {pending?(kind==='products'?'Unpublishing…':kind==='coupons'?'Deactivating…':kind==='addons'?'Removing…':'Deleting…'):title}
-        </button>
+        </UIButton>
 
       </div>
 
-    </dialog>
+    </UIDialog>
   )
 }

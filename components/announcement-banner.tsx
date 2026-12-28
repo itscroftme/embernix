@@ -1,4 +1,6 @@
 'use client';
+import { UIButton } from './ui/button';
+
 import {AlertCircle,AlertTriangle,ArrowUpRight,CheckCircle2,Info,Megaphone,X} from 'lucide-react';
 import {safeAnnouncementUrl,type AnnouncementSurface,type VisibleAnnouncement} from '@/lib/announcements';
 
@@ -29,7 +31,7 @@ export function AnnouncementBanner({announcement:a,surface,onDismiss,busy=false,
       </div>
       {a.dismissible && (preview
         ?<span className="en-announcement-close" aria-hidden="true"><X size={17}/></span>
-        :<button type="button" className="en-announcement-close" onClick={onDismiss} disabled={busy} aria-label={`Dismiss ${a.title}`}><X size={17} aria-hidden="true"/></button>)}
+        :<UIButton type="button" className="en-announcement-close" onClick={onDismiss} disabled={busy} aria-label={`Dismiss ${a.title}`}><X size={17} aria-hidden="true"/></UIButton>)}
     </div>
   </section>;
 }

@@ -30,7 +30,7 @@
 .catalog-modal .catalog-editor{margin:0;border:0;display:grid;grid-template-columns:1fr;gap:16px;padding:24px}
 .catalog-modal .form-actions{justify-content:flex-end}
 .catalog-editor .form-actions{display:flex;justify-content:flex-end;gap:10px}
-.catalog-editor .button.secondary{border:2px solid #D4D4DA}
+.catalog-editor .button.secondary{border:1px solid #D4D4DA}
 @media(max-width:800px){
 .catalog-product-grid{grid-template-columns:1fr}
 .catalog-table td,.catalog-table th{padding:9px 4px;font-size:12px}

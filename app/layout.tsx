@@ -1,4 +1,5 @@
 import './globals.css';
+import '@/components/ui/foundation.css';
 import {Suspense} from 'react';
 import {NavigationFeedback} from '@/components/navigation-feedback';
 import {CookieConsent} from '@/components/cookie-consent';

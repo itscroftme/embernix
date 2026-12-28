@@ -1,0 +1,38 @@
+/* Portal surfaces retain the Embernix palette outside the page shell. */
+.ember-ui-positioner{z-index:1100;outline:none}
+.ember-ui-positioner .ember-ui-select-popup{position:relative;inset:auto;min-width:max(160px,var(--anchor-width));max-width:calc(100vw - 24px);max-height:min(240px,var(--available-height));overflow:auto;box-sizing:border-box;outline:none;font:inherit;color:#211b30}
+.ember-ui-select-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-radius:5px;cursor:pointer;font-size:14px;outline:none}
+.ember-ui-select-item[data-selected]{background:#a78bfa;color:#211b30}
+.ember-ui-select-item[data-highlighted]{background:#e5dcfa;color:#211b30}
+.ember-ui-select-item[data-disabled]{opacity:.5;cursor:not-allowed}
+.af-select>button:focus-visible,.market-sort>button:focus-visible,.af-tabs button:focus-visible,.market-segment button:focus-visible,.market-featured:focus-visible{outline:2px solid #6947b0;outline-offset:2px}
+
+/* Checkpoint 3: scoped shared control geometry. No checkout selectors. */
+:root{--ember-control-height:42px;--ember-control-radius:8px;--ember-control-line:#d4d4da;--ember-focus:#9272df}
+.ember-ui-search,
+.admin-shell .admin-content :is(.admin-form,.content-admin-form) label.ember-ui-search,
+.admin-shell .admin-content label.ember-ui-search,
+.store-shell .account-content label.ember-ui-search,
+.store-shell .market-catalog label.ember-ui-search{
+ display:flex;flex-direction:row;align-items:center;gap:10px;box-sizing:border-box;
+ min-width:0;min-height:var(--ember-control-height);height:var(--ember-control-height);
+ padding:0 12px;border:1px solid var(--ember-control-line);border-radius:var(--ember-control-radius);
+}
+.ember-ui-search>svg{flex:none;display:block}
+.ember-ui-search>input:not([type=hidden]){
+ flex:1 1 0%;width:100%;min-width:0!important;min-height:0!important;height:100%!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;outline:none!important;
+ font:inherit;font-weight:400;
+}
+.ember-ui-search:focus-within{outline:2px solid var(--ember-focus);outline-offset:1px;border-color:var(--ember-focus)}
+.admin-shell .admin-content .button.secondary{border:1px solid var(--ember-control-line);box-shadow:none}
+.admin-shell .admin-content .button.secondary:hover:not(:disabled){background:#e1e1e6}
+.admin-shell .admin-content .button:focus-visible,.store-shell .account-content .button:focus-visible{outline:2px solid var(--ember-focus);outline-offset:2px}
+.admin-shell .admin-content .catalog-segments{box-sizing:border-box;min-height:var(--ember-control-height);align-items:center;padding:3px;gap:3px;border:1px solid #dedee2;border-radius:var(--ember-control-radius)}
+.admin-shell .admin-content .catalog-segments button{min-height:34px;padding:6px 12px;border-radius:6px}
+.admin-shell .admin-content .af-select>button{box-sizing:border-box;min-height:var(--ember-control-height);border-radius:var(--ember-control-radius)}
+.admin-shell .admin-content .af-tabs{gap:4px;padding:5px}
+.admin-shell .admin-content .af-tabs button{min-height:36px;padding:8px 14px}
+.admin-shell .admin-content :is(.catalog-modal,.content-dialog,.lm-dialog){max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+@media(max-width:600px){.admin-shell .catalog-tools .ember-ui-search{flex-basis:100%}.admin-shell .catalog-segments{flex-wrap:wrap}}
