@@ -1,0 +1,96 @@
+.admin-shell .ps {
+  --ps-accent:var(--admin-purple,#6947b0);
+  width:100%;max-width:760px;min-width:0;box-sizing:border-box;
+  display:grid;gap:14px;padding:8px 8px 24px;color:var(--admin-ink,#211b30);
+}
+.admin-shell .ps h1 {margin:0;font-size:26px;font-weight:600;line-height:1.25}
+.admin-shell .ps h2 {margin:0 0 4px;font-size:15px;font-weight:600;line-height:1.4}
+.admin-shell .ps p {margin:0;font-size:13px;color:#696572;line-height:1.5}
+.admin-shell .ps-form {
+  margin:0;min-width:0;display:grid;gap:0;
+  background:var(--admin-panel,#f7f7f9);border:1px solid var(--admin-line,#dedee2);
+  border-radius:12px;padding:0 20px;box-shadow:none;
+}
+.ps-fields {border:0;padding:0;margin:0;min-width:0;display:grid}
+.ps-row {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;
+  padding:17px 0;border-bottom:1px solid var(--admin-line,#dedee2);
+}
+.ps-choice {display:flex;align-items:center;gap:3px;padding:3px;background:var(--admin-inset,#ebebee);border-radius:8px}
+.admin-shell .ps-choice button {
+  border:1px solid transparent;background:transparent;color:#696572;
+  min-width:70px;min-height:32px;padding:5px 12px;border-radius:6px;
+  font:inherit;font-size:13px;font-weight:500;cursor:pointer;box-shadow:none;transform:none;
+}
+.admin-shell .ps-choice button[aria-pressed=true] {
+  background:var(--admin-panel,#f7f7f9);color:var(--ps-accent);
+  border-color:var(--admin-line,#dedee2);font-weight:600;box-shadow:0 1px 2px #211b300c;
+}
+.ps-providers {display:grid;gap:3px;width:164px}
+.admin-shell .ps-provider {
+  position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) 36px;
+  align-items:center;gap:8px;min-height:36px;margin:0;padding:4px 0;
+  font-size:14px;cursor:pointer;color:var(--admin-ink,#211b30);
+}
+.ps-provider-mark {width:24px;height:24px;display:block;flex:none}
+.ps-provider-name {font-weight:500}
+.ps-provider[data-selected=true] .ps-provider-name {font-weight:600}
+.admin-shell .ps-provider input[type=radio],.admin-shell .ps-toggle input[type=checkbox] {
+  appearance:none!important;position:absolute;inset:0;width:100%!important;height:100%!important;
+  min-height:0!important;margin:0!important;padding:0!important;opacity:0;cursor:pointer;z-index:1;
+}
+.ps-toggle {
+  position:relative;display:inline-flex;align-items:center;justify-content:flex-end;width:44px;height:34px;cursor:pointer;
+}
+.ps-switch-track {
+  --switch-width:36px;--switch-height:21px;--switch-knob:15px;
+  display:block;position:relative;flex:none;width:var(--switch-width);height:var(--switch-height);border-radius:999px;
+  background:#d0ced6;transition:background .16s ease;
+}
+.ps-toggle .ps-switch-track {--switch-width:42px;--switch-height:24px;--switch-knob:18px}
+.ps-switch-track::after {
+  content:'';position:absolute;left:3px;top:3px;width:var(--switch-knob);height:var(--switch-knob);
+  border-radius:50%;background:#fff;box-shadow:0 1px 2px #211b3025;transition:transform .16s ease;
+}
+.ps-provider input:checked ~ .ps-switch-track,.ps-toggle input:checked + .ps-switch-track {background:var(--ps-accent)}
+.ps-provider input:checked ~ .ps-switch-track::after,.ps-toggle input:checked + .ps-switch-track::after {
+  transform:translateX(calc(var(--switch-width) - var(--switch-knob) - 6px));
+}
+.ps-provider input:focus-visible ~ .ps-switch-track,.ps-toggle input:focus-visible + .ps-switch-track {
+  outline:2px solid var(--ps-accent);outline-offset:3px;
+}
+.ps-bottom {display:grid;gap:10px;padding:15px 0;min-width:0}
+.ps-footer {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ps-summary {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ps-badge {
+  font-size:11px;line-height:17px;font-weight:600;padding:2px 7px;border-radius:5px;
+  background:var(--admin-inset,#ebebee);color:var(--admin-ink,#211b30);
+}
+.ps-sandbox {background:#f6e9d8;color:#8c4c13}
+.ps-ready {background:#e4f0e8;color:#236443}
+.admin-shell .ps .ps-warning {margin:0;color:#913c2d;font-size:12px;overflow-wrap:anywhere}
+.admin-shell .ps .ps-note {font-size:12px}
+.ps-fields > .ps-note {padding:8px 0 0}
+.admin-shell .ps-save {
+  min-height:36px;border:1px solid #9a7ceb;border-radius:7px;padding:8px 16px;
+  background:var(--admin-brand,#a78bfa);color:var(--admin-ink,#211b30);font:inherit;
+  font-size:13px;font-weight:600;cursor:pointer;box-shadow:none;transform:none;
+}
+.admin-shell .ps-save:not(:disabled):hover {background:#b39afa}
+.admin-shell .ps button:disabled {opacity:.55;cursor:not-allowed}
+.ps-fields:disabled :is(.ps-provider,.ps-toggle) {opacity:.55;cursor:not-allowed}
+.ps-fields:disabled input {cursor:not-allowed}
+.admin-shell .ps button:focus-visible {outline:2px solid var(--ps-accent);outline-offset:3px}
+@media(max-width:600px) {
+  .admin-shell .ps {padding:8px 0}
+  .admin-shell .ps-form {padding:0 16px}
+  .ps-row {padding:16px 0;gap:12px}
+}
+@media(max-width:430px) {
+  .ps-row:not(:last-child) {grid-template-columns:minmax(0,1fr)}
+  .ps-choice,.ps-providers {justify-self:start}
+  .ps-footer {align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ps-switch-track,.ps-switch-track::after {transition:none}
+}

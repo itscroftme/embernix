@@ -1,22 +1,22 @@
 import {currentUser} from '@/lib/supabase';
-import {available,chosenProvider,mode,service,siteUrl,openCheckout,assertPaymentEnvironment,type Snapshot} from '@/lib/payments/core';
+import {available,paymentSettings,service,siteUrl,openCheckout,type Snapshot} from '@/lib/payments/core';
 import {reconcileOrder,readPaymentOrder,resumeOrder} from '@/lib/payments/reconcile';
 import {z} from 'zod';
 const input=z.object({productIds:z.array(z.uuid()).min(1).max(50),couponCode:z.string().max(40).nullable().optional(),acceptedTerms:z.literal(true)});
 export async function POST(req:Request){
- if(!available())return Response.json({error:'Checkout is temporarily unavailable.'},{status:503});
- if(req.headers.get('origin')!==siteUrl())return Response.json({error:'Invalid request origin.'},{status:403});
+ const cfg=await paymentSettings();
+ if(!available(cfg))return Response.json({error:'Checkout is temporarily unavailable.'},{status:503});
+ if(req.headers.get('origin')!==siteUrl(cfg.environment))return Response.json({error:'Invalid request origin.'},{status:403});
  const u=await currentUser();if(!u?.email_confirmed_at)return Response.json({error:'Sign in with a verified email to checkout.'},{status:401});
  const parsed=input.safeParse(await req.json().catch(()=>null));if(!parsed.success)return Response.json({error:'Invalid cart or policy acceptance missing.'},{status:400});
- const p=chosenProvider()!,m=mode()!,s=service();
- try{await assertPaymentEnvironment(m)}catch{return Response.json({error:'Checkout environment is not configured.'},{status:503})}
+ const p=cfg.active_provider,m=cfg.environment,s=service();
  const addonCheck=await s.from('software_addons').select('id').in('id',parsed.data.productIds).limit(1);
  if(addonCheck.error)return Response.json({error:'Unable to validate cart.'},{status:503});
  // Keep the existing sandbox-only add-on policy until PAY-B verifies live add-ons.
  if(addonCheck.data?.length&&(m!=='sandbox'||p!=='paddle'))return Response.json({error:'Add-on payments are currently available only in Paddle sandbox.'},{status:400});
- const {data,error}=await s.rpc('reserve_payment_checkout',{p_user:u.id,p_provider:p,p_environment:m,p_products:[...new Set(parsed.data.productIds)],p_code:parsed.data.couponCode??null});
- if(error)return Response.json({error:error.message},{status:400});
- const resultUrl=(id:string)=>siteUrl()+'/checkout/result?order='+id;
+ const {data,error}=await s.rpc('reserve_configured_payment_checkout',{p_user:u.id,p_provider:p,p_environment:m,p_products:[...new Set(parsed.data.productIds)],p_code:parsed.data.couponCode??null,p_expected_revision:cfg.revision});
+ if(error)return Response.json({error:error.code==='40001'?'Checkout settings changed. Refresh and try again.':error.message},{status:error.code==='40001'?409:400});
+ const resultUrl=(id:string)=>siteUrl(m)+'/checkout/result?order='+id;
  if(data.kind!=='new'){
   try{
    await reconcileOrder(data.id,'checkout',u.id);

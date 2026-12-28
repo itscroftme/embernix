@@ -120,7 +120,6 @@ async function checkWhop(o:Order){
 export async function reconcileOrder(id:string,source:Source,userId?:string,cancel=false):Promise<CheckResult>{
  let o=await readPaymentOrder(id,userId);if(!o)throw Error('Order not found');
  if(!eligible(o))return result(o,'Order status is up to date.');
- if(mode()!==o.provider_environment)throw Error('Payment environment mismatch');
  await assertPaymentEnvironment(o.provider_environment);
  const s=service();
  const {data,error}=await s.rpc('claim_payment_check',{p_order:id,p_environment:o.provider_environment,p_scheduled:source==='scheduled'});
@@ -154,7 +153,7 @@ export async function resumeOrder(o:Order){
  return resume(o);
 }
 export async function scheduledPayments(){
- const m=mode();if(!m)throw Error('Payment mode unavailable');await assertPaymentEnvironment(m);
+ const m=await mode();if(!m)throw Error('Payment mode unavailable');await assertPaymentEnvironment(m);
  const {data,error}=await service().from('orders').select('id').eq('provider_environment',m).or('status.eq.pending,and(status.eq.failed,checkout_reference.not.is.null)').in('provider',['paddle','whop']).or('payment_next_check_at.is.null,payment_next_check_at.lte.'+new Date().toISOString()).order('payment_next_check_at',{ascending:true,nullsFirst:true}).order('created_at').limit(8);
  if(error)throw Error('Unable to read pending orders');
  const results=await Promise.allSettled((data??[]).map(o=>reconcileOrder(o.id,'scheduled')));

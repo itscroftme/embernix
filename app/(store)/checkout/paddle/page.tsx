@@ -11,5 +11,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{order?:
  try{await assertPaymentEnvironment(o.provider_environment as Mode)}catch{notFound()}
  if(!await mayResumePayment(order))redirect('/checkout/result?order='+order);
  const token=envFor('paddle',o.provider_environment as Mode,'CLIENT_TOKEN');if(!token)notFound();
- return <section className="panel form-stack checkout-card"><h1>Secure checkout</h1><p className="muted">Complete your payment to access your products.</p><PaddleCheckout token={token} environment={o.provider_environment} transaction={o.checkout_reference} successUrl={siteUrl()+'/checkout/result?order='+order}/></section>;
+ return <section className="panel form-stack checkout-card"><h1>Secure checkout</h1><p className="muted">Complete your payment to access your products.</p><PaddleCheckout token={token} environment={o.provider_environment} transaction={o.checkout_reference} successUrl={siteUrl(o.provider_environment as Mode)+'/checkout/result?order='+order}/></section>;
 }

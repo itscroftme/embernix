@@ -2,13 +2,13 @@
 import {useState} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
-import {KeyRound,ChartNoAxesColumn,LayoutDashboard,Package,Layers,Receipt,Users,Star,Bell,FileText,PanelLeftClose,PanelLeftOpen,Ticket,MessagesSquare,Newspaper,Tag,BookOpen,Blocks,Megaphone} from 'lucide-react';
+import {KeyRound,ChartNoAxesColumn,LayoutDashboard,Package,Layers,Receipt,Users,Star,Bell,FileText,PanelLeftClose,PanelLeftOpen,Ticket,MessagesSquare,Newspaper,Tag,BookOpen,Blocks,Megaphone,CreditCard} from 'lucide-react';
 import {Brand} from './brand';
 import './admin-sidebar-as09.css';
 const groups=[
  {label:'General',links:[['/admin','Overview',LayoutDashboard],['/admin/analytics','Analytics',ChartNoAxesColumn]]},
  {label:'Products',links:[['/admin/products','Products',Package],['/admin/categories','Categories',Layers],['/admin/reviews','Reviews',Star]]},
- {label:'Commerce',links:[['/admin/orders','Orders',Receipt],['/admin/coupons','Coupons',Ticket],['/admin/licenses','Licenses',KeyRound]]},
+ {label:'Commerce',links:[['/admin/orders','Orders',Receipt],['/admin/coupons','Coupons',Ticket],['/admin/licenses','Licenses',KeyRound],['/admin/payment-settings','Payment settings',CreditCard]]},
  {label:'Management',links:[['/admin/customers','Customers',Users],['/admin/tickets','Support tickets',MessagesSquare],['/admin/notifications','Notifications',Bell]]},
  {label:'Blog',links:[['/admin/blog-posts','Posts',Newspaper],['/admin/blog-tags','Tags',Tag]]},
  {label:'Knowledge Base',links:[['/admin/kb-articles','Articles',BookOpen],['/admin/kb-categories','Categories',Layers]]},
