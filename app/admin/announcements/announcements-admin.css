@@ -8,7 +8,6 @@
 .admin-shell .ann-list-toolbar .ann-filter { flex:0 1 174px; min-width:140px; max-width:100%; }
 .admin-shell .ann-list-toolbar .ann-filter .af-select>button { min-height:42px; }
 .admin-shell .ann-admin .af-select>button svg { flex:none; }
-.admin-shell .ann-admin .af-options button:disabled { opacity:.5; cursor:not-allowed; }
 .admin-shell .ann-table-scroll { min-width:0; overflow-x:auto; }
 .admin-shell .ann-list .ann-table { min-width:860px; }
 .admin-shell .ann-table td strong { font-weight:600; }

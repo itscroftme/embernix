@@ -30,8 +30,6 @@
 .store-shell .main-content .home-page .feature p {font-size:15px;font-weight:400}
 .store-shell .main-content .market-sidebar h2 {font-size:16px;font-weight:500}
 .store-shell .main-content .market-filter h3 {font-size:15px;font-weight:500}
-.store-shell .main-content .market-sidebar nav a {font-size:15px;font-weight:500}
-.store-shell .main-content .market-sidebar nav a[aria-current=page] {font-weight:600}
 .store-shell .main-content :is(.market-intro p,.product-heading p,.cart-heading p) {font-size:16px;font-weight:400}
 .store-shell .main-content .sidebar-pc09 .pc09-heading h3 {font-size:18px;font-weight:500}
 .store-shell .main-content .sidebar-pc09 .pc09-price .detail-price {font-size:32px;font-weight:600}

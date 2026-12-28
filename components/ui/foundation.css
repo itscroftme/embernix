@@ -1,6 +1,8 @@
 /* Portal surfaces retain the Embernix palette outside the page shell. */
 .ember-ui-positioner{z-index:1100;outline:none}
-.ember-ui-positioner .ember-ui-select-popup{position:relative;inset:auto;min-width:max(160px,var(--anchor-width));max-width:calc(100vw - 24px);max-height:min(240px,var(--available-height));overflow:auto;box-sizing:border-box;outline:none;font:inherit;color:#211b30}
+.ember-ui-positioner .ember-ui-select-popup{position:relative;inset:auto;min-width:max(160px,var(--anchor-width));max-width:calc(100vw - 24px);max-height:min(240px,var(--available-height));overflow:auto;box-sizing:border-box;outline:none;font:inherit;color:#211b30;background:#f7f7f9;border:1px solid #dedee2;padding:4px}
+.ember-ui-select-popup.af-options{z-index:50;border-radius:8px;box-shadow:0 8px 18px #211b3012}
+.ember-ui-select-popup.market-sort-menu{z-index:20;border-radius:7px;box-shadow:0 5px 15px #211b3010}
 .ember-ui-select-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border-radius:5px;cursor:pointer;font-size:14px;outline:none}
 .ember-ui-select-item[data-selected]{background:#a78bfa;color:#211b30}
 .ember-ui-select-item[data-highlighted]{background:#e5dcfa;color:#211b30}
