@@ -9,8 +9,8 @@ export const style={
  shared:{
   buttons:{focus_enabled:true,width:'100%',primary:{border_radius:'10px',border_width:'0',font_size:'16px',height:'48px'},secondary:{border_radius:'10px',border_width:'1px',font_size:'14px',height:'44px'}},
   globals:{use_container_padding:true,font_family:'Arial, Helvetica Neue, HelveticaNeue, Helvetica, sans-serif'},
-  inputs:{border_radius:'8px',border_width:'1px',box_shadow:false,font_size:'14px',height:'44px',checkbox:{border_radius:'5px'}},
-  labels:{font_size:'14px',font_weight:'normal',position:'top-left',visible:true},
+  inputs:{border_radius:'8px',border_width:'1px',box_shadow:false,font_size:'16px',height:'46px',checkbox:{border_radius:'5px'}},
+  labels:{font_size:'16px',font_weight:'normal',position:'top-left',visible:true},
   links:{font_size:'13px'},notifications:{container:{border_radius:'8px'},text:{font_size:'13px'}}
  },
  modes:{light:{

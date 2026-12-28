@@ -2,10 +2,10 @@
 import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,Package} from 'lucide-react';
+import {ArrowLeft,Minus,Plus,Package} from 'lucide-react';
 import {checkoutTotals,type CheckoutTotals} from '@/lib/payments/checkout-display';
 
-type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null;summary:string|null};
+type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null};
 type PaddleEvent={name:string;data?:{transaction_id?:string}};
 type PaddleInstance={
  Environment:{set:(mode:'sandbox')=>void};
@@ -72,17 +72,22 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
  return <div className="cp-grid">
   <aside className="cp-summary" aria-label="Order summary">
    <header className="cp-brand-row">
-    <Link href="/cart" className="cp-back" aria-label="Back to cart"><ArrowLeft size={19}/></Link>
-    <div className="cp-brand"><img src="/mark.svg" width={34} height={34} alt=""/><span>EMBERNIX</span></div>
+    <img className="cp-brand-mark" src="/mark.svg" width={30} height={30} alt="Embernix"/>
+    <Link href="/cart" className="cp-back" aria-label="Back to cart"><ArrowLeft size={16} aria-hidden="true"/>Back</Link>
    </header>
    <div className="cp-total-heading">
-    <span>{total===undefined?'Total before tax':'Total due'}</span>
-    <div><strong>{price(total??(subtotal-discount),code)}</strong><small>{code}</small></div>
+    <span>Pay to Embernix</span>
+    <div>{total===undefined&&<span className="cp-sr-only">Total before tax: </span>}<strong>{price(total??(subtotal-discount),code)}</strong><small>{code}</small></div>
    </div>
    <div className="cp-items">
     {items.map(item=><div className="cp-item" key={item.id}>
-     <span className="cp-cover">{item.cover?<img src={item.cover} alt="" width={62} height={52}/>:<Package size={22}/>}</span>
-     <div className="cp-item-copy"><strong>{item.title}</strong>{item.summary&&<span className="cp-item-summary">{item.summary}</span>}<small>One-time purchase · Qty 1</small></div>
+     <span className="cp-cover">{item.cover?<img src={item.cover} alt="" width={72} height={64}/>:<Package size={22}/>}</span>
+     <div className="cp-item-copy">
+      <strong>{item.title}</strong>
+      <span className="cp-quantity" role="img" aria-label="Quantity: 1, locked">
+       <Minus size={14} aria-hidden="true"/><span aria-hidden="true">1</span><Plus size={14} aria-hidden="true"/>
+      </span>
+     </div>
      <span className="cp-item-price">{price(totals?.itemSubtotals[item.priceId]??item.priceCents/100,totals?.itemSubtotals[item.priceId]!==undefined?code:currency)}</span>
     </div>)}
    </div>
@@ -110,6 +115,7 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
       <div className="cp-sk-field"><span/><i/></div>
       <div className="cp-sk-link"/>
       <div className="cp-sk-button"/>
+      <div className="cp-sk-footer"/>
      </div>
     </div>}
     <div className={'cp-paddle-frame'+(!loaded?' cp-frame-pending':'')} aria-hidden={!loaded}/>

@@ -16,11 +16,11 @@ export default async function Page({searchParams}:{searchParams:Promise<{order?:
  try{await assertPaymentEnvironment(o.provider_environment as Mode)}catch{notFound()}
  if(!await mayResumePayment(order))redirect('/checkout/result?order='+order);
  const token=envFor('paddle',o.provider_environment as Mode,'CLIENT_TOKEN');if(!token)notFound();
- const {data:items,error:itemError}=await s.from('order_items').select('id,title,price_cents,provider_price_id,product:products(cover_url,summary)').eq('order_id',order).order('id');
+ const {data:items,error:itemError}=await s.from('order_items').select('id,title,price_cents,provider_price_id,product:products(cover_url)').eq('order_id',order).order('id');
  if(itemError||!items?.length)throw Error('Unable to load checkout items.');
  const lines=items.map(i=>{
-  const p=i.product as unknown as {cover_url:string|null;summary:string|null}|null;
-  return {id:i.id,title:i.title,priceCents:i.price_cents,priceId:i.provider_price_id??'',cover:p?.cover_url??null,summary:p?.summary??null};
+  const p=i.product as unknown as {cover_url:string|null}|null;
+  return {id:i.id,title:i.title,priceCents:i.price_cents,priceId:i.provider_price_id??'',cover:p?.cover_url??null};
  });
  return <section className="cp-page">
   <PaddleCheckout key={o.checkout_reference} token={token} environment={o.provider_environment}
