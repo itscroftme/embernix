@@ -2,10 +2,10 @@
 import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {Package} from 'lucide-react';
+import {ArrowLeft,Package} from 'lucide-react';
 import {checkoutTotals,type CheckoutTotals} from '@/lib/payments/checkout-display';
 
-type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null};
+type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null;summary:string|null};
 type PaddleEvent={name:string;data?:{transaction_id?:string}};
 type PaddleInstance={
  Environment:{set:(mode:'sandbox')=>void};
@@ -70,15 +70,19 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
  const discount=totals?.discount??discountCents/100;
  const total=totals?.balance;
  return <div className="cp-grid">
-  <aside className="cp-summary">
+  <aside className="cp-summary" aria-label="Order summary">
+   <header className="cp-brand-row">
+    <Link href="/cart" className="cp-back" aria-label="Back to cart"><ArrowLeft size={19}/></Link>
+    <div className="cp-brand"><img src="/mark.svg" width={34} height={34} alt=""/><span>EMBERNIX</span></div>
+   </header>
    <div className="cp-total-heading">
     <span>{total===undefined?'Total before tax':'Total due'}</span>
     <div><strong>{price(total??(subtotal-discount),code)}</strong><small>{code}</small></div>
    </div>
    <div className="cp-items">
     {items.map(item=><div className="cp-item" key={item.id}>
-     <span className="cp-cover">{item.cover?<img src={item.cover} alt="" width={58} height={44}/>:<Package size={22}/>}</span>
-     <div><strong>{item.title}</strong><small>One-time purchase · Qty 1</small></div>
+     <span className="cp-cover">{item.cover?<img src={item.cover} alt="" width={62} height={52}/>:<Package size={22}/>}</span>
+     <div className="cp-item-copy"><strong>{item.title}</strong>{item.summary&&<span className="cp-item-summary">{item.summary}</span>}<small>One-time purchase · Qty 1</small></div>
      <span className="cp-item-price">{price(totals?.itemSubtotals[item.priceId]??item.priceCents/100,totals?.itemSubtotals[item.priceId]!==undefined?code:currency)}</span>
     </div>)}
    </div>
@@ -87,15 +91,29 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
     {discount>0&&<div><dt>Discount</dt><dd>−{price(discount,code)}</dd></div>}
     <div><dt>Tax</dt><dd>{totals?price(totals.tax,code):'Calculated at checkout'}</dd></div>
     {!!totals?.credit&&<div><dt>Credit</dt><dd>−{price(totals.credit,code)}</dd></div>}
-    <div className="cp-grand-total"><dt>{totals?'Total due today':'Total before tax'}</dt><dd>{price(totals?.balance??(subtotal-discount),code)} <small>{code}</small></dd></div>
    </dl>
-   <Link href="/refunds" className="cp-policy">Refund policy</Link>
+   <nav className="cp-policy" aria-label="Policies">
+    <Link href="/terms" target="_blank" rel="noopener noreferrer">Terms</Link>
+    <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</Link>
+    <Link href="/refunds" target="_blank" rel="noopener noreferrer">Refunds</Link>
+   </nav>
   </aside>
   <section className="cp-payment" aria-label="Payment">
-   <h1>Payment</h1>
    <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" onReady={()=>setScriptReady(true)} onError={()=>setError(true)}/>
-   {!loaded&&!error&&<div className="cp-form-loading" role="status"><span className="cp-small-spinner"/><span className="cp-sr-only">Loading payment form</span></div>}
-   <div className="cp-paddle-frame"/>
+   <div className="cp-form" aria-busy={!loaded&&!error}>
+    {!loaded&&!error&&<div role="status">
+     <span className="cp-sr-only">Loading payment form</span>
+     <div className="cp-skeleton" aria-hidden="true">
+      <div className="cp-sk-methods"><span/><span/><span/></div>
+      <div className="cp-sk-field"><span/><i/></div>
+      <div className="cp-sk-field"><span/><div className="cp-sk-card"><i/><div><i/><i/></div></div></div>
+      <div className="cp-sk-field"><span/><i/></div>
+      <div className="cp-sk-link"/>
+      <div className="cp-sk-button"/>
+     </div>
+    </div>}
+    <div className={'cp-paddle-frame'+(!loaded?' cp-frame-pending':'')} aria-hidden={!loaded}/>
+   </div>
    {error&&<div className="cp-payment-error" role="status">
     <p>Checkout could not load or was closed.</p>
     <Link className="cp-action" href={'/checkout/result?order='+order}>Check payment status</Link>
