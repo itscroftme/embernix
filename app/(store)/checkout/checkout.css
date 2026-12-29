@@ -121,7 +121,6 @@
 .cp-coupon-code {display:block;font-size:12px;color:var(--cp-muted);font-weight:500;overflow-wrap:anywhere;margin-top:2px}
 .cp-recovery {gap:12px;justify-items:center}
 .cp-recovery-mark {width:32px;height:32px;margin-bottom:5px}
-.cp-recovery-icon {color:var(--cp-accent)}
 .cp-previous-order {display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:5px 12px;background:#e7e7eb;padding:13px 14px;border-radius:10px;width:100%;font-size:14px}
 .cp-previous-order span,.cp-previous-order small {color:var(--cp-muted)}
 .cp-previous-order small {grid-column:1/-1;overflow-wrap:anywhere}

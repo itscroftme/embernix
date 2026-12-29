@@ -2,9 +2,11 @@ import 'server-only';
 import {assertPaymentEnvironment,envFor,mode,providerRequest,safeWhopCheckout,service,type Mode,type Provider} from './core';
 import {fulfillPaddle,fulfillWhop,adverse} from './webhooks';
 import {verifyPaddleAmounts} from './paddle-amounts';
+import {discoverPaddleOrder,discoveryQuery} from './paddle-discovery';
+import {matchingPaddleReference,ProviderRequestError} from './provider-failure';
 import {cancellablePaddle,EXPIRY_MS,nextCheckMs,recoveryEvent} from './recovery-policy';
 
-type Order={id:string;user_id:string;provider:Provider;provider_environment:Mode;status:string;created_at:string;checkout_reference:string|null;checkout_url:string|null;coupon_code:string|null;subtotal_cents:number;discount_cents:number;payment_provider_status:string|null;payment_check_token:string|null;payment_review:string|null;payment_check_error:string|null};
+type Order={id:string;user_id:string;provider:Provider;provider_environment:Mode;status:string;created_at:string;checkout_reference:string|null;checkout_url:string|null;coupon_code:string|null;subtotal_cents:number;discount_cents:number;payment_provider_status:string|null;payment_check_token:string|null;payment_review:string|null;payment_check_error:string|null;payment_checked_at:string|null;payment_check_until:string|null};
 export type CheckResult={status:string;providerStatus:string|null;resumeUrl:string|null;canCancel?:boolean;message:string;error?:boolean};
 type Source='customer'|'admin'|'scheduled'|'checkout';
 const eligible=(o:Order)=>o.status==='pending'||(o.status==='failed'&&!!o.checkout_reference);
@@ -42,21 +44,15 @@ async function findPaddle(o:Order){
  }
  // A create request may have succeeded before the app lost its response. Never invent a second charge.
  if(Date.now()-Date.parse(o.created_at)<120_000)return null;
- const start=new Date(Date.parse(o.created_at)-120_000).toISOString(),end=new Date(Date.parse(o.created_at)+15*60_000).toISOString();
- const params=new URLSearchParams({'created_at[GTE]':start,'created_at[LTE]':end,per_page:'30'});
- const rows=await providerRequest('paddle',o.provider_environment,'/transactions?'+params);
- if(!Array.isArray(rows)||rows.length>=30)throw Error('Checkout discovery requires review');
- const matches=rows.filter(t=>t.custom_data?.embernix_order_id===o.id);
- if(matches.length>1)throw Error('Multiple provider transactions require review');
- if(!matches.length)return null;
- const t=matches[0];
- if(!/^txn_[a-z0-9]+$/.test(t.id)||t.subscription_id!==null)throw Error('Invalid discovered transaction');
+ const t=await discoverPaddleOrder(o.id,o.created_at,after=>providerRequest('paddle',o.provider_environment,'/transactions?'+discoveryQuery(after),undefined,undefined,undefined,true));
+ if(!t)return null;
+ if(!matchingPaddleReference(t,o.id))throw Error('Invalid discovered transaction');
  await bindReference(o,t.id);
  return providerRequest('paddle',o.provider_environment,'/transactions/'+t.id);
 }
 async function checkPaddle(o:Order,source:Source,cancel:boolean){
  const t=await findPaddle(o);
- if(!t)return {providerStatus:'creation_unconfirmed',message:'Checkout has not been confirmed by the provider. Do not create another order.'};
+ if(!t)return {providerStatus:'creation_unconfirmed',message:'Checkout creation is still unconfirmed. No matching transaction was found. Contact support if this persists.'};
  if(t.id!==o.checkout_reference||t.custom_data?.embernix_order_id!==o.id||t.subscription_id!==null||t.collection_mode!=='automatic')throw Error('Transaction does not match order');
  const m=o.provider_environment;
  if(t.status==='completed'){
@@ -132,7 +128,15 @@ export async function reconcileOrder(id:string,source:Source,userId?:string,canc
  const s=service();
  const {data,error}=await s.rpc('claim_payment_check',{p_order:id,p_environment:o.provider_environment,p_scheduled:source==='scheduled'});
  if(error)throw Error('Unable to reserve payment check');
- if(!data)return result(o,'Payment status is being checked or was checked recently.');
+ if(!data){
+  o=await readPaymentOrder(id,userId)??o;
+  if(!eligible(o))return result(o,'Order status is up to date.');
+  if(!o.checkout_reference&&Date.now()-Date.parse(o.created_at)<120_000)
+   return result(o,'Checkout creation is being verified. Check again in about two minutes.');
+  if(o.payment_check_until&&Date.parse(o.payment_check_until)>Date.now())
+   return result(o,'A status check is already in progress.');
+  return result(o,'Status was checked recently. Try again in a few seconds.');
+ }
  o=data as Order;
  let failed=false;
  let canCancel=false;
@@ -147,7 +151,7 @@ export async function reconcileOrder(id:string,source:Source,userId?:string,canc
   failed=true;message='Payment could not be verified. Please try again later or contact support.';
   patch={payment_check_error:'Provider verification or recovery requires attention'};
   // Only fixed, non-sensitive diagnostic categories in public-facing order records.
-  console.warn('[Payments] Reconciliation blocked',{order:id,provider:o.provider,source,reason:'verification_failed'});
+  console.warn('[Payments] Reconciliation blocked',{order:id,provider:o.provider,source,reason:'verification_failed',providerCode:e instanceof ProviderRequestError?e.code:null});
  }
  const next=new Date(Date.now()+nextCheckMs(Date.now()-Date.parse(o.created_at),failed)).toISOString();
  // A concurrent webhook may have settled the order. Update only still-unsettled rows.

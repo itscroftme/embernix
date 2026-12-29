@@ -2,6 +2,7 @@ import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {configured} from '@/lib/supabase';
 import {verifyPaddleAmounts} from './paddle-amounts';
+import {ProviderRequestError,paddleTransactionBody,matchingPaddleReference} from './provider-failure';
 import {parsePaymentSettings,type Mode,type Provider,type PaymentSettings} from './runtime-policy';
 export type {Mode,Provider,PaymentSettings} from './runtime-policy';
 export type Snapshot={id:string;items:{product_id:string|null;addon_id?:string|null;title:string;price_cents:number;provider_price_id:string}[];subtotal_cents:number;discount_cents:number;percent_off:number;coupon_code:string|null};
@@ -17,12 +18,17 @@ export function available(cfg:PaymentSettings|null):cfg is PaymentSettings{retur
 export async function assertPaymentEnvironment(m:Mode){
  if(await mode()!==m)throw Error('Payment environment does not match this database');
 }
-export async function providerRequest(p:Provider,m:Mode,path:string,body?:unknown,idem?:string,method?:'PATCH'){
+export async function providerRequest(p:Provider,m:Mode,path:string,body?:unknown,idem?:string,method?:'PATCH',envelope=false){
  const root=p==='paddle'?(m==='sandbox'?'https://sandbox-api.paddle.com':'https://api.paddle.com'):(m==='sandbox'?'https://sandbox-api.whop.com/api/v1':'https://api.whop.com/api/v1');
  const key=envFor(p,m,'API_KEY');if(!key)throw Error('Provider API unavailable');
- const res=await fetch(root+path,{method:method??(body===undefined?'GET':'POST'),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',...(p==='whop'?{'Api-Version-Date':'2026-12-18',...(idem?{'Idempotency-Key':idem}:{})}:{'Paddle-Version':'1'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
- if(!res.ok){console.error('Payment API failure',p,path.split('/')[1],res.status);throw Error('Payment provider request failed')}
- const result=await res.json();return p==='paddle'?result.data:result;
+ const verb=method??(body===undefined?'GET':'POST');
+ const res=await fetch(root+path,{method:verb,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json',...(p==='whop'?{'Api-Version-Date':'2026-12-18',...(idem?{'Idempotency-Key':idem}:{})}:{'Paddle-Version':'1'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!res.ok){
+  const failure=new ProviderRequestError(p,verb,path.split('?')[0],res.status,await res.json().catch(()=>null));
+  console.error('[Payments] Provider request rejected',{provider:p,method:verb,resource:path.split('/')[1]?.split('?')[0],status:res.status,code:failure.code,requestId:failure.requestId,fields:failure.fields});
+  throw failure;
+ }
+ const result=await res.json();return p==='paddle'&&!envelope?result.data:result;
 }
 export function cents(value:unknown){if(typeof value!=='string'&&typeof value!=='number')throw Error('Invalid monetary amount');if(!/^\d+$/.test(String(value)))throw Error('Invalid monetary amount');const n=Number(value);if(!Number.isSafeInteger(n)||n<0||n>2147483647)throw Error('Invalid monetary amount');return n}
 export function dollars(value:unknown){if(typeof value!=='number'&&typeof value!=='string')throw Error('Invalid monetary amount');const s=String(value);if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error('Invalid monetary amount');const [whole,fraction='']=s.split('.');return cents(Number(whole)*100+Number(fraction.padEnd(2,'0')))}
@@ -32,12 +38,16 @@ export function safeWhopCheckout(value:unknown){
  if(typeof value!=='string')throw Error('Unexpected checkout link');
  const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.port||!(url.hostname==='whop.com'||url.hostname.endsWith('.whop.com')))throw Error('Unexpected checkout link');return url;
 }
-export async function openCheckout(p:Provider,m:Mode,o:Snapshot,onCreate:()=>void=()=>{}){
+export async function openCheckout(p:Provider,m:Mode,o:Snapshot,onCreate:()=>void=()=>{},onReference:(reference:string)=>Promise<void>=async()=>{}){
  const returnUrl=siteUrl(m)+'/checkout/result?order='+o.id+'&intent=verify';
  if(p==='paddle'){
   for(const i of o.items){if(!/^pri_[a-z0-9]+$/.test(i.provider_price_id))throw Error('Invalid price mapping');const price=await providerRequest(p,m,'/prices/'+i.provider_price_id);if(price.id!==i.provider_price_id||price.status!=='active'||price.billing_cycle!==null||price.tax_mode!=='external'||price.unit_price?.currency_code!=='USD'||cents(price.unit_price.amount)!==i.price_cents)throw Error('Product price mismatch')}
   onCreate();
-  const t=await providerRequest(p,m,'/transactions',{items:o.items.map(i=>({price_id:i.provider_price_id,quantity:1})),currency_code:'USD',collection_mode:'automatic',custom_data:{embernix_order_id:o.id},...(o.discount_cents?{discount:{type:'flat',amount:String(o.discount_cents),currency_code:'USD',description:'Embernix coupon '+o.coupon_code,recur:false}}:{})});
+  const t=await providerRequest(p,m,'/transactions',paddleTransactionBody(o));
+  const reference=matchingPaddleReference(t,o.id);if(!reference)throw Error('Unexpected transaction identity');
+  // Save a provider-confirmed identity before checking the amount. A verification failure must
+  // not lose the reference or permit a second transaction.
+  await onReference(reference);
   if(!['draft','ready'].includes(t.status))throw Error('Unexpected checkout state');
   const amount=verifyPaddleAmounts(t,o);if(amount.balance!==amount.total)throw Error('Unexpected checkout balance');
   return {reference:t.id,url:siteUrl(m)+'/checkout/paddle?order='+o.id};

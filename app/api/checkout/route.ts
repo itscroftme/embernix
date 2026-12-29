@@ -3,6 +3,7 @@ import {available,paymentSettings,service,siteUrl,openCheckout,type Snapshot} fr
 import {reconcileOrder,readPaymentOrder,resumeOrder} from '@/lib/payments/reconcile';
 import {resolveCheckout,samePrice,type Reservation,type PriceQuote} from '@/lib/payments/checkout-flow';
 import {z} from 'zod';
+import {creationOutcome,ProviderRequestError} from '@/lib/payments/provider-failure';
 export const maxDuration=60;
 const money=z.number().int().min(0).max(2147483647);
 const input=z.object({productIds:z.array(z.uuid()).min(1).max(50),couponCode:z.string().max(40).nullable().optional(),acceptedTerms:z.literal(true),estimate:z.object({subtotal_cents:money,discount_cents:money}).optional()});
@@ -56,18 +57,28 @@ export async function POST(req:Request){
   await s.from('orders').update({status:'failed',payment_provider_status:'creation_failed',payment_check_error:'Cart price changed before checkout'}).eq('id',o.id).eq('status','pending').is('checkout_reference',null);
   return Response.json({error:'Cart prices changed. Review the updated cart.',refresh:true},{status:409});
  }
- let creating=false;
+ let creating=false,reference:string|null=null;
  try{
-  const checkout=await openCheckout(p,m,o,()=>{creating=true});
-  const {data:saved,error:save}=await s.from('orders').update({
-    checkout_reference:checkout.reference,checkout_url:checkout.url,payment_provider_status:'awaiting_payment'
-  }).eq('id',o.id).eq('status','pending').is('checkout_reference',null).select('id').maybeSingle();
+  const checkout=await openCheckout(p,m,o,()=>{creating=true},async ref=>{
+   reference=ref;
+   const {data,error}=await s.from('orders').update({checkout_reference:ref,payment_provider_status:'creation_unconfirmed',payment_check_error:'Checkout amount verification pending'})
+    .eq('id',o.id).eq('status','pending').is('checkout_reference',null).select('id').maybeSingle();
+   if(error||!data)throw Error('Unable to persist checkout reference');
+  });
+  const update=s.from('orders').update({
+    checkout_reference:checkout.reference,checkout_url:checkout.url,payment_provider_status:'awaiting_payment',payment_check_error:null
+  }).eq('id',o.id).eq('status','pending');
+  const {data:saved,error:save}=await (reference?update.eq('checkout_reference',reference):update.is('checkout_reference',null)).select('id').maybeSingle();
   if(save||!saved)throw Error('Unable to save checkout');
   return Response.json({url:checkout.url});
- }catch{
-  console.error('[Payments] Checkout creation failed',{order:o.id,provider:p,mayHaveCreated:creating});
-  const {error}=await s.from('orders').update(creating?{payment_provider_status:'creation_unconfirmed',payment_check_error:'Checkout creation requires verification'}:{status:'failed',payment_provider_status:'creation_failed',payment_check_error:'Unable to create checkout'}).eq('id',o.id).eq('status','pending').is('checkout_reference',null);
-  if(error)console.warn('[Payments] Could not record checkout creation outcome',{order:o.id});
-  return creating?Response.json({url:resultUrl(o.id)}):Response.json({error:'Unable to start checkout. Check product and coupon availability or contact support.'},{status:502});
+ }catch(e){
+  const outcome=creationOutcome(creating,e,reference!==null);
+  console.error('[Payments] Checkout creation failed',{order:o.id,provider:p,outcome,providerCode:e instanceof ProviderRequestError?e.code:null,providerStatus:e instanceof ProviderRequestError?e.status:null,reason:e instanceof ProviderRequestError?'provider_rejected':!creating?'preflight_failed':reference?'reference_received_verification_or_save_failed':'creation_uncertain'});
+  const patch=outcome==='creation_failed'?{status:'failed',payment_provider_status:outcome,payment_check_error:'Checkout creation rejected or failed before payment',payment_next_check_at:null}:{payment_provider_status:outcome,payment_check_error:'Checkout creation requires verification'};
+  const update=s.from('orders').update(patch).eq('id',o.id).eq('status','pending');
+  const {data:recorded,error}=await (reference?update.eq('checkout_reference',reference):update.is('checkout_reference',null)).select('id').maybeSingle();
+  if(error||!recorded){console.warn('[Payments] Could not record checkout creation outcome',{order:o.id});return Response.json({url:resultUrl(o.id)});}
+  // Show the order-specific recovery/failure page; the cart is retained.
+  return Response.json({url:resultUrl(o.id)});
  }
 }
