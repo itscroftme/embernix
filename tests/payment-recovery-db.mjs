@@ -82,6 +82,22 @@ assert.equal(await val("select public.review_paid_order('paddle','sandbox','txn_
 assert.equal(await val("select active from public.purchases where user_id=$1 and product_id=$2",[v,b]),false);
 assert.equal(await complete(legacy.id,'txn_legacy','evt_after_refund',2999,[{price_id:'pri_two',quantity:1}]),'blocked');
 assert.equal(await val("select count(*)::int from public.notifications where user_id=$1 and type='purchase'",[u]),2);
+// A coupon change is a conflict, not a silent reuse of the old full-price order.
+const couponUser='00000000-0000-4000-8000-000000000003';
+await db.query('insert into auth.users values($1,now(),$2)',[couponUser,{username:'customer_coupon'}]);
+await db.exec("insert into public.coupons(code,percent_off,active) values('TEST20',20,true)");
+const abandoned=await reserve([a],null,'paddle','sandbox',couponUser);
+assert.equal(abandoned.snapshot.discount_cents,0);
+await db.query("update public.orders set checkout_reference='txn_coupon_old',payment_provider_status='ready' where id=$1",[abandoned.id]);
+assert.deepEqual(await reserve([a],'TEST20','paddle','sandbox',couponUser),{kind:'conflict',id:abandoned.id});
+assert.equal(await val("select discount_cents from public.orders where id=$1",[abandoned.id]),0);
+// Simulate only the provider-confirmed terminal state; creation before this is prohibited.
+await db.query("update public.orders set status='cancelled',payment_provider_status='canceled' where id=$1",[abandoned.id]);
+const discounted=await reserve([a],'TEST20','paddle','sandbox',couponUser);
+assert.notEqual(discounted.id,abandoned.id);
+assert.equal(discounted.snapshot.discount_cents,400);
+assert.equal(await val("select total_cents from public.orders where id=$1",[discounted.id]),1599);
+assert.equal((await reserve([a],'TEST20','paddle','sandbox',couponUser)).id,discounted.id);
 await db.exec("set role authenticated");
 await assert.rejects(()=>reserve(),/permission denied/);
 await assert.rejects(()=>claim(first.id),/permission denied/);

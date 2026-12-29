@@ -19,7 +19,9 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  const {ids,ready,removeMany}=useCart();
  const router=useRouter();
  const [agreed,setAgreed]=useState(false);
- const [code,setCode]=useState(''),[quoted,setQuoted]=useState<{key:string;value:Quote}|null>(null),[busy,setBusy]=useState(false);
+ const [code,setCode]=useState(''),[quoted,setQuoted]=useState<{key:string;value:Quote}|null>(null),[busy,setBusy]=useState(false),[restoring,setRestoring]=useState(false);
+ const storageKey='embernix-cart-coupon';
+ const forgetCoupon=()=>{try{sessionStorage.removeItem(storageKey)}catch{}};
 
  const selected=products.filter(p=>ids.includes(p.id)&&!ownedIds.includes(p.id)),
  unavailable=ids.filter(
@@ -40,10 +42,27 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  },[ready,ids,ownedIds,removeMany]);
 
  const hasAddons=selected.some(p=>p.addonParentId);
+ // Store only the coupon code and cart identity, never trust a persisted monetary quote.
+ useEffect(()=>{
+   if(!ready||!signedIn||!key||hasAddons||allFree)return;
+   let saved:{key?:string;code?:string}|null=null;
+   try{saved=JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch{}
+   if(saved?.key!==key||typeof saved.code!=='string'||!saved.code.trim()||saved.code.length>40)return;
+   let active=true;
+   setCode(saved.code);setRestoring(true);
+   void quoteCart(selected.map(p=>p.id),saved.code).then(r=>{
+    if(!active)return;
+    if(r.quote&&!r.error)setQuoted({key,value:r.quote});
+    else{setQuoted(null);forgetCoupon();toast.error(r.error||'Coupon is no longer available.')}
+   }).catch(()=>{if(active){setQuoted(null);forgetCoupon();toast.error('Unable to restore coupon. Apply it again.')}}).finally(()=>{if(active)setRestoring(false)});
+   return ()=>{active=false;setRestoring(false)};
+ // The fingerprint contains the selected IDs and prices.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[key,ready,signedIn,hasAddons,allFree]);
  const orphanIds=selected.filter(p=>p.addonParentId&&!ownedIds.includes(p.addonParentId)&&!ids.includes(p.addonParentId)).map(p=>p.id);
  useEffect(()=>{if(ready&&orphanIds.length)removeMany(orphanIds)},[ready,orphanIds,removeMany]);
  const apply=async()=>{
-   if(hasAddons)return;
+   if(hasAddons||busy||restoring)return;
    if(!code.trim())return;
    if(!signedIn){
      router.push('/sign-in?next=/cart');
@@ -53,13 +72,14 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
    try{
      const r=await quoteCart(selected.map(p=>p.id),code);
      if(r.error||!r.quote){
-       setQuoted(null);
+       setQuoted(null);forgetCoupon();
        toast.error(r.error||'Coupon unavailable.')
      }else{
-       setQuoted({key,value:r.quote});
-       toast.success('Coupon applied to estimate')
+       setQuoted({key,value:r.quote});setCode(r.quote.code??code);
+       try{sessionStorage.setItem(storageKey,JSON.stringify({key,code:r.quote.code}))}catch{}
+       toast.success('Coupon applied')
      }
-   }finally{
+   }catch{setQuoted(null);forgetCoupon();toast.error('Unable to apply coupon.')}finally{
      setBusy(false)
    }
  };
@@ -68,7 +88,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
  limited=singleCheckout&&(selected.length>1||hasAddons);
 
  const checkout=async()=>{
-   if(!agreed||limited||orphanIds.length)return;
+   if(!agreed||busy||limited||orphanIds.length||restoring||(!hasAddons&&code.trim()&&!quote))return;
    setBusy(true);
    try{
      const res=await fetch('/api/checkout',{
@@ -77,12 +97,14 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
        body:JSON.stringify({
          productIds:selected.map(p=>p.id),
          couponCode:quote?.code??null,
+         estimate:{subtotal_cents:quote?.subtotal_cents??total,discount_cents:quote?.discount_cents??0},
          acceptedTerms:agreed
        })
      });
      const data=await res.json();
      if(!res.ok||!data.url){
        toast.error(data.error||'Checkout unavailable.');
+       if(data.refresh){setQuoted(null);forgetCoupon();router.refresh();}
        return
      }
      window.location.assign(data.url)
@@ -161,9 +183,10 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
                <span className="cart-coupon-field"><TicketPercent size={18}/><input
                  placeholder="Enter code"
                  value={code}
+                 disabled={busy||restoring}
                  onChange={e=>{
                    setCode(e.target.value);
-                   setQuoted(null)
+                   setQuoted(null);forgetCoupon()
                  }}
                  maxLength={40}
                /></span>
@@ -171,9 +194,9 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
              <button
                type="submit"
                className="button primary"
-               disabled={busy||!code.trim()}
+               disabled={busy||restoring||!code.trim()}
              >
-               <Check size={18}/> Apply
+               <Check size={18}/> {restoring?'Checking…':'Apply'}
              </button>
            </form>
          }
@@ -189,12 +212,13 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
          </div>
 
          {!allFree&&<div><span>Discount{quote?` (${quote.percent_off}%)`:''}</span><strong>{(quote?.discount_cents??0)>0?`-${money(quote!.discount_cents)}`:'$0.00'}</strong></div>}
+         {!quote&&!!code.trim()&&!hasAddons&&<button type="button" disabled={restoring||busy} className="text-link" onClick={()=>{setCode('');forgetCoupon()}}>Clear coupon</button>}
          {quote&&<>
            <button
              className="text-link"
              onClick={()=>{
                setQuoted(null);
-               setCode('')
+               setCode('');forgetCoupon()
              }}
            >
              Remove {quote.code}
@@ -232,7 +256,7 @@ export function CartView({products,signedIn,ownedIds=[],paymentReady=false,singl
              :
              <button
                className="button primary full"
-               disabled={!!orphanIds.length||!agreed||!paymentReady||busy||mixed||limited||(quote?.total_cents===0)}
+               disabled={!!orphanIds.length||!agreed||!paymentReady||busy||restoring||mixed||limited||(!hasAddons&&!!code.trim()&&!quote)||(quote?.total_cents===0)}
                onClick={checkout}
              >
                <ForwardIcon/> {busy?'Opening checkout…':'Proceed to checkout'}

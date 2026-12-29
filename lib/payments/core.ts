@@ -1,6 +1,7 @@
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {configured} from '@/lib/supabase';
+import {verifyPaddleAmounts} from './paddle-amounts';
 import {parsePaymentSettings,type Mode,type Provider,type PaymentSettings} from './runtime-policy';
 export type {Mode,Provider,PaymentSettings} from './runtime-policy';
 export type Snapshot={id:string;items:{product_id:string|null;addon_id?:string|null;title:string;price_cents:number;provider_price_id:string}[];subtotal_cents:number;discount_cents:number;percent_off:number;coupon_code:string|null};
@@ -32,12 +33,13 @@ export function safeWhopCheckout(value:unknown){
  const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.port||!(url.hostname==='whop.com'||url.hostname.endsWith('.whop.com')))throw Error('Unexpected checkout link');return url;
 }
 export async function openCheckout(p:Provider,m:Mode,o:Snapshot,onCreate:()=>void=()=>{}){
- const returnUrl=siteUrl(m)+'/checkout/result?order='+o.id;
+ const returnUrl=siteUrl(m)+'/checkout/result?order='+o.id+'&intent=verify';
  if(p==='paddle'){
   for(const i of o.items){if(!/^pri_[a-z0-9]+$/.test(i.provider_price_id))throw Error('Invalid price mapping');const price=await providerRequest(p,m,'/prices/'+i.provider_price_id);if(price.id!==i.provider_price_id||price.status!=='active'||price.billing_cycle!==null||price.tax_mode!=='external'||price.unit_price?.currency_code!=='USD'||cents(price.unit_price.amount)!==i.price_cents)throw Error('Product price mismatch')}
   onCreate();
   const t=await providerRequest(p,m,'/transactions',{items:o.items.map(i=>({price_id:i.provider_price_id,quantity:1})),currency_code:'USD',collection_mode:'automatic',custom_data:{embernix_order_id:o.id},...(o.discount_cents?{discount:{type:'flat',amount:String(o.discount_cents),currency_code:'USD',description:'Embernix coupon '+o.coupon_code,recur:false}}:{})});
-  if(!/^txn_[a-z0-9]+$/.test(t.id))throw Error('Unexpected checkout reference');
+  if(!['draft','ready'].includes(t.status))throw Error('Unexpected checkout state');
+  const amount=verifyPaddleAmounts(t,o);if(amount.balance!==amount.total)throw Error('Unexpected checkout balance');
   return {reference:t.id,url:siteUrl(m)+'/checkout/paddle?order='+o.id};
  }
  const i=o.items[0],account=envFor(p,m,'ACCOUNT_ID');if(!/^plan_[a-zA-Z0-9]+$/.test(i.provider_price_id))throw Error('Invalid price mapping');

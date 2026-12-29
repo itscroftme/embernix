@@ -17,3 +17,10 @@ export function checkoutTotals(event:unknown,transaction:string):CheckoutTotals|
  }
  return {currency:data.currency_code,subtotal,discount,tax,total,credit,balance,itemSubtotals};
 }
+
+// Browser display guard only; authoritative fulfillment still uses provider API and database.
+export function checkoutMatchesOrder(t:CheckoutTotals,currency:string,subtotalCents:number,discountCents:number){
+ const cents=(n:number)=>Math.round(n*100);
+ return t.currency===currency&&cents(t.subtotal)===subtotalCents&&cents(t.discount)===discountCents
+  &&cents(t.total)===subtotalCents-discountCents+cents(t.tax)&&cents(t.credit)===0;
+}

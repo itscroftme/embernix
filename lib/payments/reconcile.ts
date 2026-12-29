@@ -1,10 +1,11 @@
 import 'server-only';
 import {assertPaymentEnvironment,envFor,mode,providerRequest,safeWhopCheckout,service,type Mode,type Provider} from './core';
 import {fulfillPaddle,fulfillWhop,adverse} from './webhooks';
+import {verifyPaddleAmounts} from './paddle-amounts';
 import {cancellablePaddle,EXPIRY_MS,nextCheckMs,recoveryEvent} from './recovery-policy';
 
-type Order={id:string;user_id:string;provider:Provider;provider_environment:Mode;status:string;created_at:string;checkout_reference:string|null;checkout_url:string|null;coupon_code:string|null;payment_provider_status:string|null;payment_check_token:string|null;payment_review:string|null;payment_check_error:string|null};
-export type CheckResult={status:string;providerStatus:string|null;resumeUrl:string|null;canCancel:boolean;message:string;error?:boolean};
+type Order={id:string;user_id:string;provider:Provider;provider_environment:Mode;status:string;created_at:string;checkout_reference:string|null;checkout_url:string|null;coupon_code:string|null;subtotal_cents:number;discount_cents:number;payment_provider_status:string|null;payment_check_token:string|null;payment_review:string|null;payment_check_error:string|null};
+export type CheckResult={status:string;providerStatus:string|null;resumeUrl:string|null;canCancel?:boolean;message:string;error?:boolean};
 type Source='customer'|'admin'|'scheduled'|'checkout';
 const eligible=(o:Order)=>o.status==='pending'||(o.status==='failed'&&!!o.checkout_reference);
 export async function readPaymentOrder(id:string,userId?:string):Promise<Order|null>{
@@ -23,8 +24,8 @@ async function resume(o:Order){
  if(o.provider==='paddle')return '/checkout/paddle?order='+o.id;
  try{return o.checkout_url?safeWhopCheckout(o.checkout_url).href:null}catch{return null}
 }
-async function result(o:Order,message:string,error=false):Promise<CheckResult>{
- return {status:o.status,providerStatus:o.payment_provider_status,resumeUrl:await resume(o),canCancel:o.provider==='paddle'&&o.status==='pending'&&['draft','ready'].includes(o.payment_provider_status||''),message,error};
+async function result(o:Order,message:string,error=false,canCancel?:boolean):Promise<CheckResult>{
+ return {status:o.status,providerStatus:o.payment_provider_status,resumeUrl:await resume(o),canCancel:canCancel===undefined?undefined:o.provider==='paddle'&&o.status==='pending'&&canCancel,message,error};
 }
 async function bindReference(o:Order,reference:string,url?:string){
  if(o.checkout_reference&&o.checkout_reference!==reference)throw Error('Checkout reference mismatch');
@@ -81,14 +82,21 @@ async function checkPaddle(o:Order,source:Source,cancel:boolean){
  const expired=source==='scheduled'&&Date.now()-Date.parse(o.created_at)>=EXPIRY_MS;
  if(cancel||expired){
   if(!cancellablePaddle(t)){
-   if(cancel)return {providerStatus:String(t.status),message:'The provider cannot safely cancel this checkout. Payment may be processing.'};
+   if(cancel&&!['draft','ready'].includes(t.status))return {providerStatus:String(t.status),message:'The provider cannot safely cancel this checkout. Payment may be processing.',canCancel:false};
   }else{
    const updated=await providerRequest('paddle',m,'/transactions/'+t.id,{status:'canceled'},undefined,'PATCH');
    if(updated.id!==t.id||updated.custom_data?.embernix_order_id!==o.id||updated.status!=='canceled')throw Error('Cancellation not confirmed');
    return {providerStatus:'canceled',terminal:expired&&!cancel?'expired':'cancelled',message:expired&&!cancel?'Unused checkout expired.':'Checkout cancelled.'};
   }
  }
- return {providerStatus:['draft','ready','paid','billed','past_due'].includes(t.status)?t.status:'unknown',message:'Payment has not completed.'};
+ if(['draft','ready'].includes(t.status)){
+  const {data:items,error}=await service().from('order_items').select('provider_price_id').eq('order_id',o.id);
+  if(error||!items?.length)throw Error('Checkout items unavailable');
+  const totals=verifyPaddleAmounts(t,{id:o.id,subtotal_cents:o.subtotal_cents,discount_cents:o.discount_cents,items:items.map(i=>({provider_price_id:i.provider_price_id??''}))});
+  // Never reopen a partial or credited payment. Failed card attempts may be retried on the same verified transaction.
+  if(totals.balance!==totals.total)return {providerStatus:'processing',message:'Payment is processing.'};
+ }
+ return {providerStatus:['draft','ready','paid','billed','past_due'].includes(t.status)?t.status:'unknown',message:cancel?'The provider cannot safely cancel this checkout. Payment may be processing.':'Payment has not completed.',canCancel:cancellablePaddle(t)};
 }
 async function checkWhop(o:Order){
  const m=o.provider_environment,account=envFor('whop',m,'ACCOUNT_ID');
@@ -127,12 +135,13 @@ export async function reconcileOrder(id:string,source:Source,userId?:string,canc
  if(!data)return result(o,'Payment status is being checked or was checked recently.');
  o=data as Order;
  let failed=false;
+ let canCancel=false;
  let message='Payment status checked.';
  let patch:Record<string,unknown>={};
  try{
   const checked=o.provider==='paddle'?await checkPaddle(o,source,cancel):await checkWhop(o);
-  const state=checked as {providerStatus:string;message:string;terminal?:string;review?:string};
-  message=state.message;
+  const state=checked as {providerStatus:string;message:string;terminal?:string;review?:string;canCancel?:boolean};
+  message=state.message;canCancel=state.canCancel===true;
   patch={payment_provider_status:state.providerStatus,payment_check_error:null,...(state.terminal?{status:state.terminal}:{}),...(state.review?{payment_review:state.review}:{})};
  }catch(e){
   failed=true;message='Payment could not be verified. Please try again later or contact support.';
@@ -147,7 +156,7 @@ export async function reconcileOrder(id:string,source:Source,userId?:string,canc
  const {error:release}=await s.from('orders').update({payment_check_token:null,payment_check_until:null}).eq('id',id).eq('payment_check_token',o.payment_check_token);
  if(release)throw Error('Unable to release payment check');
  const settled=await readPaymentOrder(id,userId);if(!settled)throw Error('Order unavailable');
- return result(settled,message,failed);
+ return result(settled,message,failed,canCancel);
 }
 export async function resumeOrder(o:Order){
  return resume(o);

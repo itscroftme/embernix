@@ -6,9 +6,9 @@ import {notFound,redirect} from 'next/navigation';
 import '../checkout.css';
 
 export const metadata={robots:{index:false,follow:false},title:'Order status'};
-export default async function Page({searchParams}:{searchParams:Promise<{order?:string}>}){
- const {order}=await searchParams;if(!uuid(order))notFound();
- const u=await currentUser();if(!u)redirect('/sign-in?next='+encodeURIComponent('/checkout/result?order='+order));
+export default async function Page({searchParams}:{searchParams:Promise<{order?:string;intent?:string}>}){
+ const {order,intent}=await searchParams;if(!uuid(order))notFound();
+ const u=await currentUser();if(!u)redirect('/sign-in?next='+encodeURIComponent('/checkout/result?order='+order+(intent==='verify'?'&intent=verify':intent==='cart'?'&intent=cart':'')));
  const o=await readPaymentOrder(order,u.id);if(!o)notFound();
  const s=await db();
  const {data:items,error}=await s.from('order_items').select('product_id,addon_id,revoked_at').eq('order_id',order);
@@ -38,10 +38,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{order?:
   }
  }
  return <section className="cp-verify">
-  <CheckoutResult key={order} order={order} paid={paid} pending={pending}
-   status={o.status} entitlementsReady={entitlementsReady}
+  <CheckoutResult key={order+':'+(intent??'review')} order={order} paid={paid} pending={pending}
+   status={o.status} intent={intent==='verify'?'verify':intent==='cart'?'cart':'review'} previousTotal={Math.max(0,(o.subtotal_cents??0)-(o.discount_cents??0))} couponCode={o.coupon_code} providerStatus={o.payment_provider_status} entitlementsReady={entitlementsReady}
    productIds={active.flatMap(i=>i.addon_id?[i.addon_id]:i.product_id?[i.product_id]:[])}
    initialResume={pending?await resumeOrder(o):null}
-   initialCanCancel={o.provider==='paddle'&&o.status==='pending'&&['draft','ready'].includes(o.payment_provider_status||'')}/>
+   initialCanCancel={false}/>
  </section>;
 }

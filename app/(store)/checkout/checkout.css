@@ -116,3 +116,21 @@
  .cp-payment {padding-inline:0}
 }
 @media(prefers-reduced-motion:reduce){.cp-logo-spinner::before,.cp-skeleton{animation:none}.cp-back{transition:none}}
+
+/* Recovery is intentionally compact and visually separate from the payment form. */
+.cp-coupon-code {display:block;font-size:12px;color:var(--cp-muted);font-weight:500;overflow-wrap:anywhere;margin-top:2px}
+.cp-recovery {gap:12px;justify-items:center}
+.cp-recovery-mark {width:32px;height:32px;margin-bottom:5px}
+.cp-recovery-icon {color:var(--cp-accent)}
+.cp-previous-order {display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:5px 12px;background:#e7e7eb;padding:13px 14px;border-radius:10px;width:100%;font-size:14px}
+.cp-previous-order span,.cp-previous-order small {color:var(--cp-muted)}
+.cp-previous-order small {grid-column:1/-1;overflow-wrap:anywhere}
+.cp-recovery-actions,.cp-recovery-confirm {display:grid;width:100%;gap:9px}
+.cp-recovery-actions .cp-action,.cp-recovery-actions .cp-secondary,.cp-recovery>.cp-action {width:100%;min-height:42px;gap:8px;border:0;border-radius:8px}
+.cp-recovery-actions .cp-secondary {background:#e5e5e8;color:var(--cp-text)}
+.cp-recovery-actions button:disabled {opacity:.6;cursor:wait}
+.cp-recovery-confirm {background:#e7e7eb;border-radius:10px;padding:12px;text-align:center}
+.cp-recovery-confirm p {margin:0 0 3px;font-size:13px;color:var(--cp-muted)}
+.cp-back-link,.cp-recovery-links a {color:var(--cp-accent);font-size:14px;text-decoration:none}
+.cp-back-link {text-align:center;padding:6px}
+.cp-recovery-links {display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px}

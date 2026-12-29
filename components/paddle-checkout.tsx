@@ -3,7 +3,7 @@ import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,Minus,Plus,Package} from 'lucide-react';
-import {checkoutTotals,type CheckoutTotals} from '@/lib/payments/checkout-display';
+import {checkoutTotals,checkoutMatchesOrder,type CheckoutTotals} from '@/lib/payments/checkout-display';
 
 type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null};
 type PaddleEvent={name:string;data?:{transaction_id?:string}};
@@ -14,14 +14,15 @@ type PaddleInstance={
  Checkout:{open:(options:{transactionId:string;customer?:{email:string};settings:Settings})=>void;close:()=>void};
 };
 type Settings={successUrl:string;displayMode:'inline';variant:'one-page';frameTarget:string;frameInitialHeight:string;frameStyle:string;theme:'light';allowLogout:boolean;showAddDiscounts:boolean};
-type Props={token:string;environment:string;transaction:string;successUrl:string;order:string;email:string;items:Item[];currency:string;subtotalCents:number;discountCents:number};
+type Props={token:string;environment:string;transaction:string;successUrl:string;order:string;email:string;items:Item[];currency:string;subtotalCents:number;discountCents:number;couponCode?:string|null};
 let initialized:{instance:PaddleInstance;token:string;environment:string}|null=null;
 const price=(amount:number,currency:string)=>new Intl.NumberFormat('en-US',{style:'currency',currency}).format(amount);
 
-export function PaddleCheckout({token,environment,transaction,successUrl,order,email,items,currency,subtotalCents,discountCents}:Props){
+export function PaddleCheckout({token,environment,transaction,successUrl,order,email,items,currency,subtotalCents,discountCents,couponCode}:Props){
  const [totals,setTotals]=useState<CheckoutTotals|null>(null);
  const [loaded,setLoaded]=useState(false);
  const [error,setError]=useState(false);
+ const [priceMismatch,setPriceMismatch]=useState(false);
  const [scriptReady,setScriptReady]=useState(false);
  const opened=useRef(false);
  useEffect(()=>{
@@ -33,18 +34,28 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
   if(initialized?.instance===paddle&&(initialized.token!==token||initialized.environment!==environment)){
    window.location.reload();return;
   }
-  let active=true;
+  let active=true,seenLoaded=false,blocked=false;
   // Use a taller initial frame on mobile; Paddle retains control of its
   // subsequent height. Keep the target in normal flow throughout loading.
   const mobile=window.matchMedia('(max-width: 800px)').matches;
   const settings:Settings={successUrl,displayMode:'inline',variant:'one-page',frameTarget:'cp-paddle-frame',frameInitialHeight:mobile?'900':'480',frameStyle:'display:block;width:100%;min-width:312px;max-width:100%;background-color:transparent;border:none;',theme:'light',allowLogout:false,showAddDiscounts:false};
   const eventCallback=(event:PaddleEvent)=>{
-   if(!active||!event)return;
+   if(!active||!event||blocked)return;
    if(event.data?.transaction_id&&event.data.transaction_id!==transaction)return;
    const next=checkoutTotals(event,transaction);
-   if(next)setTotals(next);
-   if(event.name==='checkout.loaded'){setLoaded(true);setError(false);}
-   if(event.name==='checkout.error'||event.name==='checkout.closed')setError(true);
+   if(event.name==='checkout.completed'||event.name.startsWith('checkout.payment.'))return;
+   if(event.name==='checkout.loaded')seenLoaded=true;
+   if(next){
+    if(!checkoutMatchesOrder(next,currency,subtotalCents,discountCents)){
+     blocked=true;setPriceMismatch(true);setLoaded(false);setError(true);
+     try{paddle.Checkout.close()}catch{}
+     return;
+    }
+    setTotals(next);
+   }
+   if(seenLoaded){setLoaded(true);setError(false);}
+   if(event.name==='checkout.error')setError(true);
+   if(event.name==='checkout.closed'){setLoaded(false);setError(true);}
    // SuccessUrl takes the buyer to the backend verification screen.
    // No browser event grants ownership, changes order status, or trusts totals.
   };
@@ -62,7 +73,7 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
    active=false;
    if(opened.current){opened.current=false;try{paddle.Checkout.close();}catch{}}
   };
- },[scriptReady,token,environment,transaction,successUrl,email]);
+ },[scriptReady,token,environment,transaction,successUrl,email,currency,subtotalCents,discountCents]);
  useEffect(()=>{
   if(loaded||error)return;
   const timer=window.setTimeout(()=>setError(true),25000);
@@ -96,7 +107,7 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
    </div>
    <dl className="cp-totals">
     <div><dt>Subtotal</dt><dd>{price(subtotal,code)}</dd></div>
-    {discount>0&&<div><dt>Discount</dt><dd>−{price(discount,code)}</dd></div>}
+    {discount>0&&<div><dt>Discount{couponCode&&<small className="cp-coupon-code">{couponCode}</small>}</dt><dd>−{price(discount,code)}</dd></div>}
     <div><dt>Tax</dt><dd>{totals?price(totals.tax,code):'Calculated at checkout'}</dd></div>
     {!!totals?.credit&&<div><dt>Credit</dt><dd>−{price(totals.credit,code)}</dd></div>}
    </dl>
@@ -124,8 +135,9 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
     </div>}
    </div>
    {error&&<div className="cp-payment-error" role="status">
-    <p>Checkout could not load or was closed.</p>
-    <Link className="cp-action" href={'/checkout/result?order='+order}>Check payment status</Link>
+    <p>{priceMismatch?'Checkout amount could not be verified. Return to cart before paying.':'Checkout could not load or was closed.'}</p>
+    {priceMismatch&&<Link className="cp-action" href="/cart">Return to cart</Link>}
+    <Link className="cp-action" href={'/checkout/result?order='+order+'&intent=review'}>Check payment status</Link>
    </div>}
   </section>
  </div>;
