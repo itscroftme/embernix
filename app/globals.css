@@ -1892,3 +1892,96 @@ body [data-sonner-toaster] [data-sonner-toast] {
 .product-card-rating svg {width:15px;height:15px;flex:none}
 .product-card-rating .is-filled {color:var(--accent-link,#7453b5);fill:currentColor}
 .product-card :is(.cover,.product-title):focus-visible {outline:2px solid var(--accent-link,#7453b5);outline-offset:2px}
+
+/* MH01 / HM02 — dedicated storefront navigation for phones and tablets.
+   Admin header and desktop navigation retain their original layout. */
+.mobile-header-toggle,.mobile-header-menu { display:none; }
+@media(max-width:1080px) {
+ .store-shell > header.site-header > .container { --mobile-header-inset:20px; padding-inline:var(--mobile-header-inset); }
+ .store-shell > header.site-header .header-top {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; min-height:60px; gap:8px;
+ }
+ .store-shell > header.site-header .header-top > .brand {
+  display:inline-flex; align-items:center; gap:7px; min-width:0; font-size:19px; line-height:1;
+ }
+ .store-shell > header.site-header .header-top > .brand img { width:32px; height:32px; flex:none; }
+ .store-shell > header.site-header .header-top > .brand span { white-space:nowrap; }
+ .store-shell > header.site-header .header-top > .top-links,
+ .store-shell > header.site-header .header-actions > :is(.discord-link,.notification-wrap,.header-support) { display:none; }
+ .store-shell > header.site-header .header-actions { gap:4px; min-width:0; }
+ .store-shell > header.site-header .header-actions :is(.header-cart,.account-link,.mobile-header-toggle) {
+  display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px;
+  min-width:44px; min-height:44px; padding:0; gap:0; border:0; background:transparent; color:#252529;
+  border-radius:6px; box-shadow:none;
+ }
+ .store-shell > header.site-header .header-actions .header-cart > svg { width:22px; height:22px; }
+ .store-shell > header.site-header .header-actions .account-link > svg:not(.embernix-avatar) { display:none; }
+ .store-shell > header.site-header .header-actions .account-link > .header-avatar { display:block; width:34px; height:34px; transform:none; }
+ .store-shell > header.site-header .header-actions .header-sign-in { min-height:44px; height:44px; padding-inline:12px; font-size:14px; }
+ .store-shell > header.site-header .header-actions .count { top:2px; right:2px; }
+ .store-shell > header.site-header .header-actions .mobile-header-toggle:focus-visible { outline:2px solid #7653c5; outline-offset:2px; }
+ .store-shell > header.site-header .account-wrap { position:static; }
+ .store-shell > header.site-header .account-dropdown { top:100%; right:0; max-width:min(280px,100%); }
+ .store-shell > header.site-header .mobile-header-menu {
+  display:block; position:absolute; top:100%; inset-inline:calc(-1 * var(--mobile-header-inset));
+  z-index:55; background:#fcfcfd; color:#202024; border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line); box-shadow:0 10px 24px #25252912;
+  max-height:calc(100dvh - 60px); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+  animation:mh02-enter 140ms ease-out both;
+ }
+ .mobile-header-menu-inner { padding:8px var(--mobile-header-inset) 16px; }
+ .mobile-header-menu .mobile-nav-row {
+  display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:8px 0;
+  font-size:15px; font-weight:500; line-height:1.35; text-align:start;
+  background:transparent; color:inherit; border:0; text-decoration:none;
+ }
+ .mobile-nav-group > .mobile-nav-row > svg { margin-inline-start:auto; color:#62626b; transition:transform 140ms ease; }
+ .mobile-nav-group > .mobile-nav-row[aria-expanded=true] > svg { transform:rotate(180deg); }
+ .mobile-header-menu .mobile-nav-row[aria-current=page],.mobile-header-menu .mobile-nav-active,
+ .mobile-header-menu .mobile-nav-submenu [aria-current=page] { color:#8058cc; }
+ .mobile-nav-submenu { padding:0 0 6px 16px; }
+ .mobile-nav-submenu[hidden] { display:none; }
+ .mobile-nav-submenu > :is(a,button) {
+  display:flex; align-items:center; min-height:44px; padding:8px 0; width:100%;
+  font-size:14px; line-height:1.4; text-align:start; color:#62626b;
+  overflow-wrap:anywhere; background:transparent; border:0;
+ }
+ .mobile-nav-utilities { margin-top:8px; border-top:1px solid var(--line); padding-top:8px; }
+ .mobile-nav-utilities .mobile-nav-row > svg { width:21px; height:21px; flex:none; }
+ .mobile-nav-utilities .mobile-nav-row > svg[fill=currentColor] { stroke:none; }
+ .mobile-nav-utilities .mobile-nav-row > span:first-of-type { min-width:0; }
+ .mobile-nav-utilities .mobile-nav-external { margin-inline-start:auto; width:16px; height:16px; color:#62626b; }
+ .mobile-notice-count {
+  margin-inline-start:auto; display:grid; place-items:center; min-width:20px; height:20px; padding:0 5px;
+  border-radius:12px; background:#a78bfa; color:#252035; font-size:11px; font-weight:600;
+ }
+ .mobile-header-menu .mobile-nav-support,.mobile-header-menu .mobile-nav-support:hover {
+  display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px;
+  margin-top:8px; padding:10px 14px; border-radius:6px; background:#252035; color:#fff;
+  font-size:14px; font-weight:600; text-decoration:none;
+ }
+ .mobile-nav-support > svg { color:#c4b5fd; }
+ .mobile-header-menu :is(a,button):focus-visible { outline:2px solid #7653c5; outline-offset:-2px; }
+}
+@keyframes mh02-enter { from {opacity:0;transform:translateY(-4px)} to {opacity:1;transform:translateY(0)} }
+@media(max-width:720px) {
+ .store-shell > header.site-header > .container { --mobile-header-inset:14px; }
+ .store-shell > header.site-header .header-top > .brand { font-size:17px; gap:6px; }
+ .store-shell > header.site-header .header-top > .brand img { width:29px; height:29px; }
+}
+@media(max-width:390px) {
+ .store-shell > header.site-header > .container { --mobile-header-inset:10px; }
+ .store-shell > header.site-header .header-top { gap:4px; }
+ .store-shell > header.site-header .header-actions { gap:0; }
+ .store-shell > header.site-header .header-top > .brand { font-size:15px; gap:5px; min-height:44px; }
+ .store-shell > header.site-header .header-top > .brand img { width:26px; height:26px; }
+ .store-shell > header.site-header .header-actions .header-sign-in { padding-inline:8px; font-size:13px; }
+}
+@media(max-width:300px) {
+ /* Extra-narrow and zoomed layouts retain all actions, with a mark-only brand. */
+ .store-shell > header.site-header .header-top > .brand span { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .mobile-header-menu { animation:none!important; }
+ .mobile-nav-group > .mobile-nav-row > svg { transition:none; }
+}

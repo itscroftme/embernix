@@ -4,6 +4,7 @@ import {readPaymentOrder,resumeOrder} from '@/lib/payments/reconcile';
 import {CheckoutResult} from '@/components/checkout-result';
 import {notFound,redirect} from 'next/navigation';
 import '../checkout.css';
+import './result.css';
 
 export const metadata={robots:{index:false,follow:false},title:'Order status'};
 export default async function Page({searchParams}:{searchParams:Promise<{order?:string;intent?:string}>}){
@@ -37,7 +38,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{order?:
    }
   }
  }
- return <section className="cp-verify">
+ return <section className="cp-verify cr-result">
   <CheckoutResult key={order+':'+(intent??'review')} order={order} paid={paid} pending={pending}
    status={o.status} intent={intent==='verify'?'verify':intent==='cart'?'cart':'review'} previousTotal={Math.max(0,(o.subtotal_cents??0)-(o.discount_cents??0))} couponCode={o.coupon_code} providerStatus={o.payment_provider_status} entitlementsReady={entitlementsReady}
    productIds={active.flatMap(i=>i.addon_id?[i.addon_id]:i.product_id?[i.product_id]:[])}

@@ -31,6 +31,9 @@ const {ProductMegaMenu} = loadTs('../components/product-mega-menu.tsx', {
   'next/link':Link, '@/lib/cookie-consent':{OPEN_CONSENT_EVENT:'open-consent'},
 });
 
+const mobileHeader = loadTs('../components/mobile-header-menu.tsx', {
+  'next/link':Link, '@/lib/cookie-consent':{OPEN_CONSENT_EVENT:'open-consent'},
+});
 const categories = [
   {id:'1',slug:'pterodactyl',name:'Pterodactyl themes',description:'Old description',position:1},
   {id:'2',slug:'paymenter',name:'Paymenter themes',description:'Old description',position:2},
@@ -72,7 +75,7 @@ test('empty or add-on-only categories still provide the catalog and mobile links
     assert.match(html,/pd14e-directory-empty/);
     assert.doesNotMatch(html,/class="pd14e-category"/);
     assert.match(html,/href="\/products"/);
-    for(const href of ['/','/support','/blog','/kb','/terms','/privacy','/refunds']) {
+    for(const href of ['/','/blog','/kb','/terms','/privacy','/refunds']) {
       assert.ok(html.includes('href="'+href+'"'),href);
     }
     assert.match(html,/Cookie preferences/);
@@ -90,7 +93,7 @@ test('all directory and utility links invoke the close callback', () => {
     walk(node.props?.children);
   }
   walk(tree);
-  assert.equal(links.length,12);
+  assert.equal(links.length,11);
   links.forEach(link=>link.props.onClick());
   assert.equal(closed,links.length);
 });
@@ -110,10 +113,13 @@ test('header renders the dropdown after its trigger only when open, never in the
     '@/lib/actions':{markNotice:noOp,signOut:noOp},
     '@/components/site-toast':{toast:{error:noOp}},
     '@/lib/cookie-consent':{OPEN_CONSENT_EVENT:'open-consent'},
+    './ui/button':{UIButton:props=>React.createElement('button',props)},
+    './ui/dropdown':{UIDropdown:props=>React.createElement('div',props)},
     './brand':{Brand:()=>React.createElement('span',null,'EMBERNIX')},
     './cart-context':{useCart:()=>({ids:[]})},
     './user-avatar':{UserAvatar:()=>null},
     './product-mega-menu':{ProductMegaMenu},
+    './mobile-header-menu':mobileHeader,
   });
   const render = (adminOnly=false) => renderToStaticMarkup(React.createElement(HeaderActions,{
     username:'',email:'',admin:false,notices:[],unread:0,categories,adminOnly,
@@ -142,4 +148,21 @@ test('stylesheet parses and includes full-width positioning, mobile layout and r
   assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
   assert.match(css,/prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css,/width\s*:\s*100vw/);
+});
+
+test('mobile navigation retains catalog, legal, support and account-specific links', () => {
+  const render = userId => renderToStaticMarkup(React.createElement(mobileHeader.MobileHeaderMenu,{
+    categories,pathname:'/products/tebex',userId,unread:103,onClose:noOp,
+  }));
+  const signedIn=render('user');
+  assert.match(signedIn,/id="mobile-header-menu"/);
+  for(const href of ['/', '/products','/products/addons','/products/tebex','/blog','/kb','/terms','/privacy','/refunds','/support','/account/notifications']) {
+    assert.ok(signedIn.includes('href="'+href+'"'),href);
+  }
+  assert.match(signedIn,/99\+/);
+  assert.match(signedIn,/Cookie preferences/);
+  assert.match(signedIn,/Discord community/);
+  assert.match(signedIn,/aria-current="page">Tebex themes/);
+  assert.doesNotMatch(render(undefined),/href="\/account\/notifications"/);
+  assert.equal(categories[0].slug,'pterodactyl');
 });
