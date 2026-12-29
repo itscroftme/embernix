@@ -1,9 +1,10 @@
 'use client';
 import Script from 'next/script';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,Minus,Plus,Package} from 'lucide-react';
 import {checkoutTotals,checkoutMatchesOrder,type CheckoutTotals} from '@/lib/payments/checkout-display';
+import {advanceCheckoutReadiness,checkoutReady,checkoutPresentation,initialCheckoutReadiness} from '@/lib/payments/checkout-loading';
 
 type Item={id:string;title:string;priceCents:number;priceId:string;cover:string|null};
 type PaddleEvent={name:string;data?:{transaction_id?:string}};
@@ -34,7 +35,8 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
   if(initialized?.instance===paddle&&(initialized.token!==token||initialized.environment!==environment)){
    window.location.reload();return;
   }
-  let active=true,seenLoaded=false,blocked=false;
+  let active=true,blocked=false;
+  let readiness=initialCheckoutReadiness;
   // Use a taller initial frame on mobile; Paddle retains control of its
   // subsequent height. Keep the target in normal flow throughout loading.
   const mobile=window.matchMedia('(max-width: 800px)').matches;
@@ -44,7 +46,9 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
    if(event.data?.transaction_id&&event.data.transaction_id!==transaction)return;
    const next=checkoutTotals(event,transaction);
    if(event.name==='checkout.completed'||event.name.startsWith('checkout.payment.'))return;
-   if(event.name==='checkout.loaded')seenLoaded=true;
+   if(event.name==='checkout.error'||event.name==='checkout.closed'){
+    blocked=true;setLoaded(false);setError(true);return;
+   }
    if(next){
     if(!checkoutMatchesOrder(next,currency,subtotalCents,discountCents)){
      blocked=true;setPriceMismatch(true);setLoaded(false);setError(true);
@@ -53,9 +57,8 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
     }
     setTotals(next);
    }
-   if(seenLoaded){setLoaded(true);setError(false);}
-   if(event.name==='checkout.error')setError(true);
-   if(event.name==='checkout.closed'){setLoaded(false);setError(true);}
+   readiness=advanceCheckoutReadiness(readiness,event.name,!!next);
+   if(checkoutReady(readiness)){setLoaded(true);setError(false);}
    // SuccessUrl takes the buyer to the backend verification screen.
    // No browser event grants ownership, changes order status, or trusts totals.
   };
@@ -79,12 +82,15 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
   const timer=window.setTimeout(()=>setError(true),25000);
   return ()=>window.clearTimeout(timer);
  },[loaded,error]);
+ const {visible,pending}=checkoutPresentation(loaded,totals!==null,error);
  const code=totals?.currency??currency;
  const subtotal=totals?.subtotal??subtotalCents/100;
  const discount=totals?.discount??discountCents/100;
  const total=totals?.balance;
- return <div className="cp-grid">
-  <aside className="cp-summary" aria-label="Order summary">
+ return <div className="cp-grid" data-checkout-loading={pending}>
+  {pending&&<span className="cp-sr-only" role="status">Loading checkout</span>}
+  <aside className="cp-summary" aria-label="Order summary" aria-busy={pending}>
+   <div className="cp-summary-body" aria-hidden={pending} inert={pending}>
    <header className="cp-brand-row">
     <img className="cp-brand-mark" src="/mark.svg" width={30} height={30} alt="Embernix"/>
     <Link href="/cart" className="cp-back" aria-label="Back to cart"><ArrowLeft size={16} aria-hidden="true"/>Back</Link>
@@ -116,22 +122,26 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
     <Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy</Link>
     <Link href="/refunds" target="_blank" rel="noopener noreferrer">Refunds</Link>
    </nav>
+   </div>
+   {pending&&<div className="cp-summary-loading cp-skeleton" aria-hidden="true" data-discounted={discountCents>0} style={{'--cp-sk-items':Math.max(1,items.length)} as CSSProperties}>
+    <div className="cp-sk-brand"><span className="cp-sk-mark"/><span className="cp-sk-back"/></div>
+    <div className="cp-sk-total"/>
+    <div className="cp-sk-summary-items"/>
+    <div className="cp-sk-summary-totals"/>
+    <div className="cp-sk-policy"/>
+   </div>}
   </aside>
   <section className="cp-payment" aria-label="Payment">
    <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" onReady={()=>setScriptReady(true)} onError={()=>setError(true)}/>
-   <div className="cp-form" data-pending={!loaded} aria-busy={!loaded&&!error}>
-    <div className="cp-paddle-frame" aria-hidden={!loaded} inert={!loaded}/>
-    {!loaded&&!error&&<div className="cp-loading" role="status">
-     <span className="cp-sr-only">Loading payment form</span>
-     <div className="cp-skeleton" aria-hidden="true">
-      <div className="cp-sk-methods"><span/><span/><span/></div>
-      <div className="cp-sk-field"><span/><i/></div>
-      <div className="cp-sk-field"><span/><div className="cp-sk-card"><i/><div><i/><i/></div></div></div>
-      <div className="cp-sk-field"><span/><i/></div>
-      <div className="cp-sk-link"/>
-      <div className="cp-sk-button"/>
-      <div className="cp-sk-footer"/>
-     </div>
+   <div className="cp-form" data-pending={!visible} aria-busy={pending}>
+    <div className="cp-paddle-frame" aria-hidden={!visible} inert={!visible}/>
+    {pending&&<div className="cp-loading cp-skeleton" aria-hidden="true">
+     <div className="cp-sk-methods"><span/><span/><span/></div>
+     <div className="cp-sk-field"/>
+     <div className="cp-sk-card"/>
+     <div className="cp-sk-field"/>
+     <div className="cp-sk-button"/>
+     <div className="cp-sk-footer"/>
     </div>}
    </div>
    {error&&<div className="cp-payment-error" role="status">
