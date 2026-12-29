@@ -34,7 +34,10 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
    window.location.reload();return;
   }
   let active=true;
-  const settings:Settings={successUrl,displayMode:'inline',variant:'one-page',frameTarget:'cp-paddle-frame',frameInitialHeight:'480',frameStyle:'width:100%;min-width:312px;background-color:transparent;border:none;',theme:'light',allowLogout:false,showAddDiscounts:false};
+  // Use a taller initial frame on mobile; Paddle retains control of its
+  // subsequent height. Keep the target in normal flow throughout loading.
+  const mobile=window.matchMedia('(max-width: 800px)').matches;
+  const settings:Settings={successUrl,displayMode:'inline',variant:'one-page',frameTarget:'cp-paddle-frame',frameInitialHeight:mobile?'900':'480',frameStyle:'display:block;width:100%;min-width:312px;max-width:100%;background-color:transparent;border:none;',theme:'light',allowLogout:false,showAddDiscounts:false};
   const eventCallback=(event:PaddleEvent)=>{
    if(!active||!event)return;
    if(event.data?.transaction_id&&event.data.transaction_id!==transaction)return;
@@ -105,8 +108,9 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
   </aside>
   <section className="cp-payment" aria-label="Payment">
    <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" onReady={()=>setScriptReady(true)} onError={()=>setError(true)}/>
-   <div className="cp-form" aria-busy={!loaded&&!error}>
-    {!loaded&&!error&&<div role="status">
+   <div className="cp-form" data-pending={!loaded} aria-busy={!loaded&&!error}>
+    <div className="cp-paddle-frame" aria-hidden={!loaded} inert={!loaded}/>
+    {!loaded&&!error&&<div className="cp-loading" role="status">
      <span className="cp-sr-only">Loading payment form</span>
      <div className="cp-skeleton" aria-hidden="true">
       <div className="cp-sk-methods"><span/><span/><span/></div>
@@ -118,7 +122,6 @@ export function PaddleCheckout({token,environment,transaction,successUrl,order,e
       <div className="cp-sk-footer"/>
      </div>
     </div>}
-    <div className={'cp-paddle-frame'+(!loaded?' cp-frame-pending':'')} aria-hidden={!loaded}/>
    </div>
    {error&&<div className="cp-payment-error" role="status">
     <p>Checkout could not load or was closed.</p>
