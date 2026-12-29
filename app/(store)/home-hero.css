@@ -16,7 +16,11 @@
 .home-page .home-platforms{padding-top:28px;padding-bottom:24px;}
 .store-shell .home-page .home-platforms .home-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:0;margin-top:20px;}
 .store-shell .home-page .home-platforms .home-category,.store-shell .home-page .home-platforms .home-category:hover{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;justify-content:flex-start;gap:5px;min-height:160px;padding:16px;background:#f6f5f8;border:1px solid #dedbe5;color:#302b38;border-radius:8px;}
-.store-shell .home-page .home-platforms .platform-watermark,.store-shell .home-page .home-platforms .home-category:hover .platform-watermark{position:absolute;z-index:-1;bottom:-24px;right:-24px;transform:rotate(-25deg);color:#b6a0e4;opacity:.25;stroke-width:1.5;pointer-events:none;}
+/* IC02 — filled treatment for the existing Lucide platform watermarks.
+   Fill closed silhouettes; use the card surface for the original inner lines. */
+.store-shell .home-page .home-platforms .platform-watermark,.store-shell .home-page .home-platforms .home-category:hover .platform-watermark{position:absolute;z-index:-1;bottom:-24px;right:-24px;transform:rotate(-25deg);color:#b6a0e4;opacity:.35;stroke-width:1.5;pointer-events:none;}
+.store-shell .home-page .home-platforms .platform-watermark > *{fill:none;stroke:#f6f5f8;stroke-width:1.5}
+.store-shell .home-page .home-platforms .platform-watermark > :is(rect,circle,ellipse,polygon,path[d$="Z"],path[d$="z"]){fill:currentColor;stroke:currentColor}
 .home-page .platform-name{font-size:17px;font-weight:600;}
 .home-page .home-category p{font-size:13px;color:#77717f;font-weight:400;}
 .store-shell .home-page .home-platforms .platform-cta{display:inline-flex;align-items:center;gap:7px;margin-top:auto;background:#252035;color:#fff;padding:8px 11px;border-radius:5px;font-size:12px;font-weight:500;}
@@ -100,9 +104,6 @@
 .store-shell .main-content .home-page .home-products > .home-section > .home-section-description {
   margin-bottom: 20px;
 }
-.store-shell .main-content .home-page .home-products > .home-section > .product-grid {
-  gap: 24px;
-}
 @media (max-width: 720px) {
   .store-shell .main-content .home-page .home-products > .home-section {
     padding-inline: 0;
@@ -112,8 +113,5 @@
   }
   .store-shell .main-content .home-page .home-products > .home-section > .home-section-description {
     margin-bottom: 16px;
-  }
-  .store-shell .main-content .home-page .home-products > .home-section > .product-grid {
-    gap: 12px;
   }
 }

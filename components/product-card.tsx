@@ -1,43 +1,28 @@
 import {Star, ImageIcon} from 'lucide-react';
 import {money, productHref, type Product} from '@/lib/types';
 
-export function ProductCard({product: p}: {
-  product: Product
-}) {
+export function ProductCard({product: p}: {product: Product}) {
   const href = productHref(p);
+  const rating = p.review_count ? `${p.rating.toFixed(1)} out of 5 stars (${p.review_count} reviews)` : 'No reviews';
 
   return (
     <article className="product-card">
       <a className="cover" href={href} aria-label={p.title}>
         {p.cover_url
-          ? <img src={p.cover_url} alt={p.title}/>
-          : <ImageIcon size={40}/>}
+          ? <img src={p.cover_url} alt="" width={640} height={360}/>
+          : <ImageIcon size={36} aria-hidden="true"/>}
       </a>
-
       <div className="product-card-content">
-        <div className="product-card-heading">
-          <a className="product-title" href={href}>
-            {p.title}
-          </a>
-          <strong>{money(p.price_cents)}</strong>
-        </div>
-
-        <p>{p.summary}</p>
-
+        <a className="product-title" href={href} title={p.title}>{p.title}</a>
         <div className="card-bottom">
-          <div className="rating" role="img" aria-label={p.review_count ? `${p.rating.toFixed(1)} out of 5 stars` : 'No reviews'} title={p.review_count ? `${p.rating.toFixed(1)} out of 5 stars` : 'No reviews'} style={{display:'flex',alignItems:'center',gap:3}}>
+          <strong className="product-card-price">{money(p.price_cents)}</strong>
+          <div className="product-card-rating" role="img" aria-label={rating} title={rating}>
             {[1, 2, 3, 4, 5].map(star => (
-              <Star key={star} size={16} aria-hidden="true"
-                color={p.review_count && Math.round(p.rating) >= star ? 'currentColor' : '#B5B1BF'}
-                fill={p.review_count && Math.round(p.rating) >= star ? 'currentColor' : 'none'}
+              <Star key={star} size={15} aria-hidden="true"
+                className={p.review_count && Math.round(p.rating) >= star ? 'is-filled' : undefined}
               />
             ))}
           </div>
-
-          <span>
-            {p.purchase_count}{' '}
-            {p.purchase_count === 1 ? 'purchase' : 'purchases'}
-          </span>
         </div>
       </div>
     </article>

@@ -65,7 +65,6 @@
 .store-shell .market-page .market-toolbar{justify-content:space-between;gap:16px;margin-bottom:20px;}
 .store-shell .market-page .market-search{flex:0 1 320px;width:320px;max-width:100%;background:#f6f5f8;border-color:#dedbe5;}
 .store-shell .market-page .market-sort>button{min-width:126px;background:#f6f5f8;border-color:#dedbe5;}
-.store-shell .market-page .catalog-grid{gap:24px;}
 .store-shell .market-page :is(button,a):focus-visible{outline:2px solid #6947b0;outline-offset:2px;}
 @media(max-width:800px){
 .store-shell .market-page .market-catalog{grid-template-columns:minmax(0,1fr);padding:20px 16px 0;gap:20px;}
@@ -74,4 +73,4 @@
 .store-shell .market-page .market-toolbar{flex-wrap:nowrap;gap:8px;}
 .store-shell .market-page .market-search{flex:1 1 0;width:auto;}
 .store-shell .market-page .market-sort>button{min-width:0;}
-.store-shell .market-page .catalog-grid{gap:12px;}}
+}

@@ -22,10 +22,6 @@
 .store-shell .main-content .home-page :is(.hero-custom-cta,.hero-browse-cta) {font-size:15px;font-weight:500}
 .store-shell .main-content .home-category {font-size:16px;font-weight:500}
 .store-shell .main-content .home-page .home-section h2 {font-size:26px;font-weight:500}
-.store-shell .main-content .product-card .product-title {font-size:16px;font-weight:500}
-.store-shell .main-content .product-card-heading > strong {font-size:18px;font-weight:600}
-.store-shell .main-content .product-card p {font-size:14px;font-weight:400}
-.store-shell .main-content .product-card .card-bottom {font-size:13px;font-weight:400}
 .store-shell .main-content .home-page .feature h3 {font-size:18px;font-weight:500}
 .store-shell .main-content .home-page .feature p {font-size:15px;font-weight:400}
 .store-shell .main-content .market-sidebar h2 {font-size:16px;font-weight:500}
@@ -33,9 +29,6 @@
 .store-shell .main-content :is(.market-intro p,.product-heading p,.cart-heading p) {font-size:16px;font-weight:400}
 .store-shell .main-content .sidebar-pc09 .pc09-heading h3 {font-size:18px;font-weight:500}
 .store-shell .main-content .sidebar-pc09 .pc09-price .detail-price {font-size:32px;font-weight:600}
-.store-shell .main-content .sidebar-pc09 .product-info h3 {font-size:16px;font-weight:500}
-.store-shell .main-content .sidebar-pc09 .pi04-tile strong {font-size:15px;font-weight:500}
-.store-shell .main-content .sidebar-pc09 .pi04-tile span {font-size:13px;font-weight:400}
 .store-shell .main-content .ember-cart .cart-price {font-weight:600}
 .store-shell .main-content .ember-cart .cart-coupon label {font-size:15px;font-weight:500}
 .store-shell .main-content .ember-cart .summary .total strong {font-size:28px;font-weight:600}
@@ -62,8 +55,6 @@
  .store-shell .main-content .home-page .hero h1 {font-size:30px}
  .store-shell .main-content :is(.blog-hero,.kb-hero,.support-hero) h1 {font-size:28px}
  .store-shell .main-content .home-page .home-section h2 {font-size:24px}
- .store-shell .main-content .product-card .product-title {font-size:15px}
- .store-shell .main-content .product-card-heading > strong {font-size:16px}
 }
 
 /* Compact homepage product section headings and supporting copy. */
